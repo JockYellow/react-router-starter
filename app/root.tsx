@@ -72,6 +72,7 @@ function App() {
     pathname === "/resume" ||
     pathname.startsWith("/resume/") ||
     pathname === "/trip-map" ||
+    pathname === "/trip-guide" ||
     pathname === "/gift" ||
     pathname.startsWith("/gift/") ||
     pathname === "/food-mind" ||

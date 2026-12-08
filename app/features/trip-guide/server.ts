@@ -1,0 +1,109 @@
+import { redirect, type ActionFunctionArgs, type LoaderFunctionArgs } from "react-router";
+import { requireBlogDb } from "../../lib/d1.server";
+import { safeUrl, type GuideData, type Role, type Place, type Slot, type Option, type Reaction, type Check } from "./types";
+type Context=LoaderFunctionArgs["context"];
+const secureHeaders={"Cache-Control":"private, no-store","X-Robots-Tag":"noindex, nofollow, noarchive","Referrer-Policy":"no-referrer"};
+const cookieName="trip_guide_access";
+function keys(context:Context):{owner:string;guest:string}{
+ const ctx=context as {cloudflare?:{env?:Record<string,unknown>};env?:Record<string,unknown>};
+ const env=ctx.cloudflare?.env??ctx.env??{};
+ const owner=typeof env.TRIP_GUIDE_ADMIN_KEY==="string"?env.TRIP_GUIDE_ADMIN_KEY:"";
+ const guest=typeof env.TRIP_GUIDE_KEY==="string"?env.TRIP_GUIDE_KEY:"";
+ return {owner,guest};
+}
+function configured(k:{owner:string;guest:string}):boolean{return k.owner.length>=24&&k.guest.length>=24&&k.owner!==k.guest;}
+async function hash(value:string):Promise<string>{
+ const bytes=await crypto.subtle.digest("SHA-256",new TextEncoder().encode("trip-guide/v1/"+value));
+ return Array.from(new Uint8Array(bytes),b=>b.toString(16).padStart(2,"0")).join("");
+}
+async function roleFromCookie(request:Request,context:Context):Promise<Role|null>{
+ const k=keys(context); if(!configured(k))return null;
+ const cookie=request.headers.get("cookie")?.split(";").map(x=>x.trim()).find(x=>x.startsWith(cookieName+"="))?.slice(cookieName.length+1);
+ if(!cookie)return null;
+ if(cookie===await hash(k.owner))return "owner";
+ if(cookie===await hash(k.guest))return "guest";
+ return null;
+}
+const reply=(body:unknown,status=200):Response=>Response.json(body,{status,headers:secureHeaders});
+async function all<T>(db:D1Database,sql:string):Promise<T[]> {return (await db.prepare(sql).all<T>()).results??[];}
+/** Load a private guide. Bearer links are exchanged for an HttpOnly cookie and stripped from the URL. */
+export async function loadGuide({request,context}:LoaderFunctionArgs):Promise<Response>{
+ const k=keys(context);
+ if(!configured(k))return reply({error:"旅行手冊尚未設定通行連結。"},503);
+ const url=new URL(request.url), key=url.searchParams.get("key");
+ if(key!==null){
+  if(key!==k.owner&&key!==k.guest)return reply({error:"通行連結無效。"},403);
+  const secure=url.protocol==="https:"?"; Secure":"";
+  return redirect(url.pathname,{headers:{...secureHeaders,"Set-Cookie":cookieName+"="+await hash(key)+"; Path=/trip-guide; HttpOnly; SameSite=Strict; Max-Age=1209600"+secure}});
+ }
+ const role=await roleFromCookie(request,context);
+ if(!role)return reply({error:"請由旅行手冊的專屬連結進入。"},403);
+ const db=requireBlogDb(context);
+ const [meta,places,slots,options,reactions,checklist]=await Promise.all([
+  all<{key:string;value:string}>(db,"SELECT key,value FROM trip_guide_meta"),
+  all<Place>(db,"SELECT * FROM trip_guide_places ORDER BY day,area,name"),
+  all<Slot>(db,"SELECT * FROM trip_guide_slots ORDER BY day,start_time,id"),
+  all<Option>(db,"SELECT * FROM trip_guide_options ORDER BY position"),
+  all<Reaction>(db,"SELECT * FROM trip_guide_reactions"),
+  all<Check>(db,"SELECT * FROM trip_guide_checklist ORDER BY position,id")
+ ]);
+ const data:GuideData={role,meta:Object.fromEntries(meta.map(x=>[x.key,x.value])),places,slots,options,reactions,checklist};
+ return reply(data);
+}
+const read=(f:FormData,k:string,max=1000):string=>String(f.get(k)??"").trim().slice(0,max);
+function coord(value:string,min:number,max:number):number|null{
+ if(!value)return null; const n=Number(value); if(!Number.isFinite(n)||n<min||n>max)throw new Error("座標超出範圍");return n;
+}
+/** Validate all writes and restrict original data management to the owner. */
+export async function updateGuide({request,context}:ActionFunctionArgs):Promise<Response>{
+ if(request.method!=="POST"||request.headers.get("origin")!==new URL(request.url).origin)return reply({error:"來源驗證失敗。"},403);
+ const role=await roleFromCookie(request,context);
+ if(!role)return reply({error:"請重新開啟專屬連結。"},403);
+ if(Number(request.headers.get("content-length")||0)>24000)return reply({error:"內容過長。"},413);
+ let f:FormData;try{f=await request.formData();}catch{return reply({error:"資料格式不正確。"},400);}
+ const op=read(f,"op",30),id=read(f,"id",100),db=requireBlogDb(context);
+ if(op==="reaction"){
+  const field=read(f,"field",20),value=read(f,"value",2);
+  if(!["favorite","vote"].includes(field)||!["0","1"].includes(value))return reply({error:"選項無效。"},400);
+  if(!await db.prepare("SELECT id FROM trip_guide_places WHERE id=? AND status!='排除'").bind(id).first())return reply({error:"找不到景點。"},404);
+  const sql=field==="favorite"?"INSERT INTO trip_guide_reactions(role,place_id,favorite) VALUES (?,?,?) ON CONFLICT(role,place_id) DO UPDATE SET favorite=excluded.favorite":"INSERT INTO trip_guide_reactions(role,place_id,vote) VALUES (?,?,?) ON CONFLICT(role,place_id) DO UPDATE SET vote=excluded.vote";
+  await db.prepare(sql).bind(role,id,Number(value)).run();
+ }else if(op==="check"){
+  const value=read(f,"value",2);
+  if(!["0","1"].includes(value))return reply({error:"無效的清單狀態。"},400);
+  const result=await db.prepare("UPDATE trip_guide_checklist SET done=?,updated_at=CURRENT_TIMESTAMP WHERE id=?").bind(Number(value),id).run();
+  if(!result.meta.changes)return reply({error:"找不到清單項目。"},404);
+ }else if(op==="select"){
+  const choice=read(f,"choice",100);
+  const slot=await db.prepare("SELECT kind FROM trip_guide_slots WHERE id=?").bind(id).first<{kind:string}>();
+  if(!slot||slot.kind==="fixed")return reply({error:"此時段不可更換。"},400);
+  if(choice==="skip"){
+   await db.prepare("UPDATE trip_guide_slots SET skipped=1,updated_at=CURRENT_TIMESTAMP WHERE id=? AND kind!='fixed'").bind(id).run();
+  }else if(choice==="restore"){
+   await db.prepare("UPDATE trip_guide_slots SET skipped=0,updated_at=CURRENT_TIMESTAMP WHERE id=? AND kind!='fixed'").bind(id).run();
+  }else{
+   const valid=await db.prepare("SELECT 1 FROM trip_guide_options o JOIN trip_guide_places p ON p.id=o.place_id WHERE o.slot_id=? AND o.place_id=? AND p.status!='排除'").bind(id,choice).first();
+   if(!valid)return reply({error:"不屬於此時段的候選景點。"},400);
+   await db.prepare("UPDATE trip_guide_slots SET selected_place_id=?,skipped=0,updated_at=CURRENT_TIMESTAMP WHERE id=? AND kind!='fixed'").bind(choice,id).run();
+  }
+ }else if(op==="savePlace"){
+  if(role!=="owner")return reply({error:"僅管理者可編輯景點原始資料。"},403);
+  const name=read(f,"name",120),day=Number(read(f,"day",1)),category=read(f,"category",40);
+  if(!name||!category||!Number.isInteger(day)||day<0||day>3)return reply({error:"名稱、日別及類型為必填。"},400);
+  let lat:number|null,lng:number|null;
+  try{lat=coord(read(f,"lat",25),23,26);lng=coord(read(f,"lng",25),119,123);}catch{return reply({error:"請填寫正確的台灣經緯度。"},400);}
+  if((lat===null)!==(lng===null))return reply({error:"經緯度需同時填寫或留空。"},400);
+  const urls=["source_url","booking_url","photo_url"].map(k=>read(f,k,1500));
+  if(urls.some(x=>x&&!safeUrl(x)))return reply({error:"網址僅支援 HTTPS。"},400);
+  if(urls[2]&&!read(f,"photo_credit",500))return reply({error:"請補上照片來源或授權資訊。"},400);
+  const placeId=id||"custom-"+crypto.randomUUID();
+  if(id&&!await db.prepare("SELECT id FROM trip_guide_places WHERE id=?").bind(id).first())return reply({error:"景點已不存在。"},404);
+  const attach=read(f,"attach",100);
+  if(attach&&!await db.prepare("SELECT id FROM trip_guide_slots WHERE id=? AND day=? AND kind!='fixed'").bind(attach,day).first())return reply({error:"只能加入同一天的彈性時段。"},400);
+  const stmt=db.prepare("INSERT INTO trip_guide_places(id,day,name,category,area,description,duration,price,status,notes,address,lat,lng,source_url,booking_url,photo_url,photo_credit,rank) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?) ON CONFLICT(id) DO UPDATE SET day=excluded.day,name=excluded.name,category=excluded.category,area=excluded.area,description=excluded.description,duration=excluded.duration,price=excluded.price,status=excluded.status,notes=excluded.notes,address=excluded.address,lat=excluded.lat,lng=excluded.lng,source_url=excluded.source_url,booking_url=excluded.booking_url,photo_url=excluded.photo_url,photo_credit=excluded.photo_credit,rank=excluded.rank,updated_at=CURRENT_TIMESTAMP").bind(placeId,day,name,category,read(f,"area",80),read(f,"description",2000),read(f,"duration",80),read(f,"price",80),read(f,"status",80)||"待確認",read(f,"notes",2000),read(f,"address",250),lat,lng,...urls,read(f,"photo_credit",500),read(f,"rank",10));
+  const statements=[stmt];
+  if(attach)statements.push(db.prepare("INSERT OR IGNORE INTO trip_guide_options(slot_id,place_id,position) VALUES (?,?,999)").bind(attach,placeId));
+  await db.batch(statements);
+ }else{return reply({error:"不支援此操作。"},400);}
+ return reply({ok:true});
+}
