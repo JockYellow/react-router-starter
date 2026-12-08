@@ -19,13 +19,20 @@ function categoryMatch(p:Place,category:string):boolean{
  if(category==="景點")return !["餐廳","交通","換電","住宿"].includes(p.category);
  return p.category===category;
 }
+function photoFilePage(url:string):string{
+ try{const u=new URL(url);if(u.hostname==="upload.wikimedia.org"||u.hostname==="thumb.wikimedia.org"){
+ const file=decodeURIComponent(u.pathname.split("/").pop()||"").replace(/^\d+px-/,"");
+ return "https://commons.wikimedia.org/wiki/File:"+encodeURIComponent(file);
+ }}catch{}
+ return safeUrl(url);
+}
 function PlaceCard({p,data,submit,busy,day,edit}:{p:Place;data:GuideData;submit:(v:Record<string,string>)=>void;busy:boolean;day:number;edit:()=>void}){
  const own=data.reactions.find(x=>x.role===data.role&&x.place_id===p.id),other=data.reactions.find(x=>x.role!==data.role&&x.place_id===p.id);
  const [imageFailed,setImageFailed]=useState(false);
  useEffect(()=>setImageFailed(false),[p.photo_url]);
  const photo=safeUrl(p.photo_url);
  return <article className="tg-card" id={"place-"+p.id}>
-  {photo&&!imageFailed?<div className="tg-photo"><img src={photo} alt={p.name} loading="lazy" onError={()=>setImageFailed(true)} referrerPolicy="no-referrer"/><small>{p.photo_credit}</small></div>:null}
+  {photo&&!imageFailed?<div className="tg-photo"><img src={photo} alt={p.name} loading="lazy" onError={()=>setImageFailed(true)} referrerPolicy="no-referrer"/><small><a href={photoFilePage(photo)} target="_blank" rel="noreferrer">{p.photo_credit}</a>{p.photo_credit.includes("CC BY-SA 4.0")&&<> · <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noreferrer">授權</a></>}</small></div>:null}
   <div className="tg-card-content"><div className="tg-eyebrow">{p.area||"新竹"} · {p.category} {p.rank&&" / "+p.rank}</div>
   <h3>{p.name}</h3><p>{p.description||"詳細介紹待補。"}</p>
   <div className="tg-chips">{p.duration&&<span>{p.duration}</span>}{p.price&&<span>{p.price}</span>}<span>{p.status}</span></div>
@@ -33,7 +40,7 @@ function PlaceCard({p,data,submit,busy,day,edit}:{p:Place;data:GuideData;submit:
   {p.address&&<p className="tg-caption">{p.address}</p>}
   {other?.favorite||other?.vote?<p className="tg-caption">對方{other.favorite?"已收藏":""}{other.favorite&&other.vote?"、":""}{other.vote?"想去":""}</p>:null}
   <div className="tg-actions">
-   <a className="tg-primary" href={navigation(p,day===1)} target="_blank" rel="noreferrer"><Navigation size={16}/>導航</a>
+   <a className="tg-primary" href={navigation(p,p.day===1||(p.day===0&&day===1))} target="_blank" rel="noreferrer"><Navigation size={16}/>導航</a>
    <button disabled={busy} aria-pressed={!!own?.favorite} onClick={()=>submit({op:"reaction",id:p.id,field:"favorite",value:own?.favorite?"0":"1"})}>{own?.favorite?"已收藏":"收藏"}</button>
    <button disabled={busy} aria-pressed={!!own?.vote} onClick={()=>submit({op:"reaction",id:p.id,field:"vote",value:own?.vote?"0":"1"})}>{own?.vote?"想去 ✓":"投票想去"}</button>
    {safeUrl(p.booking_url)&&<a href={safeUrl(p.booking_url)} target="_blank" rel="noreferrer">預約 <ArrowUpRight size={14}/></a>}
@@ -63,7 +70,10 @@ export default function TripGuide(){
  if("error" in data)return <main className="tg tg-denied"><h1>旅行手冊</h1><p>{data.error}</p></main>;
  const places=data.places.filter(p=>p.status!=="排除");
  const byId=new MapConstructor(places.map(p=>[p.id,p]));
- const visible=places.filter(p=>(p.day===day||p.day===0)&&categoryMatch(p,category)&&[p.name,p.description,p.area,p.category].join(" ").toLowerCase().includes(query.toLowerCase()));
+ const dailySlots=data.slots.filter(s=>s.day===day);
+ const related=new Set(data.options.filter(o=>dailySlots.some(s=>s.id===o.slot_id)).map(o=>o.place_id));
+ const activePlaces=new Set(dailySlots.filter(s=>!s.skipped).map(s=>s.selected_place_id));
+ const visible=places.filter(p=>(p.day===day||p.day===0||related.has(p.id))&&categoryMatch(p,category)&&[p.name,p.description,p.area,p.category].join(" ").toLowerCase().includes(query.toLowerCase())).sort((a,b)=>Number(activePlaces.has(b.id))-Number(activePlaces.has(a.id))||Number(!!b.photo_url)-Number(!!a.photo_url));
  const saved=places.filter(p=>data.reactions.some(r=>r.place_id===p.id&&(r.favorite||r.vote)));
  const slots=data.slots.filter(s=>s.day===day);
  const selected=active?byId.get(active):null;

@@ -1,6 +1,6 @@
 # Private shared trip guide
 
-Separate route `/trip-guide`; existing `/trip-map` is unchanged. The guide uses the existing BLOG_DB binding with seven isolated trip_guide_ tables. No live Sheets integration or runtime JSON file.
+Separate route `/trip-guide`; existing `/trip-map` is unchanged. The guide uses the existing BLOG_DB binding with six isolated trip_guide_ tables. No live Sheets integration or runtime JSON file.
 
 ## Deploy (owner only)
 1. Apply `sql/trip-guide/schema.sql` and the private trip seed SQL (provided separately) to local D1 first, then test. The seed uses INSERT OR IGNORE, so repeat imports do not overwrite shared choices, favorites or checklist progress.

@@ -56,7 +56,7 @@ function coord(value:string,min:number,max:number):number|null{
 }
 /** Validate all writes and restrict original data management to the owner. */
 export async function updateGuide({request,context}:ActionFunctionArgs):Promise<Response>{
- if(request.method!=="POST"||request.headers.get("origin")!==new URL(request.url).origin)return reply({error:"來源驗證失敗。"},403);
+ if(request.method!=="POST" || (request.headers.get("origin")!==new URL(request.url).origin && request.headers.get("sec-fetch-site")!=="same-origin"))return reply({error:"來源驗證失敗。"},403);
  const role=await roleFromCookie(request,context);
  if(!role)return reply({error:"請重新開啟專屬連結。"},403);
  if(Number(request.headers.get("content-length")||0)>24000)return reply({error:"內容過長。"},413);
