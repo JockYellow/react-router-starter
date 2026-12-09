@@ -7,3 +7,7 @@
 .tg-bottom{position:fixed;bottom:0;left:0;right:0;z-index:20;background:#fffdf8f7;border-top:1px solid var(--line);display:flex;justify-content:center;padding:6px 8px calc(7px + env(safe-area-inset-bottom));backdrop-filter:blur(8px)}.tg-bottom button{color:#777a70;background:none;border:0;display:grid;justify-items:center;gap:3px;padding:7px 5px;width: min(25%,165px);font-size:11px}.tg-bottom button[aria-pressed=true]{color:var(--green);font-weight:700}.tg-denied{padding:36px 20px}.tg-denied p{margin-top:20px}.tg .tg-map svg g:focus-visible{outline:none;filter:drop-shadow(0 0 3px #9b552d)}@media(min-width:760px){.tg-header{padding-top:46px}.tg-editor form{grid-template-columns:repeat(2,minmax(0,1fr))}.tg-map svg{max-height:420px}.tg-main{padding-inline:28px}.tg-days{padding-inline:28px}}
 
 .tg-map{aspect-ratio:16/9}.tg-map svg{position:relative;z-index:1;width:100%;height:100%;min-height:0;max-height:none}.tg-map-tile{position:absolute;object-fit:fill;pointer-events:none;max-width:none;user-select:none}.tg-map-tools,.tg-map-pan,.tg-map-credit{z-index:2}.tg-photo small a{color:white;text-decoration:underline}.tg-photo img{object-fit:contain;background:#e7e4d9}
+
+.tg-map-surface,.tg-map-layer{position:absolute;inset:0}
+.tg-map-surface{touch-action:pinch-zoom;user-select:none;cursor:grab}
+.tg-map-surface:active{cursor:grabbing}
