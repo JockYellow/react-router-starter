@@ -65,6 +65,7 @@ export default function TripGuide(){
  const revalidator=useRevalidator();
  const [tab,setTab]=useState<Tab>("plan"),[day,setDay]=useState(1),[category,setCategory]=useState("全部"),[query,setQuery]=useState(""),[sort,setSort]=useState<"recommended"|"distance">("recommended");
  const [incoming,setIncoming]=useState<Place|null>(null);
+ const [planOverview,setPlanOverview]=useState(true);
  const consume=useCallback(()=>setIncoming(null),[]);
  const [prefsReady,setPrefsReady]=useState(false);
  const [mapInput,setMapInput]=useState<string|null>(null);
@@ -75,7 +76,7 @@ export default function TripGuide(){
  const busy=fetcher.state!=="idle";
  useEffect(()=>{const refresh=()=>{if(!busy&&revalidator.state==="idle")revalidator.revalidate();};const timer=window.setInterval(refresh,15000);window.addEventListener("focus",refresh);return()=>{window.clearInterval(timer);window.removeEventListener("focus",refresh);};},[busy,revalidator]);
  useEffect(()=>{if(fetcher.state==="idle"&&fetcher.data?.ok)setEditing(false);},[fetcher.state,fetcher.data]);
- const submit=(v:Record<string,string>)=>fetcher.submit(v,{method:"post"});
+ const submit=(v:Record<string,string>)=>fetcher.submit(v,{method:"post",encType:v.op==="importPlan"?"multipart/form-data":"application/x-www-form-urlencoded"});
  if("error" in data)return <main className="tg tg-denied"><h1>旅行手冊</h1><p>{data.error}</p></main>;
  const places=data.places.filter(p=>p.status!=="排除");
  const byId=new MapConstructor(places.map(p=>[p.id,p]));
@@ -92,7 +93,7 @@ export default function TripGuide(){
  const completed=data.checklist.filter(c=>c.done).length;
  function pickDay(d:number){setDay(d);setCategory("全部");setQuery("");}
  return <main className="tg"><header className="tg-header"><div className="tg-eyebrow">OUR LITTLE JOURNEY · 旅の手帖</div><div className="tg-heading"><h1>{data.meta.title||"冬日小旅行"}</h1><span className="tg-role">{data.role==="owner"?"管理旅人":"同行旅人"}</span></div><p>{data.meta.dates||""}</p><p className="tg-intro">把時間留給喜歡的地方。一起走，一起決定。</p></header>
- <nav className="tg-days" aria-label="旅行日別">{[1,2,3].map(d=><button key={d} aria-pressed={day===d} onClick={()=>pickDay(d)}><span>DAY 0{d}</span><strong>{titles[d]}</strong></button>)}</nav>
+ <nav className="tg-days" aria-label="旅行日別">{[1,2,3].map(d=><button key={d} aria-pressed={day===d} onClick={()=>{pickDay(d);setPlanOverview(false);}}><span>DAY 0{d}</span><strong>{titles[d]}</strong></button>)}</nav>
  <div className="tg-main"><div className="tg-section-title"><h2>{tabLabels[tab]}</h2>{data.role==="owner"&&tab!=="plan"&&<button className="tg-outline" onClick={()=>setEditing(null)}><Plus size={16}/>新增景點</button>}</div>
  {fetcher.data?.error&&<p role="alert" className="tg-error">{fetcher.data.error}</p>}
  {editing!==false&&<Editor key={editing?.id||"new"} p={editing} day={day} slots={data.slots} submit={submit} busy={busy} close={()=>setEditing(false)}/>}
@@ -110,7 +111,7 @@ export default function TripGuide(){
   <div className="tg-grid">{visible.map(display)}</div>
   {!visible.length&&<p className="tg-note">沒有符合的地點。</p>}
  </>}
- {tab==="plan"&&<Itinerary data={data} day={day} setDay={pickDay} submit={submit} busy={busy} result={fetcher.data} incoming={incoming} consume={consume} explore={()=>setTab("map")}/>}
+ {tab==="plan"&&<Itinerary data={data} day={day} setDay={pickDay} overview={planOverview} setOverview={setPlanOverview} submit={submit} busy={busy} result={fetcher.data} incoming={incoming} consume={consume} explore={()=>setTab("map")}/>}
  {tab==="saved"&&<><p className="tg-caption">你與對方收藏或投票的地點都會顯示。投票及收藏可以隨時取消。</p><div className="tg-grid">{saved.map(display)}</div>{!saved.length&&<p className="tg-note">還沒有收藏。從探索頁選一個喜歡的地方吧。</p>}</>}
  {tab==="check"&&<><div className="tg-progress"><strong>{completed} / {data.checklist.length}</strong><progress value={completed} max={data.checklist.length||1}/></div>{data.checklist.map(c=><label className="tg-check" key={c.id}><input type="checkbox" checked={!!c.done} disabled={busy} onChange={e=>submit({op:"check",id:c.id,value:e.target.checked?"1":"0"})}/><span><strong>{c.title}</strong><small>{c.notes}</small></span></label>)}<p className="tg-note">{data.meta.budget||""}</p></>}
  {data.meta.notice&&<p className="tg-footer-note">{data.meta.notice}</p>}

@@ -5,7 +5,7 @@ import { chronological, nextRange, overlaps } from "./itinerary";
 type Payload=Record<string,string>;
 type Submit=(v:Payload)=>void;
 type Editor={slot:Slot|null;place:Place|null};
-type Props={data:GuideData;day:number;setDay:(day:number)=>void;submit:Submit;busy:boolean;result?:{ok?:boolean;error?:string};incoming:Place|null;consume:()=>void;explore:()=>void};
+type Props={data:GuideData;day:number;setDay:(day:number)=>void;overview:boolean;setOverview:(value:boolean)=>void;submit:Submit;busy:boolean;result?:{ok?:boolean;error?:string};incoming:Place|null;consume:()=>void;explore:()=>void};
 const days=["","舊城初見","山城漫遊","悠閒收尾"];
 const label=(kind:Slot["kind"])=>kind==="fixed"?"固定":kind==="main"?"主案":"彈性";
 function SlotForm({editor,data,day,submit,close,busy}:{editor:Editor;data:GuideData;day:number;submit:Submit;close:()=>void;busy:boolean}){
@@ -57,14 +57,17 @@ function SlotRow({slot,prev,next,data,submit,busy,edit}:{slot:Slot;prev?:Slot;ne
  <div className="tg-slot-actions"><button disabled={busy} onClick={()=>submit({op:"select",id:slot.id,choice:slot.skipped?"restore":"skip"})}>{slot.skipped?"恢復時段":"暫略時段"}</button><button className="tg-danger" disabled={busy} onClick={()=>{if(window.confirm("確定刪除「"+slot.title+"」？這會移除該時段及其候選關聯。"))submit({op:"deleteSlot",id:slot.id});}}><Trash2 size={14}/> 刪除</button></div></>}
  </div></article>;
 }
-export default function Itinerary({data,day,setDay,submit,busy,result,incoming,consume,explore}:Props){
- const [overview,setOverview]=useState(true),[editor,setEditor]=useState<Editor|null>(null),[importError,setImportError]=useState("");
+export default function Itinerary({data,day,setDay,overview,setOverview,submit,busy,result,incoming,consume,explore}:Props){
+ const [editor,setEditor]=useState<Editor|null>(null),[importError,setImportError]=useState("");
  const submitted=useRef(false);
- useEffect(()=>{if(incoming){setEditor({slot:null,place:incoming});setOverview(false);consume();}},[incoming,consume]);
- useEffect(()=>{if(submitted.current&&!busy&&result){if(result.ok)setEditor(null);submitted.current=false;}},[busy,result]);
+ const savedDay=useRef<number|null>(null);
+ useEffect(()=>{if(incoming){setEditor({slot:null,place:incoming});setOverview(false);consume();}},[incoming,consume,setOverview]);
+ useEffect(()=>{if(submitted.current&&!busy&&result){if(result.ok){setEditor(null);if(savedDay.current!==null)setDay(savedDay.current);}submitted.current=false;savedDay.current=null;}},[busy,result,setDay]);
  const all=data.slots.slice().sort(chronological);
  const chosen=all.filter(s=>s.day===day);
- const save:Submit=v=>{submitted.current=true;submit(v);};
+ const lastDay=useRef(day);
+ useEffect(()=>{if(lastDay.current!==day){setEditor(null);lastDay.current=day;}},[day]);
+ const save:Submit=v=>{submitted.current=true;savedDay.current=v.op==="saveSlot"?Number(v.day):v.op==="addOption"?data.slots.find(s=>s.id===v.id)?.day??null:null;submit(v);};
  const selectDay=(d:number)=>{setDay(d);setOverview(false);setEditor(null);};
  return <section className="tg-plan">
  <div className="tg-plan-toolbar"><div className="tg-sort"><button aria-pressed={overview} onClick={()=>{setOverview(true);setEditor(null);}}>三天總覽</button><button aria-pressed={!overview} onClick={()=>setOverview(false)}>D{day} 詳細行程</button></div><button className="tg-primary" disabled={busy} onClick={()=>{setOverview(false);setEditor({slot:null,place:null});}}><Plus size={16}/> 新增時段</button></div>

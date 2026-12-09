@@ -37,7 +37,7 @@ export async function handlePlanOperation(db:D1Database,role:Role,f:FormData):Pr
   const ss=slots as Slot[],oo=opts as Option[];
   const ids=new Set(ss.map(s=>s.id));
   if(ids.size!==ss.length||oo.some(o=>!ids.has(o.slot_id)))return bad("時段編號重複或候選關聯不正確。");
-  const places=new Set((await db.prepare("SELECT id FROM trip_guide_places").all<{id:string}>()).results.map(p=>p.id));
+  const places=new Set(((await db.prepare("SELECT id FROM trip_guide_places").all<{id:string}>()).results??[]).map(p=>p.id));
   if(ss.some(s=>s.selected_place_id&&!places.has(s.selected_place_id))||oo.some(o=>!places.has(o.place_id)))return bad("部分景點尚未存在，請先確認原始景點資料。");
   const statements:D1PreparedStatement[]=[];
   // Small multi-row statements respect D1's per-statement parameter limit.
@@ -59,7 +59,7 @@ export async function handlePlanOperation(db:D1Database,role:Role,f:FormData):Pr
   if(place&&!(await activePlace(db,place)))return bad("找不到選定景點。",404);
   const newId=id||"slot-"+crypto.randomUUID();
   const stmt=slot?db.prepare("UPDATE trip_guide_slots SET day=?,start_time=?,end_time=?,title=?,kind=?,notes=?,selected_place_id=?,updated_at=CURRENT_TIMESTAMP WHERE id=? AND kind!='fixed'").bind(day,start,end,title,kind,notes,place,newId):db.prepare("INSERT INTO trip_guide_slots(day,start_time,end_time,title,kind,notes,selected_place_id,id) VALUES (?,?,?,?,?,?,?,?)").bind(day,start,end,title,kind,notes,place,newId);
-  const statements=[stmt];if(place)statements.push(db.prepare("INSERT OR IGNORE INTO trip_guide_options(slot_id,place_id,position) VALUES (?,?,999)").bind(newId,place));
+  const statements=[stmt];if(place)statements.push(db.prepare("INSERT OR IGNORE INTO trip_guide_options(slot_id,place_id,position) SELECT id,?,999 FROM trip_guide_slots WHERE id=? AND selected_place_id=?").bind(place,newId,place));
   await db.batch(statements);return good();
  }
  if(!slot)return bad("請選擇要編輯的時段。");
@@ -68,7 +68,7 @@ export async function handlePlanOperation(db:D1Database,role:Role,f:FormData):Pr
  }
  if(op==="moveSlot"){
   const direction=read(f,"direction",8);if(direction!=="up"&&direction!=="down")return bad("排序方向無效。");
-  const all=(await db.prepare("SELECT * FROM trip_guide_slots WHERE day=? ORDER BY start_time,id").bind(slot.day).all<Slot>()).results.sort(chronological);
+  const all=(await db.prepare("SELECT * FROM trip_guide_slots WHERE day=? ORDER BY start_time,id").bind(slot.day).all<Slot>()).results?.sort(chronological)??[];
   const i=all.findIndex(s=>s.id===id),other=all[i+(direction==="up"?-1:1)];
   if(!other||other.kind==="fixed")return bad("不能交換固定時段或超出當日範圍。");
   // Exchange the two time windows, leaving place choices and options attached to their activities.

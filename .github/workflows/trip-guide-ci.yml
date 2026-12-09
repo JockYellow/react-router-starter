@@ -1,0 +1,34 @@
+name: Trip Guide CI
+
+on:
+  pull_request:
+    paths:
+      - "app/features/trip-guide/**"
+      - "app/routes/trip-guide.tsx"
+      - "app/styles/trip-guide.css"
+      - "tests/trip-guide/**"
+      - ".github/workflows/trip-guide-ci.yml"
+  push:
+    branches: [main]
+    paths:
+      - "app/features/trip-guide/**"
+      - "app/routes/trip-guide.tsx"
+      - "tests/trip-guide/**"
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: node --import tsx --test tests/trip-guide/*.test.ts
+      - run: npm run typecheck
+      - run: npm run build
