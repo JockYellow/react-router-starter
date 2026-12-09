@@ -34,7 +34,8 @@ export async function loadGuide({request,context}:LoaderFunctionArgs):Promise<Re
  if(key!==null){
   if(key!==k.owner&&key!==k.guest)return reply({error:"通行連結無效。"},403);
   const secure=url.protocol==="https:"?"; Secure":"";
-  return redirect(url.pathname,{headers:{...secureHeaders,"Set-Cookie":cookieName+"="+await hash(key)+"; Path=/trip-guide; HttpOnly; SameSite=Strict; Max-Age=1209600"+secure}});
+  // React Router submits actions and reloads data through /trip-guide.data.
+  return redirect(url.pathname,{headers:{...secureHeaders,"Set-Cookie":cookieName+"="+await hash(key)+"; Path=/; HttpOnly; SameSite=Strict; Max-Age=1209600"+secure}});
  }
  const role=await roleFromCookie(request,context);
  if(!role)return reply({error:"請由旅行手冊的專屬連結進入。"},403);
