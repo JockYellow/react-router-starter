@@ -10,7 +10,7 @@ export function distanceMetres(origin:LocationFix|null,p:Pick<Place,"lat"|"lng">
 export function distanceLabel(m:number):string{return m<1000?Math.round(m/10)*10+" 公尺":(m/1000).toFixed(1)+" 公里";}
 export function useNearby(enabled:boolean){
  const [fix,setFix]=useState<LocationFix|null>(null),[state,setState]=useState<"idle"|"loading"|"ready"|"error">("idle"),[message,setMessage]=useState("");
- const inFlight=useRef(false),lastAttempt=useRef(0),enabledRef=useRef(enabled);enabledRef.current=enabled;
+ const inFlight=useRef(false),lastAttempt=useRef(0);
  const refresh=useCallback(()=>{
   if(inFlight.current)return;
   if(!navigator.geolocation){setState("error");setMessage("此瀏覽器不支援定位");return;}

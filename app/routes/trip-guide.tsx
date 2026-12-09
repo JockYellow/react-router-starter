@@ -34,7 +34,7 @@ function PlaceCard({p,data,submit,busy,day,edit,distance}:{p:Place;data:GuideDat
  return <article className="tg-card" id={"place-"+p.id}>
   {photo&&!imageFailed?<div className="tg-photo"><img src={photo} alt={p.name} loading="lazy" onError={()=>setImageFailed(true)} referrerPolicy="no-referrer"/><small><a href={photoFilePage(photo)} target="_blank" rel="noreferrer">{p.photo_credit}</a>{p.photo_credit.includes("CC BY-SA 4.0")&&<> · <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noreferrer">授權</a></>}</small></div>:null}
   <div className="tg-card-content"><div className="tg-eyebrow">{p.area||"新竹"} · {p.category} {p.rank&&" / "+p.rank}</div>
-  <h3>{p.name}</h3>{distance!==null&&<p className="tg-distance"><LocateFixed size={14}/> 約 {distanceLabel(distance)}（直線）</p>}<p>{p.description||"詳細介紹待補。"}</p>
+  <h3>{p.name}</h3>{(p.lat===null||p.lng===null)&&<p className="tg-caption">尚無精確座標</p>}{distance!==null&&<p className="tg-distance"><LocateFixed size={14}/> 約 {distanceLabel(distance)}（直線）</p>}<p>{p.description||"詳細介紹待補。"}</p>
   <div className="tg-chips">{p.duration&&<span>{p.duration}</span>}{p.price&&<span>{p.price}</span>}<span>{p.status}</span></div>
   {p.notes&&<p className="tg-note">{p.notes}</p>}
   {p.address&&<p className="tg-caption">{p.address}</p>}
@@ -64,7 +64,7 @@ export default function TripGuide(){
  const [tab,setTab]=useState<Tab>("map"),[day,setDay]=useState(1),[category,setCategory]=useState("全部"),[query,setQuery]=useState(""),[sort,setSort]=useState<"recommended"|"distance">("recommended");
  const [prefsReady,setPrefsReady]=useState(false);
  const [mapInput,setMapInput]=useState("");
- const nearby=useNearby(prefsReady&&sort==="distance"&&!("error" in data));
+ const nearby=useNearby(prefsReady&&sort==="distance"&&(tab==="map"||tab==="saved")&&!("error" in data));
  useEffect(()=>{try{const saved=JSON.parse(localStorage.getItem("tg-explore-prefs-v1")||"{}");if([1,2,3].includes(saved.day))setDay(saved.day);if(categories.includes(saved.category))setCategory(saved.category);if(typeof saved.query==="string")setQuery(saved.query);if(saved.sort==="distance")setSort("distance");}catch{}setPrefsReady(true);},[]);
  useEffect(()=>{if(prefsReady)try{localStorage.setItem("tg-explore-prefs-v1",JSON.stringify({day,category,query,sort}));}catch{}},[prefsReady,day,category,query,sort]);
  const [editing,setEditing]=useState<Place|null|false>(false);
@@ -81,11 +81,11 @@ export default function TripGuide(){
  const recommended=(a:Place,b:Place)=>Number(activePlaces.has(b.id))-Number(activePlaces.has(a.id))||({S:0,A:1,B:2}[a.rank as "S"|"A"|"B"]??3)-({S:0,A:1,B:2}[b.rank as "S"|"A"|"B"]??3)||Number(!!b.photo_url)-Number(!!a.photo_url);
  const compare=(a:Place,b:Place)=>{if(sort==="distance"&&nearby.fix){const da=distanceMetres(nearby.fix,a),db=distanceMetres(nearby.fix,b);if(da===null&&db!==null)return 1;if(db===null&&da!==null)return -1;if(da!==null&&db!==null&&da!==db)return da-db;}return recommended(a,b);};
  const visible=places.filter(p=>(p.day===day||p.day===0||related.has(p.id))&&categoryMatch(p,category)&&[p.name,p.description,p.area,p.category].join(" ").toLowerCase().includes(query.toLowerCase())).sort(compare);
- const saved=places.filter(p=>data.reactions.some(r=>r.place_id===p.id&&(r.favorite||r.vote)));
+ const saved=places.filter(p=>data.reactions.some(r=>r.place_id===p.id&&(r.favorite||r.vote))).sort(compare);
  const slots=data.slots.filter(s=>s.day===day);
  const mapUrl=safeUrl(data.meta.google_map_url||"");
  const located=visible.filter(p=>distanceMetres(nearby.fix,p)!==null).length;
- const display=(p:Place)=><PlaceCard key={p.id} p={p} data={data} submit={submit} busy={busy} day={day} distance={distanceMetres(nearby.fix,p)} edit={()=>{setEditing(p);window.scrollTo({top:0,behavior:"smooth"});}}/>;
+ const display=(p:Place)=><PlaceCard key={p.id} p={p} data={data} submit={submit} busy={busy} day={day} distance={sort==="distance"?distanceMetres(nearby.fix,p):null} edit={()=>{setEditing(p);window.scrollTo({top:0,behavior:"smooth"});}}/>;
  const completed=data.checklist.filter(c=>c.done).length;
  function pickDay(d:number){setDay(d);setCategory("全部");setQuery("");}
  return <main className="tg"><header className="tg-header"><div className="tg-eyebrow">OUR LITTLE JOURNEY · 旅の手帖</div><div className="tg-heading"><h1>{data.meta.title||"冬日小旅行"}</h1><span className="tg-role">{data.role==="owner"?"管理旅人":"同行旅人"}</span></div><p>{data.meta.dates||""}</p><p className="tg-intro">把時間留給喜歡的地方。一起走，一起決定。</p></header>
@@ -98,7 +98,7 @@ export default function TripGuide(){
   <div className="tg-filters">{categories.map(c=><button key={c} aria-pressed={category===c} onClick={()=>{setCategory(c);}}>{c==="換電"&&<BatteryCharging size={14}/>} {c}</button>)}</div>
 
   <section className="tg-location-panel">
-   {mapUrl?<a className="tg-external-map" href={mapUrl} target="_blank" rel="noreferrer"><Map size={21}/><span><strong>開啟 Google 旅行地圖</strong><small>查看標記、位置與導航</small></span><ArrowUpRight size={17}/></a>:<p className="tg-caption">共用 Google My Maps 尚未設定。各景點仍可直接開啟 Google Maps 導航。</p>}
+   {mapUrl?<a className="tg-external-map" href={mapUrl} target="_blank" rel="noreferrer"><Map size={21}/><span><strong>開啟 Google 旅行地圖</strong><small>查看標記與導航（定位依 Google 開啟方式）</small></span><ArrowUpRight size={17}/></a>:<p className="tg-caption">共用 Google My Maps 尚未設定。各景點仍可直接開啟 Google Maps 導航。</p>}
    {data.role==="owner"&&<details><summary>設定共用地圖連結</summary><form onSubmit={e=>{e.preventDefault();submit({op:"saveMap",url:mapInput});}}><input type="url" placeholder="https://www.google.com/maps/d/..." value={mapInput} onChange={e=>setMapInput(e.target.value)} required/><button disabled={busy}>儲存</button></form></details>}
    <div className="tg-sort"><button aria-pressed={sort==="recommended"} onClick={()=>setSort("recommended")}>推薦順序</button><button aria-pressed={sort==="distance"} onClick={()=>{setSort("distance");nearby.refresh();}}><LocateFixed size={15}/> 距離最近</button></div>
    {sort==="distance"&&<><div className="tg-location-status"><span role="status">{nearby.state==="loading"?"正在定位…":nearby.state==="ready"&&nearby.fix?"已定位 · 精度約 "+Math.round(nearby.fix.accuracy)+" 公尺":nearby.message||"允許定位後，依目前位置排序"}</span><button disabled={nearby.state==="loading"} onClick={nearby.refresh}>重新定位</button></div><p className="tg-caption">{nearby.fix?"已計算 "+located+" / "+visible.length+" 筆直線距離；無座標排在後方。":"定位未完成時沿用推薦排序。"} 返回頁面會更新定位，位置只在手機端計算。</p></>}
