@@ -1,5 +1,6 @@
 import { redirect, type ActionFunctionArgs, type LoaderFunctionArgs } from "react-router";
 import { requireBlogDb } from "../../lib/d1.server";
+import { handlePlanOperation, planOperations } from "./itinerary.server";
 import { safeUrl, type GuideData, type Role, type Place, type Slot, type Option, type Reaction, type Check } from "./types";
 type Context=LoaderFunctionArgs["context"];
 const secureHeaders={"Cache-Control":"private, no-store","X-Robots-Tag":"noindex, nofollow, noarchive","Referrer-Policy":"no-referrer"};
@@ -63,6 +64,10 @@ export async function updateGuide({request,context}:ActionFunctionArgs):Promise<
  if(Number(request.headers.get("content-length")||0)>24000)return reply({error:"內容過長。"},413);
  let f:FormData;try{f=await request.formData();}catch{return reply({error:"資料格式不正確。"},400);}
  const op=read(f,"op",30),id=read(f,"id",100),db=requireBlogDb(context);
+ if((planOperations as readonly string[]).includes(op)){
+  const result=await handlePlanOperation(db,role,f);
+  return result.error?reply({error:result.error},result.status):reply({ok:true});
+ }
  if(op==="reaction"){
   const field=read(f,"field",20),value=read(f,"value",2);
   if(!["favorite","vote"].includes(field)||!["0","1"].includes(value))return reply({error:"選項無效。"},400);
