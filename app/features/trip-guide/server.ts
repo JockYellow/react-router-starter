@@ -87,6 +87,13 @@ export async function updateGuide({request,context}:ActionFunctionArgs):Promise<
    if(!valid)return reply({error:"不屬於此時段的候選景點。"},400);
    await db.prepare("UPDATE trip_guide_slots SET selected_place_id=?,skipped=0,updated_at=CURRENT_TIMESTAMP WHERE id=? AND kind!='fixed'").bind(choice,id).run();
   }
+ }else if(op==="saveMap"){
+  if(role!=="owner")return reply({error:"僅管理者可設定地圖。"},403);
+  const url=safeUrl(read(f,"url",1500));
+  let valid=false;
+  try{const u=new URL(url);valid=(["www.google.com","maps.google.com","mymaps.google.com"].includes(u.hostname)&&(/^\/maps\/d\//.test(u.pathname)||u.hostname==="mymaps.google.com"))||u.hostname==="maps.app.goo.gl";}catch{}
+  if(!valid)return reply({error:"請使用 Google My Maps 或 Google Maps 分享連結。"},400);
+  await db.prepare("INSERT INTO trip_guide_meta(key,value) VALUES ('google_map_url',?) ON CONFLICT(key) DO UPDATE SET value=excluded.value").bind(url).run();
  }else if(op==="savePlace"){
   if(role!=="owner")return reply({error:"僅管理者可編輯景點原始資料。"},403);
   const name=read(f,"name",120),day=Number(read(f,"day",1)),category=read(f,"category",40);
