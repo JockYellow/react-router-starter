@@ -76,7 +76,7 @@ export default function GuideMap({places,day,onSelect,active}:{places:Place[];da
    <div className="tg-map-surface" onPointerDown={startDrag} onPointerMove={moveDrag}
     onPointerUp={event=>endDrag(event,true)} onPointerCancel={event=>endDrag(event,false)}
     onPointerLeave={event=>{if(!drag.current?.moving)endDrag(event,false);}}
-    onLostPointerCapture={event=>endDrag(event,false)}>
+    onLostPointerCapture={event=>{if(event.target===event.currentTarget)endDrag(event,false);}}>
     <div className="tg-map-layer" ref={layer}>
    {tiles.map(t=><img className="tg-map-tile" key={t.url} src={t.url} alt="" referrerPolicy="origin" draggable={false} decoding="async" style={{left:(t.x/W*100)+"%",top:(t.y/H*100)+"%",width:(T/W*100)+"%",height:(T/H*100)+"%"}}/>)}
    <svg viewBox={"0 0 "+W+" "+H} role="group" aria-label="可操作的旅行地圖">
