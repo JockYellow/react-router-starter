@@ -16,7 +16,7 @@ function SlotForm({editor,data,day,submit,close,busy}:{editor:Editor;data:GuideD
  const [target,setTarget]=useState("");
  const [choice,setChoice]=useState(slot?.selected_place_id??place?.id??"");
  const eligible=data.slots.filter(s=>s.day===date&&s.kind!=="fixed").sort(chronological);
- const existing=place&&!slot&&mode==="existing";
+ const existing=!!place&&!slot&&mode==="existing";
  const places=data.places.filter(p=>p.status!=="排除");
  return <section className="tg-card tg-editor tg-plan-editor"><h3>{slot?"修改行程":place?"安排 "+place.name:"新增行程"}</h3>
  <form onSubmit={e=>{e.preventDefault();if(existing){if(!target)return;const form=new FormData(e.currentTarget);submit({op:"addOption",id:target,place:place!.id,select:String(form.get("select")??"0")});}else{const f=new FormData(e.currentTarget);const v:Payload={op:"saveSlot",id:slot?.id??""};f.forEach((x,k)=>v[k]=String(x));submit(v);}}}>
