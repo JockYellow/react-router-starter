@@ -63,7 +63,7 @@ export default function TripGuide(){
  const revalidator=useRevalidator();
  const [tab,setTab]=useState<Tab>("map"),[day,setDay]=useState(1),[category,setCategory]=useState("全部"),[query,setQuery]=useState(""),[sort,setSort]=useState<"recommended"|"distance">("recommended");
  const [prefsReady,setPrefsReady]=useState(false);
- const [mapInput,setMapInput]=useState("");
+ const [mapInput,setMapInput]=useState<string|null>(null);
  const nearby=useNearby(prefsReady&&sort==="distance"&&(tab==="map"||tab==="saved")&&!("error" in data));
  useEffect(()=>{try{const saved=JSON.parse(localStorage.getItem("tg-explore-prefs-v1")||"{}");if([1,2,3].includes(saved.day))setDay(saved.day);if(categories.includes(saved.category))setCategory(saved.category);if(typeof saved.query==="string")setQuery(saved.query);if(saved.sort==="distance")setSort("distance");}catch{}setPrefsReady(true);},[]);
  useEffect(()=>{if(prefsReady)try{localStorage.setItem("tg-explore-prefs-v1",JSON.stringify({day,category,query,sort}));}catch{}},[prefsReady,day,category,query,sort]);
@@ -99,7 +99,7 @@ export default function TripGuide(){
 
   <section className="tg-location-panel">
    {mapUrl?<a className="tg-external-map" href={mapUrl} target="_blank" rel="noreferrer"><Map size={21}/><span><strong>開啟 Google 旅行地圖</strong><small>查看標記與導航（定位依 Google 開啟方式）</small></span><ArrowUpRight size={17}/></a>:<p className="tg-caption">共用 Google My Maps 尚未設定。各景點仍可直接開啟 Google Maps 導航。</p>}
-   {data.role==="owner"&&<details><summary>設定共用地圖連結</summary><form onSubmit={e=>{e.preventDefault();submit({op:"saveMap",url:mapInput});}}><input type="url" placeholder="https://www.google.com/maps/d/..." value={mapInput} onChange={e=>setMapInput(e.target.value)} required/><button disabled={busy}>儲存</button></form></details>}
+   {data.role==="owner"&&<details><summary>設定共用地圖連結</summary><form onSubmit={e=>{e.preventDefault();submit({op:"saveMap",url:mapInput??mapUrl});}}><input type="url" placeholder="https://www.google.com/maps/d/..." aria-label="共用地圖網址" value={mapInput??mapUrl} onChange={e=>setMapInput(e.target.value)} required/><button disabled={busy}>儲存</button></form></details>}
    <div className="tg-sort"><button aria-pressed={sort==="recommended"} onClick={()=>setSort("recommended")}>推薦順序</button><button aria-pressed={sort==="distance"} onClick={()=>{setSort("distance");nearby.refresh();}}><LocateFixed size={15}/> 距離最近</button></div>
    {sort==="distance"&&<><div className="tg-location-status"><span role="status">{nearby.state==="loading"?"正在定位…":nearby.state==="ready"&&nearby.fix?"已定位 · 精度約 "+Math.round(nearby.fix.accuracy)+" 公尺":nearby.message||"允許定位後，依目前位置排序"}</span><button disabled={nearby.state==="loading"} onClick={nearby.refresh}>重新定位</button></div><p className="tg-caption">{nearby.fix?"已計算 "+located+" / "+visible.length+" 筆直線距離；無座標排在後方。":"定位未完成時沿用推薦排序。"} 返回頁面會更新定位，位置只在手機端計算。</p></>}
   </section>
