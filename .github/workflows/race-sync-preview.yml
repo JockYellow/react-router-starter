@@ -1,0 +1,30 @@
+name: Race sync preview
+on:
+  push:
+    branches: [races-sync-preview]
+    paths: [race-sync-preview/inbox.json]
+permissions:
+  contents: read
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - uses: actions/checkout@v4
+      - name: Verify synthetic payload and retry semantics
+        run: |
+          python3 - <<'PY'
+          import json, re, sqlite3
+          with open('race-sync-preview/inbox.json', encoding='utf-8') as fp:
+              payload = json.load(fp)
+          assert set(payload) == {'schemaVersion', 'probeId', 'kind'}
+          assert type(payload['schemaVersion']) is int and payload['schemaVersion'] == 1
+          assert payload['kind'] == 'synthetic-preview'
+          assert re.fullmatch(r'dot-preview-[a-z0-9-]{5,64}', payload['probeId'])
+          conn = sqlite3.connect(':memory:')
+          conn.execute('CREATE TABLE probes (id TEXT PRIMARY KEY)')
+          for _ in range(2):
+              conn.execute('INSERT INTO probes (id) VALUES (?) ON CONFLICT(id) DO NOTHING', (payload['probeId'],))
+          assert conn.execute('SELECT COUNT(*) FROM probes').fetchone()[0] == 1
+          print('Synthetic payload validated and duplicate replay suppressed. No live systems changed.')
+          PY
