@@ -1,0 +1,46 @@
+import { readFile } from "node:fs/promises";
+import { parseSnapshot } from "../../app/features/tracking/tracking.ts";
+
+const base = "https://react-router-starter.jockhuang77.workers.dev";
+const route = base + "/api/tracking/publish";
+const paths = process.argv.slice(2);
+if (paths.length === 0) throw new Error("Choose at least one snapshot file");
+const requestUrl = new URL(process.env.ACTIONS_ID_TOKEN_REQUEST_URL);
+requestUrl.searchParams.set("audience", "tracking-publish");
+const id = await fetch(requestUrl, {
+  headers:{ Authorization:"Bearer " + process.env.ACTIONS_ID_TOKEN_REQUEST_TOKEN },
+  redirect:"error", signal:AbortSignal.timeout(10000),
+});
+if (!id.ok) throw new Error("GitHub identity unavailable: " + id.status);
+const {value: token} = await id.json();
+if (typeof token !== "string" || !token) throw new Error("Missing GitHub identity");
+const noAuth = await fetch(route, {
+  method:"POST", headers:{"Content-Type":"application/json"}, body:"{}", redirect:"error",
+  signal:AbortSignal.timeout(15000),
+});
+if (noAuth.status !== 401) throw new Error("Expected 401 without authorization, received " + noAuth.status);
+
+for (const path of paths) {
+  const body = await readFile(path, "utf8");
+  const snapshot = parseSnapshot(JSON.parse(body));
+  if (!snapshot || path !== "tracking-data/" + snapshot.category + ".json" || Buffer.byteLength(body) > 65536) {
+    throw new Error("Invalid public snapshot: " + path);
+  }
+  for (let i=0; i<2; i++) {
+    const response = await fetch(route, {
+      method:"POST", headers:{"Content-Type":"application/json", Authorization:"Bearer "+token},
+      body, redirect:"error", signal:AbortSignal.timeout(20000),
+    });
+    if (!response.ok) throw new Error("Website rejected " + snapshot.category + " with HTTP " + response.status);
+    const saved = await response.json();
+    if (saved.category !== snapshot.category || saved.updatedAt !== snapshot.updatedAt ||
+        saved.items !== snapshot.items.length || (i === 1 && saved.changed !== false)) throw new Error("Write/retry did not match");
+  }
+  const page = await fetch(base + "/tracking/" + snapshot.category, {redirect:"error", signal:AbortSignal.timeout(20000)});
+  if (!page.ok) throw new Error("Public page unavailable");
+  const html = await page.text();
+  if (!html.includes(snapshot.updatedAt) || snapshot.items.some(row => !html.includes('id="tracking-item-' + row.id + '"'))) {
+    throw new Error("Public page readback did not match D1 snapshot");
+  }
+  console.log("Published and verified " + snapshot.items.length + " public items for " + snapshot.category);
+}

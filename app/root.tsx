@@ -50,8 +50,9 @@ function AutoHideHeader() {
       <div className="backdrop-blur-md bg-[--color-warm-25]/80 border-b border-[--color-warm-100]">
         <div className="mx-auto max-w-6xl px-4 h-14 flex items-center justify-between">
           <Link to="/jock_space" className="font-semibold tracking-wide">個人網站</Link>
-          <div className="flex items-center gap-4 text-sm">
+          <div className="flex items-center gap-3 text-sm sm:gap-4">
             <Link to="/blog" className="link-soft hidden md:inline">文章列表</Link>
+            <Link to="/tracking" className="link-soft">追蹤中心</Link>
             <Link to="/changelog" className="link-soft">更新日誌</Link>
           </div>
         </div>
