@@ -7,6 +7,7 @@ const paths = process.argv.slice(2);
 if (paths.length === 0) throw new Error("Choose at least one snapshot file");
 const requestUrl = new URL(process.env.ACTIONS_ID_TOKEN_REQUEST_URL);
 requestUrl.searchParams.set("audience", "tracking-publish");
+async function freshToken(){
 const id = await fetch(requestUrl, {
   headers:{ Authorization:"Bearer " + process.env.ACTIONS_ID_TOKEN_REQUEST_TOKEN },
   redirect:"error", signal:AbortSignal.timeout(10000),
@@ -14,6 +15,8 @@ const id = await fetch(requestUrl, {
 if (!id.ok) throw new Error("GitHub identity unavailable: " + id.status);
 const {value: token} = await id.json();
 if (typeof token !== "string" || !token) throw new Error("Missing GitHub identity");
+return token;
+}
 const noAuth = await fetch(route, {
   method:"POST", headers:{"Content-Type":"application/json"}, body:"{}", redirect:"error",
   signal:AbortSignal.timeout(15000),
@@ -39,6 +42,7 @@ for (const path of paths) {
     }
     if (!ready) throw new Error("Production tracking search deployment is not live; previous D1 snapshot unchanged");
   }
+  const token = await freshToken();
   for (let i=0; i<2; i++) {
     const response = await fetch(route, {
       method:"POST", headers:{"Content-Type":"application/json", Authorization:"Bearer "+token},
