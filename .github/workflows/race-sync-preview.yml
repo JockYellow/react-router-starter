@@ -5,6 +5,7 @@ on:
     paths: [race-sync-preview/inbox.json]
 permissions:
   contents: read
+  id-token: write
 jobs:
   validate:
     runs-on: ubuntu-latest
@@ -28,3 +29,29 @@ jobs:
           assert conn.execute('SELECT COUNT(*) FROM probes').fetchone()[0] == 1
           print('Synthetic payload validated and duplicate replay suppressed. No live systems changed.')
           PY
+      - name: Prove authenticated preview D1 write and readback
+        run: |
+          node --input-type=module <<'JS'
+          import fs from 'node:fs';
+          import assert from 'node:assert/strict';
+          const base = 'https://race-sync-preview.jockhuang77.workers.dev';
+          const probe = fs.readFileSync('race-sync-preview/inbox.json', 'utf8');
+          const body = {method:'POST', headers:{'Content-Type':'application/json'}, body:probe};
+          let res = await fetch(base + '/probe', body);
+          assert.equal(res.status, 401, 'anonymous writes must fail');
+          const oidc = new URL(process.env.ACTIONS_ID_TOKEN_REQUEST_URL);
+          oidc.searchParams.set('audience', 'race-sync-preview');
+          res = await fetch(oidc, {headers:{Authorization:'Bearer '+process.env.ACTIONS_ID_TOKEN_REQUEST_TOKEN}});
+          assert.equal(res.status, 200, 'GitHub OIDC token request');
+          const {value} = await res.json();
+          const authed = {...body, headers:{...body.headers,Authorization:'Bearer '+value}};
+          res = await fetch(base + '/probe', authed);
+          assert.equal(res.status, 200, 'preview upsert');
+          const first = await res.json();
+          assert.equal(first.rows, 1);
+          res = await fetch(base + '/probe', authed);
+          assert.equal(res.status, 200, 'preview retry');
+          const replay = await res.json();
+          assert.deepEqual(replay,{probeId:JSON.parse(probe).probeId,inserted:false,rows:1});
+          console.log('Cloud preview D1 verified: anonymous writes denied, authenticated write read back, retry not duplicated.');
+          JS
