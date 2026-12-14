@@ -78,3 +78,14 @@ test("sorts by minimum matching fee or earliest/latest start with missing values
   }
   assert.equal(parseSnapshot({...payload,items:[{...item,groups:[{distanceKm:21,startTime:"24:00"}]}]}),null);
 });
+
+test("plain-text search matches numeric terms against one group without confusing a year for a fee", () => {
+  const race = {...item, title:"2027 杏輝宜蘭馬拉松", groups:[
+    {distanceKm:21,startTime:"05:40",feeTwd:1000},
+    {distanceKm:11,startTime:"05:50",feeTwd:800},
+  ]};
+  const find = (q:string) => raceSearch([race],getRaceSearch(new URLSearchParams({q})),Date.parse("2026-12-14T04:00:00Z"));
+  assert.equal(find("杏輝 05:40 800").length,0);
+  assert.equal(find("杏輝 21k 800").length,0);
+  assert.deepEqual(find("2027 杏輝 5:50 NT$800").map(result=>result.groups.map(g=>g.distanceKm)),[[11]]);
+});
