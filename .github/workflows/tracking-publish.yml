@@ -1,0 +1,28 @@
+name: Publish tracking snapshots
+on:
+  push:
+    branches: [tracking-data]
+    paths: ['tracking-data/*.json']
+permissions:
+  contents: read
+  id-token: write
+concurrency:
+  group: tracking-publish
+  cancel-in-progress: false
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Publish public snapshots and verify live readback
+        shell: bash
+        run: |
+          shopt -s nullglob
+          snapshots=(tracking-data/*.json)
+          node scripts/tracking/publish.mjs "${snapshots[@]}"
