@@ -135,9 +135,29 @@ export function getRaceGroups(item: PublicItem): RaceGroup[] {
 }
 
 const normalized = (s: string) => s.normalize("NFKC").toLowerCase().replace(/,/g,"");
+function groupTerm(term: string): ((g: RaceGroup) => boolean) | undefined {
+  const clock = term.match(/^([01]?\d|2[0-3]):([0-5]\d)$/);
+  if (clock) return g => g.startTime === clock[1].padStart(2,"0") + ":" + clock[2];
+  const distance = term.match(/^(\d+(?:\.\d+)?)km?$/);
+  if (distance) {
+    const km = Number(distance[1]);
+    return g => Math.abs(g.distanceKm - km) < (Number.isInteger(km) ? 0.2 : 0.00001);
+  }
+  const fee = term.match(/^(?:nt\$|\$)?(\d{1,6})元?$/);
+  if (fee) {
+    const value = Number(fee[1]);
+    const explicitFee = term.startsWith("$") || term.startsWith("nt$") || term.endsWith("元");
+    if (explicitFee || (value >= 100 && !(value >= 1900 && value <= 2100))) return g => g.feeTwd === value;
+  }
+  return undefined;
+}
+
 export function raceSearch(items: PublicItem[], criteria: RaceSearch, now: number) {
   const q = normalized(criteria.q).split(/\s+/).filter(Boolean);
-  const usesGroup = Boolean(criteria.minFee || criteria.maxFee || criteria.startFrom || criteria.startTo || criteria.distance);
+  const termsByType = q.map(term=>({term, match:groupTerm(term)}));
+  const groupTerms = termsByType.flatMap(({match})=>match ? [match] : []);
+  const textTerms = termsByType.flatMap(({term, match})=>match ? [] : [term]);
+  const usesGroup = Boolean(groupTerms.length || criteria.minFee || criteria.maxFee || criteria.startFrom || criteria.startTo || criteria.distance);
   const statusMap = { active:"window", upcoming:"upcoming", closed:"closed", check:"check" };
   const desiredStatus = statusMap[criteria.status as keyof typeof statusMap];
   const results = [];
@@ -154,7 +174,7 @@ export function raceSearch(items: PublicItem[], criteria: RaceSearch, now: numbe
       if (criteria.distance === "short" && g.distanceKm >= 20) return false;
       if (criteria.distance === "half" && (g.distanceKm < 20 || g.distanceKm >= 30)) return false;
       if (criteria.distance === "full" && g.distanceKm < 40) return false;
-      return true;
+      return groupTerms.every(match => match(g));
     });
     if (usesGroup && !groups.length) continue;
     const terms = [item.title,item.location,item.summary,item.eventDate,...Object.values(item.fields)];
@@ -165,7 +185,7 @@ export function raceSearch(items: PublicItem[], criteria: RaceSearch, now: numbe
       terms.push(g.distanceKm+"K");
     }
     const haystack = normalized(terms.filter(Boolean).join(" "));
-    if (!q.every(term => haystack.includes(term))) continue;
+    if (!textTerms.every(term => haystack.includes(term))) continue;
     results.push({item, groups, status});
   }
   const sorted = criteria.sort;
