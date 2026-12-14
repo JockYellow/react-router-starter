@@ -1,5 +1,5 @@
 import { readFile } from "node:fs/promises";
-import { parseSnapshot } from "../../app/features/tracking/tracking.ts";
+import { getRaceSearch, parseSnapshot, raceSearch } from "../../app/features/tracking/tracking.ts";
 
 const base = "https://react-router-starter.jockhuang77.workers.dev";
 const route = base + "/api/tracking/publish";
@@ -41,6 +41,22 @@ for (const path of paths) {
   const html = await page.text();
   if (!html.includes(snapshot.updatedAt) || snapshot.items.some(row => !html.includes('id="tracking-item-' + row.id + '"'))) {
     throw new Error("Public page readback did not match D1 snapshot");
+  }
+  if (snapshot.category === "running" && snapshot.items.some(item => item.groups)) {
+    const cases = [
+      "maxFee=1000&startTo=07%3A00&distance=half&sort=price",
+      "sort=date",
+      "sort=startDesc",
+      "q=宜蘭",
+    ];
+    for (const query of cases) {
+      const actual = await fetch(base + "/tracking/running?" + query, {redirect:"error", signal:AbortSignal.timeout(20000)});
+      const rendered = await actual.text();
+      const ids = [...rendered.matchAll(/id="tracking-item-([a-z0-9-]+)"/g)].map(x => x[1]);
+      const expected = raceSearch(snapshot.items,getRaceSearch(new URLSearchParams(query)),Date.now()).map(x=>x.item.id);
+      if (!actual.ok || JSON.stringify(ids) !== JSON.stringify(expected)) throw new Error("Filter/sort readback differed: "+query);
+    }
+    console.log("Live fee, start, date sort and keyword verified");
   }
   console.log("Published and verified " + snapshot.items.length + " public items for " + snapshot.category);
 }
