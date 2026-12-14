@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { orderItems, parseSnapshot, registrationState } from "../../app/features/tracking/tracking";
+import { getRaceSearch, orderItems, parseSnapshot, raceSearch, registrationState } from "../../app/features/tracking/tracking";
 import { limitedJson, saveSnapshot, readSnapshot } from "../../app/features/tracking/storage.server";
 import { DatabaseSync } from "node:sqlite";
 
@@ -55,4 +55,26 @@ test("SQLite write/readback, retry, stale write, and replacement", async () => {
   assert.deepEqual(await saveSnapshot(db,latest),{changed:true,matches:true});
   assert.equal(await readSnapshot(db,"running").then(x=>x?.updatedAt),latest.updatedAt);
   sqlite.close();
+});
+
+test("filters fee and start against the same group; missing values are not matches", () => {
+  const a = {...item,id:"split",groups:[{distanceKm:21,startTime:"06:30",feeTwd:1200},{distanceKm:10,startTime:"08:00",feeTwd:800}]};
+  const b = {...item,id:"eligible",groups:[{distanceKm:21,startTime:"06:45",feeTwd:900},{distanceKm:10,startTime:"07:30",feeTwd:500}]};
+  const c = {...item,id:"unknown",groups:[{distanceKm:21,startTime:"06:10"}]};
+  const criteria=getRaceSearch(new URLSearchParams("maxFee=1000&startTo=07%3A00&distance=half"));
+  const now=Date.parse("2026-12-15T04:00:00Z");
+  assert.deepEqual(raceSearch([a,b,c],criteria,now).map(x=>[x.item.id,x.groups[0].feeTwd]),[["eligible",900]]);
+  const query=getRaceSearch(new URLSearchParams({q:"6:45 NT$900"}));
+  assert.deepEqual(raceSearch([a,b,c],query,now).map(x=>x.item.id),["eligible"]);
+});
+test("sorts by minimum matching fee or earliest/latest start with missing values last", () => {
+  const a = {...item,id:"split",groups:[{distanceKm:21,startTime:"06:30",feeTwd:1200},{distanceKm:10,startTime:"08:00",feeTwd:800}]};
+  const b = {...item,id:"early",groups:[{distanceKm:21,startTime:"06:00",feeTwd:900}]};
+  const c = {...item,id:"unknown",groups:[{distanceKm:21}]};
+  const options = (sort:string) => getRaceSearch(new URLSearchParams({sort}));
+  const now=Date.parse("2026-12-15T04:00:00Z");
+  for (const [sort,expect] of Object.entries({price:["split","early","unknown"],priceDesc:["early","split","unknown"],start:["early","split","unknown"],startDesc:["split","early","unknown"]})) {
+    assert.deepEqual(raceSearch([a,b,c],options(sort),now).map(x=>x.item.id),expect);
+  }
+  assert.equal(parseSnapshot({...payload,items:[{...item,groups:[{distanceKm:21,startTime:"24:00"}]}]}),null);
 });
