@@ -26,6 +26,19 @@ for (const path of paths) {
   if (!snapshot || path !== "tracking-data/" + snapshot.category + ".json" || Buffer.byteLength(body) > 65536) {
     throw new Error("Invalid public snapshot: " + path);
   }
+  if (snapshot.items.some(row=>row.groups)) {
+    let ready = false;
+    for (let tryNo = 0; tryNo < 42; tryNo++) {
+      const page = await fetch(base + "/tracking/" + snapshot.category, {
+        redirect:"error", signal:AbortSignal.timeout(10000), headers:{"Cache-Control":"no-cache"},
+      }).catch(() => null);
+      if (page?.ok && (await page.text()).includes('data-tracking-search="v2"')) {
+        ready = true; break;
+      }
+      await new Promise(resolve => setTimeout(resolve,10000));
+    }
+    if (!ready) throw new Error("Production tracking search deployment is not live; previous D1 snapshot unchanged");
+  }
   for (let i=0; i<2; i++) {
     const response = await fetch(route, {
       method:"POST", headers:{"Content-Type":"application/json", Authorization:"Bearer "+token},
