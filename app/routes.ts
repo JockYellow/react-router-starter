@@ -11,6 +11,8 @@ export default [
   route("about", "routes/about.tsx"),
   route("blog", "routes/blog/index.tsx"),
   route("blog/:slug", "routes/blog/$slug.tsx"),
+  route("tracking/:category?", "routes/tracking.tsx"),
+  route("api/tracking/publish", "routes/api/tracking-publish.tsx"),
   route("changelog", "routes/changelog.tsx"),
   route("anime", "routes/anime/index.tsx"),
   route("anime/library", "routes/anime/library.tsx"),
