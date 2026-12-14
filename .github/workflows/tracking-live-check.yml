@@ -1,0 +1,36 @@
+name: Read back tracking keyword groups
+on:
+  push:
+    branches: [dot/tracking-search-group-match]
+    paths: ['.github/workflows/tracking-live-check.yml']
+permissions:
+  contents: read
+jobs:
+  readback:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - name: Check precision and a positive control on the production website
+        run: |
+          node --input-type=module <<'JS'
+          const base = "https://react-router-starter.jockhuang77.workers.dev/tracking/running";
+          const page = async (q) => {
+            const r = await fetch(base+"?"+new URLSearchParams({q}), {
+              redirect:"error", signal:AbortSignal.timeout(15000),
+              headers:{"Cache-Control":"no-cache"}
+            });
+            return {status:r.status, body:await r.text()};
+          };
+          const card = 'id="tracking-item-sinphar-yilan-2027"';
+          for (let i=0;i<42;i++) {
+            const [wrong,right] = await Promise.all([page("杏輝 05:40 800"),page("杏輝 05:50 800")]).catch(()=>[null,null]);
+            if (wrong?.status===200 && right?.status===200 &&
+                wrong.body.includes("沒有符合此篩選的項目") && !wrong.body.includes(card) &&
+                right.body.includes(card) && right.body.includes("8"+"00")) {
+              console.log("Production group precision verified: impossible 21K/11K combination rejected; matching 11K control returned.");
+              process.exit(0);
+            }
+            await new Promise(r=>setTimeout(r,10000));
+          }
+          throw new Error("Updated production query behavior not yet observed");
+          JS
