@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "category": "running",
-  "updatedAt": "2026-12-14T09:31:39Z",
+  "updatedAt": "2026-12-14T09:36:24Z",
   "items": [
     {
       "id": "pintung-sunrise-2027",
@@ -80,7 +80,9 @@
       "sourceUrl": "https://bao-ming.com/eb/content/7164#reg",
       "sourceKind": "official",
       "fields": {
-        "verification": "尚未在原始簡章確認截止時間；尾牙餐點形式也待查。"
+        "verification": "尚未在原始簡章確認截止時間；尾牙餐點形式也待查。",
+        "finishFood": "賽事簡章轉載列有完賽餐點，與另行加購的尾牙宴不同。",
+        "offer": "新化五寶尾牙宴需另加購 NT$650／人，不包含在報名費。"
       },
       "groups": [
         {
@@ -667,7 +669,8 @@
         "finisherGift": "21K 簡章列有搖搖杯。",
         "scale": "21K 名額 1,500 人、11K 挑戰組 2,000 人；這是名額，不是實到人數。",
         "finishFood": "簡章列有完賽餐點；不是沿途補給。",
-        "offer": "前600名完成報名繳費者有宜蘭米米花2包，剩餘未核。"
+        "offer": "前600名完成報名繳費者有宜蘭米米花2包，剩餘未核。",
+        "verification": "單人另計郵資 NT$120 與每筆訂單 NT$30 手續費，21K 合計 NT$1,150（不含可退押金或加購）。"
       },
       "groups": [
         {
