@@ -1,0 +1,56 @@
+{
+  "schemaVersion": 1,
+  "category": "running",
+  "updatedAt": "2026-12-14T09:12:49Z",
+  "items": [
+    {
+      "id": "sinphar-yilan-2027",
+      "title": "2027 杏輝宜蘭馬拉松",
+      "eventDate": "2027-04-10",
+      "location": "宜蘭縣宜蘭市宜蘭運動公園",
+      "summary": "從宜蘭運動公園出發。半馬跨蘭陽大橋，沿河堤和自行車道往返。",
+      "sourceUrl": "https://lohasnet.tw/SinpharMarathon2027/",
+      "fields": {
+        "registrationOpens": "2026-11-02",
+        "registrationCloses": "2026-12-15",
+        "distances": "21K NT$1,000（05:40）／11K NT$800（05:50）",
+        "entryKit": "美津濃紀念衣物，款式依組別。",
+        "finisherGift": "21K 簡章列有搖搖杯。",
+        "scale": "21K 名額 1,500 人、11K 挑戰組 2,000 人；這是名額，不是實到人數。",
+        "finishFood": "簡章列有完賽餐點；不是沿途補給。"
+      }
+    },
+    {
+      "id": "zepro-banqiao-2027",
+      "title": "2027 ZEPRO RUN 全國半程馬拉松－新北場",
+      "eventDate": "2027-03-07",
+      "location": "新北市板橋區浮洲橋下廣場",
+      "summary": "從板橋浮洲橋下出發的河濱路跑，想挑有正式計時的北部場可先看這場。",
+      "sourceUrl": "https://www.ctrun.com.tw/Activity?EventMain_ID=374",
+      "fields": {
+        "registrationOpens": "2026-11-17",
+        "registrationCloses": "2026-12-23",
+        "distances": "21K NT$1,180（06:00）／10K NT$1,080（06:20）",
+        "entryKit": "21K、10K 超值組可選跑衣或背心，另含紀念短褲。",
+        "finisherGift": "21K、10K 簡章列斗篷、隨機旅行袋、獎牌。",
+        "offer": "同一訂單達 30 人且一次繳費才適用團報禮，帳篷另有限量。"
+      }
+    },
+    {
+      "id": "zhongxing-village-2027",
+      "title": "2027 中興新村半程馬拉松－興想事成",
+      "eventDate": "2027-05-23",
+      "location": "南投縣南投市中興會堂",
+      "summary": "穿過中興新村的林蔭大道與老街，主打眷村和地方歷史風景。",
+      "sourceUrl": "https://lohasnet.tw/ChungHsingVillage2027/",
+      "fields": {
+        "registrationOpens": "2026-12-15T03:00:00Z",
+        "distances": "21K NT$1,100（06:00）／10K NT$950（06:10）；晶片另收 NT$100 押金。",
+        "entryKit": "賽前郵寄，主辦簡章列紀念衣與號碼布。",
+        "finisherGift": "完賽後現場領磁吸保溫瓶及帆布袋。",
+        "scale": "總名額 2,900 人；非實到人數。",
+        "finishFood": "21K、10K 的完賽禮另有菠蘿可頌。"
+      }
+    }
+  ]
+}
