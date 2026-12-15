@@ -79,6 +79,7 @@ function DateFilter({name, label, value}: {name: string; label: string; value: s
     </div>
   </div>;
 }
+const halfHourOptions = Array.from({length: 48}, (_, i) => `${String(Math.floor(i / 2)).padStart(2, "0")}:${i % 2 ? "30" : "00"}`);
 function RunningSearch({value, base}: {value: RaceSearch; base: string}) {
   const fields = [
     ["dateFrom","比賽最早日期","date"],["dateTo","比賽最晚日期","date"],
@@ -99,7 +100,10 @@ function RunningSearch({value, base}: {value: RaceSearch; base: string}) {
     <details open={fields.some(([k]) => !!value[k]) || !!value.distance} className="rounded-lg bg-stone-50 px-3 py-2 text-sm">
       <summary className="cursor-pointer font-semibold text-emerald-900">進階篩選：日期、起跑、預算、距離</summary>
       <div className="mt-3 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-        {fields.map(([key,label,type]) => type === "date" ? <DateFilter key={key} name={key} label={label} value={value[key]}/> : <label key={key}><span className={labelClass}>{label}</span><input type={type} name={key} defaultValue={value[key]} min={type==="number" ? 0 : undefined} max={type==="number" ? 100000 : undefined} className={fieldClass}/></label>)}
+        {fields.map(([key,label,type]) => type === "date" ? <DateFilter key={key} name={key} label={label} value={value[key]}/> : type === "time" ? <label key={key}><span className={labelClass}>{label}</span><select name={key} defaultValue={value[key]} className={fieldClass}>
+          <option value="">不限</option>
+          {[...new Set([...halfHourOptions, ...(value[key] ? [value[key]] : [])])].sort().map(time => <option key={time} value={time}>{time}</option>)}
+        </select></label> : <label key={key}><span className={labelClass}>{label}</span><input type={type} name={key} defaultValue={value[key]} min={type==="number" ? 0 : undefined} max={type==="number" ? 100000 : undefined} className={fieldClass}/></label>)}
         <label><span className={labelClass}>距離</span><select name="distance" defaultValue={value.distance} className={fieldClass}>
           <option value="">不限</option><option value="short">20K 以下</option><option value="half">半馬附近（20 至未滿 30K）</option><option value="full">全馬以上（40K 起）</option>
         </select></label>
@@ -117,7 +121,7 @@ export default function Tracking() {
   const {selected, search, updatedAt, results, total, unavailable} = useLoaderData<typeof loader>();
   const Card = cards[selected];
   const base = "/tracking/" + selected;
-  return <div data-tracking-search="v3" className="mx-auto max-w-6xl space-y-7 px-4 pt-5 sm:px-7">
+  return <div data-tracking-search="v4" className="mx-auto max-w-6xl space-y-7 px-4 pt-5 sm:px-7">
     <title>定期追蹤中心 | 個人網站</title>
     <header className="overflow-hidden rounded-3xl bg-emerald-950 px-6 py-8 text-emerald-50 sm:px-10 sm:py-11">
       <p className="text-xs font-bold tracking-widest text-emerald-200">JOCK’S TRACKER · 公開清單</p>
