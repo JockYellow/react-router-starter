@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "category": "running",
-  "updatedAt": "2026-12-14T09:36:24Z",
+  "updatedAt": "2026-12-18T01:25:40Z",
   "items": [
     {
       "id": "pintung-sunrise-2027",
@@ -81,8 +81,9 @@
       "sourceKind": "official",
       "fields": {
         "verification": "尚未在原始簡章確認截止時間；尾牙餐點形式也待查。",
-        "finishFood": "賽事簡章轉載列有完賽餐點，與另行加購的尾牙宴不同。",
-        "offer": "新化五寶尾牙宴需另加購 NT$650／人，不包含在報名費。"
+        "finishFood": "主辦規劃新化五寶尾牙宴；是否每個組別含餐仍待核。",
+        "offer": "新化五寶尾牙宴需另加購 NT$650／人，不包含在報名費。",
+        "aid": "伊貝特活動介紹列沿途新化五寶：鳳梨、番薯、竹筍、橄欖、芝麻。"
       },
       "groups": [
         {
@@ -383,28 +384,16 @@
       "sourceUrl": "https://sportaiwan.com/activity/activity_desc.php?activity=200",
       "sourceKind": "official",
       "fields": {
-        "verification": "目前來源為賽事索引或彙整。日期、組別和報名狀態仍以主辦公告為準。"
+        "verification": "主辦標價未稅：永續組 21K NT$1,130、10K NT$950；一般組 NT$1,280／1,100。另有晶片押金及郵寄。"
       },
       "groups": [
         {
-          "distanceKm": 42,
-          "startTime": "06:35",
-          "feeTwd": 1490
-        },
-        {
           "distanceKm": 21,
-          "startTime": "06:45",
-          "feeTwd": 1280
+          "startTime": "06:45"
         },
         {
           "distanceKm": 10,
-          "startTime": "07:15",
-          "feeTwd": 1100
-        },
-        {
-          "distanceKm": 5,
-          "startTime": "07:25",
-          "feeTwd": 800
+          "startTime": "07:15"
         }
       ],
       "summary": "表列標準組未稅費用，另有較便宜的永續組。"
@@ -780,6 +769,342 @@
           "distanceKm": 8.5,
           "startTime": "07:15",
           "feeTwd": 1100
+        }
+      ]
+    },
+    {
+      "id": "zepro-taoyuan-2027",
+      "title": "2027 ZEPRO RUN 全國半程馬拉松－桃園場",
+      "eventDate": "2027-03-21",
+      "location": "桃園市大溪區石門水庫南苑停車場",
+      "summary": "石門水庫賽道，桃園場和板橋場是不同賽事。",
+      "sourceUrl": "https://www.ctrun.com.tw/Activity?EventMain_ID=379",
+      "sourceKind": "official",
+      "fields": {
+        "registrationOpens": "2026-12-10",
+        "registrationCloses": "2027-01-14",
+        "verification": "超值組不含押金與郵寄。",
+        "entryKit": "超值組含跑衣或背心擇一、紀念短褲。",
+        "finisherGift": "跑完現場領斗篷、隨機旅行袋、獎牌。"
+      },
+      "groups": [
+        {
+          "distanceKm": 21,
+          "startTime": "06:00",
+          "feeTwd": 1180
+        },
+        {
+          "distanceKm": 10,
+          "startTime": "06:10",
+          "feeTwd": 1080
+        }
+      ]
+    },
+    {
+      "id": "taipei-freeway-2027",
+      "title": "2027 南山人壽臺北國道馬拉松",
+      "eventDate": "2027-03-07",
+      "location": "臺北市淡水河六號敦煌水門",
+      "summary": "國道封路賽，可與同日 ZEPRO 新北場比較。",
+      "sourceUrl": "https://www.taipeifreewaymarathon.com/pages.php?id=2",
+      "sourceKind": "official",
+      "fields": {
+        "registrationOpens": "2026-11-10T06:00:00Z",
+        "registrationCloses": "2027-01-07T09:00:00Z",
+        "verification": "半馬不適用全馬菁英成績門檻。",
+        "entryKit": "賽衣、短褲及拋棄式晶片；晶片免押金。",
+        "scale": "半馬名額 5,500 人，非實到人數。"
+      },
+      "groups": [
+        {
+          "distanceKm": 21.0975,
+          "startTime": "05:40",
+          "feeTwd": 1100
+        }
+      ]
+    },
+    {
+      "id": "chiayi-bless-run-2027",
+      "title": "第三屆 2027 嘉基愛＋1 八福公益路跑",
+      "eventDate": "2027-03-06",
+      "location": "嘉義縣民雄鄉嘉義縣表演藝術中心",
+      "summary": "嘉義基督教醫院相關公益路跑。",
+      "sourceUrl": "https://www.ctrun.com.tw/Activity?EventMain_ID=372",
+      "sourceKind": "official",
+      "fields": {
+        "registrationOpens": "2026-11-06",
+        "registrationCloses": "2027-01-06",
+        "verification": "不含郵寄及晶片押金。",
+        "entryKit": "上衣、帶 NT$50 攤位券的號碼布與晶片。",
+        "finisherGift": "完賽提袋與點心餐盒。",
+        "offer": "簡章另列院外醫護／警消／教會人員優惠，資格與辦法需依主辦確認。",
+        "finishFood": "簡章列終點點心餐盒。"
+      },
+      "groups": [
+        {
+          "distanceKm": 21,
+          "startTime": "06:30",
+          "feeTwd": 1200
+        },
+        {
+          "distanceKm": 11,
+          "startTime": "06:40",
+          "feeTwd": 900
+        }
+      ]
+    },
+    {
+      "id": "jiang-ai-charity-2027",
+      "title": "2027 第十二屆匠愛家園公益路跑",
+      "eventDate": "2027-03-28",
+      "location": "匠愛家園",
+      "summary": "主辦簡章說明扣除賽事支出後，結餘投入弱勢關懷。",
+      "sourceUrl": "https://www.joinnow.com.tw/about.php?cnt_id=151&type=1",
+      "sourceKind": "official",
+      "fields": {
+        "registrationOpens": "2026-09-30T16:00:00Z",
+        "registrationCloses": "2026-12-31T14:00:00Z"
+      },
+      "groups": [
+        {
+          "distanceKm": 21,
+          "startTime": "06:00",
+          "feeTwd": 1100
+        },
+        {
+          "distanceKm": 10.5,
+          "startTime": "06:05",
+          "feeTwd": 900
+        }
+      ]
+    },
+    {
+      "id": "pintung-yuhuang-2027",
+      "title": "2027 屏東玉皇宮三陽開泰路跑",
+      "eventDate": "2027-03-01",
+      "location": "屏東玉皇宮",
+      "summary": "建宮周年紀念；11K 基礎費 NT$500。",
+      "sourceUrl": "https://joinnow.com.tw/about.php?cnt_id=156&type=1",
+      "sourceKind": "official",
+      "fields": {
+        "verification": "簡章局部民國年份誤植；報名時請核對。",
+        "entryKit": "11K 報名物資列紀念T、運動帽及晶片。",
+        "scale": "11K 名額 1,000 人，非實到人數。"
+      },
+      "groups": [
+        {
+          "distanceKm": 11,
+          "startTime": "07:00",
+          "feeTwd": 500
+        }
+      ]
+    },
+    {
+      "id": "zepro-kaohsiung-2027",
+      "title": "2027 ZEPRO RUN 全國半程馬拉松－高雄場",
+      "eventDate": "2027-04-11",
+      "location": "高雄市前鎮區時代大道",
+      "summary": "從高雄時代大道出發的港灣賽事。",
+      "sourceUrl": "https://www.ctrun.com.tw/Activity?EventMain_ID=382",
+      "sourceKind": "official",
+      "fields": {
+        "registrationOpens": "2026-12-11",
+        "registrationCloses": "2027-01-14",
+        "verification": "超值組不含押金與郵寄。"
+      },
+      "groups": [
+        {
+          "distanceKm": 21,
+          "startTime": "06:00",
+          "feeTwd": 1180
+        },
+        {
+          "distanceKm": 10,
+          "startTime": "06:20",
+          "feeTwd": 1080
+        }
+      ]
+    },
+    {
+      "id": "taoyuan-sea-breeze-2027",
+      "title": "2027 海風馬拉松",
+      "eventDate": "2027-03-28",
+      "location": "桃園市新屋區永安海螺文化體驗園區",
+      "summary": "永安漁港、新屋海線賽道。",
+      "sourceUrl": "https://www.tc-evergreen.tw/Activity_Detail.aspx?ID=57b3b82b-cad5-45ef-a9b8-265bff23be9f",
+      "sourceKind": "official",
+      "fields": {
+        "verification": "報名入口與名額未核。"
+      },
+      "groups": [
+        {
+          "distanceKm": 21,
+          "startTime": "06:00",
+          "feeTwd": 1200
+        },
+        {
+          "distanceKm": 10,
+          "startTime": "06:10",
+          "feeTwd": 1000
+        }
+      ]
+    },
+    {
+      "id": "taipei-starlight-2027",
+      "title": "2027 台北星光馬拉松",
+      "eventDate": "2027-05-22",
+      "location": "臺北市大佳河濱公園",
+      "summary": "大佳河濱黃昏起跑，沿河跑入夜色。",
+      "sourceUrl": "https://www.ironman.org.tw/index.php/171",
+      "sourceKind": "official",
+      "fields": {
+        "registrationOpens": "2026-11-12T03:00:00Z",
+        "registrationCloses": "2027-04-15T16:00:00Z",
+        "verification": "1–2 人另計整單郵資 NT$150。",
+        "entryKit": "紀念衫、號碼布、LED手環，21.5K及11K有晶片。",
+        "finisherGift": "終點餐、獎牌、毛巾、完賽證書。",
+        "scale": "主辦公告上限5,000，非實到。",
+        "finishFood": "主辦簡章明列完賽餐。"
+      },
+      "groups": [
+        {
+          "distanceKm": 21.5,
+          "startTime": "17:30",
+          "feeTwd": 1050
+        },
+        {
+          "distanceKm": 11,
+          "startTime": "18:00",
+          "feeTwd": 950
+        }
+      ]
+    },
+    {
+      "id": "hualien-pacific-waves-2027",
+      "title": "2027 花蓮太平洋浪花半程馬拉松",
+      "eventDate": "2027-03-13",
+      "location": "花蓮縣壽豐鄉遠雄海洋公園前",
+      "summary": "半馬才有約1公里鹽寮沙灘踏浪段；12K走沿海折返。",
+      "sourceUrl": "https://irunner.biji.co/eastcoast2027",
+      "sourceKind": "official",
+      "fields": {
+        "registrationOpens": "2026-12-07T04:00:00Z",
+        "registrationCloses": "2027-01-31T16:00:00Z",
+        "verification": "晶片押金 NT$100，可退；超商付款另收 NT$30。",
+        "entryKit": "號碼布、晶片；其他物資按簡章。",
+        "finisherGift": "簡章列完賽毛巾。",
+        "scale": "主辦公告21K 2,000、12K 1,500、6K 1,500，非實到。"
+      },
+      "groups": [
+        {
+          "distanceKm": 21,
+          "startTime": "06:20",
+          "feeTwd": 1200
+        },
+        {
+          "distanceKm": 12,
+          "startTime": "06:25",
+          "feeTwd": 1100
+        }
+      ]
+    },
+    {
+      "id": "taipei-morning-summer-2027",
+      "title": "2027 第八屆 Taipei Morning Summer 半程馬拉松",
+      "eventDate": "2027-03-21",
+      "location": "臺北市承德橋下舊兒童樂園自行車道",
+      "summary": "大同區體育會／市府體育局合辦，基隆河畔平價計時選項。",
+      "sourceUrl": "https://lohasnet.tw/TaipeiMorningSummer2027/",
+      "sourceKind": "official",
+      "fields": {
+        "verification": "經濟組每單另計郵資 NT$120、處理費 NT$30。此屆公開報名期待核。",
+        "entryKit": "經濟組號碼布、計時晶片；高價方案衣物另列。",
+        "finisherGift": "獎牌、證書。",
+        "scale": "簡章列950名，分類口徑未額外核實。"
+      },
+      "groups": [
+        {
+          "distanceKm": 21,
+          "startTime": "06:30",
+          "feeTwd": 600
+        },
+        {
+          "distanceKm": 9.5,
+          "startTime": "06:45",
+          "feeTwd": 500
+        }
+      ]
+    },
+    {
+      "id": "sichongxi-hot-springs-2027",
+      "title": "2027 屏東四重溪溫泉路跑",
+      "eventDate": "2027-02-27",
+      "location": "屏東縣車城鄉四重溪溫泉公園",
+      "summary": "四重溪溫泉季，路線經山谷及防汛道路；跑後泡湯不是已確認包含的物資。",
+      "sourceUrl": "https://bao-ming.com/bao-ming/bao-ming/rss.php",
+      "sourceKind": "listing",
+      "fields": {
+        "verification": "伊貝特公告確認日期、地點與組別；起跑、費用及報名時程待核。"
+      },
+      "groups": [
+        {
+          "distanceKm": 21
+        },
+        {
+          "distanceKm": 12
+        }
+      ]
+    },
+    {
+      "id": "runner-syndrome-sanchong-2027",
+      "title": "2027 理想生活－跑癮症候群路跑活動",
+      "eventDate": "2027-04-11",
+      "location": "新北市三重區新北大都會公園水漾啵啵廣場",
+      "summary": "三重都會公園的平地 10K。",
+      "sourceUrl": "https://ctrun-front2-c3exanbeh2eabjhe.eastasia-01.azurewebsites.net/Activity?EventMain_ID=376",
+      "sourceKind": "official",
+      "fields": {
+        "registrationOpens": "2026-12-17",
+        "registrationCloses": "2027-01-29",
+        "verification": "另計可退晶片押金 NT$100 及郵寄。",
+        "entryKit": "排汗衣2選1、毛巾、老帽、號碼布",
+        "finisherGift": "10K摺疊水壺（隨機）、風琴袋、獎牌與電子證書",
+        "offer": "12/31 23:59前付費取得限量500組早鳥禮抽獎資格，非保證"
+      },
+      "groups": [
+        {
+          "distanceKm": 10,
+          "startTime": "07:00",
+          "feeTwd": 1190
+        }
+      ]
+    },
+    {
+      "id": "zepro-taichung-2027",
+      "title": "2027 ZEPRO RUN 全國半程馬拉松－台中場",
+      "eventDate": "2027-04-25",
+      "location": "臺中市西屯區中央球場",
+      "summary": "全統系列台中場；路線行經中科路，獎牌融入台中地景",
+      "sourceUrl": "https://www.ctrun.com.tw/Activity?EventMain_ID=384",
+      "sourceKind": "official",
+      "fields": {
+        "registrationOpens": "2026-12-17",
+        "registrationCloses": "2027-01-20",
+        "verification": "超值組另計可退晶片押金 NT$100 及郵寄。",
+        "entryKit": "上衣或背心、紀念短褲；豪華裝備不同",
+        "finisherGift": "半馬及10K：台中限定斗篷、旅行袋（兩款隨機）、獎牌及電子證書",
+        "offer": "主辦列1/5前繳費的早鳥為隨機中筒襪；未列時分"
+      },
+      "groups": [
+        {
+          "distanceKm": 21,
+          "startTime": "06:00",
+          "feeTwd": 1180
+        },
+        {
+          "distanceKm": 10,
+          "startTime": "06:20",
+          "feeTwd": 1080
         }
       ]
     }
