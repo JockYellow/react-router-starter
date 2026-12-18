@@ -35,7 +35,7 @@ for (const path of paths) {
       const page = await fetch(base + "/tracking/" + snapshot.category, {
         redirect:"error", signal:AbortSignal.timeout(10000), headers:{"Cache-Control":"no-cache"},
       }).catch(() => null);
-      if (page?.ok && (await page.text()).includes('data-tracking-search="v2"')) {
+      if (page?.ok && /data-tracking-search="v(?:[2-9]|[1-9][0-9]+)"/.test(await page.text())) {
         ready = true; break;
       }
       await new Promise(resolve => setTimeout(resolve,10000));
