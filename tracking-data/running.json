@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "category": "running",
-  "updatedAt": "2026-12-18T01:25:40Z",
+  "updatedAt": "2026-12-19T01:05:27Z",
   "items": [
     {
       "id": "pintung-sunrise-2027",
@@ -33,21 +33,21 @@
       "title": "2027 第三屆宜蘭大同櫻花馬拉松",
       "eventDate": "2027-01-16",
       "location": "宜蘭縣大同鄉地熱火山爆炸魚餐廳前廣場",
-      "sourceUrl": "https://www.photou.com.tw/zh/activity/activity_desc.php?activity=197",
+      "sourceUrl": "https://sportaiwan.com/activity/activity_register.php?id=197",
       "sourceKind": "official",
       "fields": {
-        "verification": "目前找到的報名期限不同，未列入已確認報名期間；組別與費用請比對主辦簡章。"
+        "registrationCloses": "2026-12-20",
+        "registrationOpens": "2026-09-12",
+        "verification": "官方報名頁列 12/20，未列截止時刻或餘額。一般組半馬 NT$1,390、10K NT$1,090 為未稅價，另有永續組、郵資與押金；請核對當屆簡章。"
       },
       "groups": [
         {
           "distanceKm": 21,
-          "startTime": "06:40",
-          "feeTwd": 1390
+          "startTime": "06:40"
         },
         {
           "distanceKm": 10,
-          "startTime": "06:50",
-          "feeTwd": 1090
+          "startTime": "06:50"
         }
       ]
     },
@@ -215,21 +215,32 @@
       "title": "2027 耀動高樹六堆騰飛馬拉松",
       "eventDate": "2027-02-27",
       "location": "屏東縣高樹鄉新豐親水公園",
-      "sourceUrl": "https://www.paobaodao.com/tw/race/gaoshu-liudui-marathon/",
-      "sourceKind": "listing",
+      "sourceUrl": "https://www.joinnow.com.tw/about.php?cnt_id=154&type=1",
+      "sourceKind": "official",
       "fields": {
-        "verification": "目前來源為賽事索引或彙整。日期、組別和報名狀態仍以主辦公告為準。"
+        "registrationOpens": "2026-11-15T04:00:00Z",
+        "registrationCloses": "2026-12-31",
+        "aid": "在地水果與美食補給；各站品項未公布。",
+        "finishFood": "22K、10K 完賽提供點心盒，並非全馬的在地餐點。",
+        "entryKit": "紀念 T 恤、號碼布、計時晶片。",
+        "finisherGift": "22K 大浴巾、10K 毛巾；兩組均有完賽伴手禮（帆布袋加一項限量品）。",
+        "scale": "22K、10K 均公布上限 600 人；非實到。",
+        "offer": "高樹鄉設籍另有報名時勾選、賽後憑證退費。",
+        "verification": "報名費另有 NT$100 可退晶片押金；12/31 截止時刻未列。"
       },
       "groups": [
         {
           "distanceKm": 22,
-          "startTime": "06:00"
+          "startTime": "06:00",
+          "feeTwd": 1000
         },
         {
           "distanceKm": 10,
-          "startTime": "06:05"
+          "startTime": "06:05",
+          "feeTwd": 900
         }
-      ]
+      ],
+      "summary": "第 62 屆六堆運動會系列，沿線有高樹在地水果與美食補給。"
     },
     {
       "id": "zhudong-sakura-2027",
@@ -1040,18 +1051,24 @@
       "title": "2027 屏東四重溪溫泉路跑",
       "eventDate": "2027-02-27",
       "location": "屏東縣車城鄉四重溪溫泉公園",
-      "summary": "四重溪溫泉季，路線經山谷及防汛道路；跑後泡湯不是已確認包含的物資。",
-      "sourceUrl": "https://bao-ming.com/bao-ming/bao-ming/rss.php",
-      "sourceKind": "listing",
+      "summary": "四重溪溫泉季路跑，官方公布活動 14:00 開始；不能當各組鳴槍時間。",
+      "sourceUrl": "https://fun-pingtung.com/service.asp?in=332",
+      "sourceKind": "official",
       "fields": {
-        "verification": "伊貝特公告確認日期、地點與組別；起跑、費用及報名時程待核。"
+        "verification": "活動官網確認費用與活動時間；分組起跑、報名期限、即時名額及是否含泡湯未確認。"
       },
       "groups": [
         {
-          "distanceKm": 21
+          "distanceKm": 21,
+          "feeTwd": 1100
         },
         {
-          "distanceKm": 12
+          "distanceKm": 12,
+          "feeTwd": 900
+        },
+        {
+          "distanceKm": 3,
+          "feeTwd": 450
         }
       ]
     },
@@ -1107,6 +1124,33 @@
           "feeTwd": 1080
         }
       ]
+    },
+    {
+      "id": "bc-forged-charity-2027",
+      "title": "2027 第八屆 BC 台灣柏釧公益路跑",
+      "eventDate": "2027-04-10",
+      "location": "彰化縣 BC 台灣柏釧企業",
+      "sourceUrl": "https://lohasnet.tw/BCRacing2027/",
+      "sourceKind": "official",
+      "summary": "主辦表示報名所得全數捐給中彰投有需求的弱勢單位。",
+      "groups": [
+        {
+          "distanceKm": 21,
+          "startTime": "06:00",
+          "feeTwd": 900
+        },
+        {
+          "distanceKm": 10,
+          "startTime": "06:10",
+          "feeTwd": 800
+        }
+      ],
+      "fields": {
+        "offer": "9 折早鳥已於 12/15 23:59 結束。",
+        "entryKit": "紀念衣、號碼布，計時組含晶片。",
+        "scale": "21K、10K 各公布名額 1,000 人，非實到人數。",
+        "verification": "另有郵寄費及可退晶片押金。公開簡章未列普通報名起訖；未確認即時名額。"
+      }
     }
   ]
 }
