@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "category": "running",
-  "updatedAt": "2026-12-19T01:05:27Z",
+  "updatedAt": "2026-12-19T09:37:46Z",
   "items": [
     {
       "id": "pintung-sunrise-2027",
@@ -343,7 +343,10 @@
       "sourceUrl": "https://lohasnet.tw/Taichung_Harbor2027/",
       "sourceKind": "official",
       "fields": {
-        "verification": "未公告或未能核對的組別欄位留空；詳情以當屆簡章為準。"
+        "verification": "未公告或未能核對的組別欄位留空；詳情以當屆簡章為準。",
+        "registrationOpens": "2026-10-01T03:00:00Z",
+        "registrationCloses": "2026-12-31T15:59:00Z",
+        "finishFood": "21K 完賽餐盒；10K 完賽鹹粥／綠豆湯。不是沿途補給。"
       },
       "groups": [
         {
@@ -418,7 +421,9 @@
       "sourceUrl": "https://lohasnet.tw/Shengang-marathon2027/",
       "sourceKind": "official",
       "fields": {
-        "verification": "簡章有不同報名方案，表列精簡組費用；含其他物資的組別價格不同。"
+        "verification": "簡章有不同報名方案，表列精簡組費用；含其他物資的組別價格不同。",
+        "registrationOpens": "2026-10-01T09:00:00Z",
+        "registrationCloses": "2027-01-17T15:59:00Z"
       },
       "groups": [
         {
@@ -451,7 +456,9 @@
       "sourceUrl": "https://lohasnet.tw/JhuciRun2027/",
       "sourceKind": "official",
       "fields": {
-        "verification": "未公告或未能核對的組別欄位留空；詳情以當屆簡章為準。"
+        "verification": "未公告或未能核對的組別欄位留空；詳情以當屆簡章為準。",
+        "registrationOpens": "2026-10-30T06:00:00Z",
+        "registrationCloses": "2027-01-24T15:59:00Z"
       },
       "groups": [
         {
@@ -763,7 +770,9 @@
       "fields": {
         "verification": "未公告或未能核對的組別欄位留空；詳情以當屆簡章為準。",
         "scale": "公布名額：全馬 1,000、半馬 1,500、8.5K 2,500 人，非實到人數。",
-        "offer": "早鳥旅行收納袋限報名且繳費的前 600 位。"
+        "offer": "早鳥旅行收納袋限報名且繳費的前 600 位。",
+        "registrationOpens": "2026-12-01T02:00:00Z",
+        "registrationCloses": "2027-01-31T15:59:00Z"
       },
       "groups": [
         {
@@ -1028,10 +1037,12 @@
       "sourceUrl": "https://lohasnet.tw/TaipeiMorningSummer2027/",
       "sourceKind": "official",
       "fields": {
-        "verification": "經濟組每單另計郵資 NT$120、處理費 NT$30。此屆公開報名期待核。",
+        "verification": "經濟組單人含郵資及處理費：21K NT$750、9.5K NT$650；免晶片押金。額滿可能提前截止；即時名額未核。",
         "entryKit": "經濟組號碼布、計時晶片；高價方案衣物另列。",
         "finisherGift": "獎牌、證書。",
-        "scale": "簡章列950名，分類口徑未額外核實。"
+        "scale": "簡章列950名，分類口徑未額外核實。",
+        "registrationOpens": "2026-10-08T03:00:00Z",
+        "registrationCloses": "2027-02-27T15:59:00Z"
       },
       "groups": [
         {
@@ -1149,7 +1160,9 @@
         "offer": "9 折早鳥已於 12/15 23:59 結束。",
         "entryKit": "紀念衣、號碼布，計時組含晶片。",
         "scale": "21K、10K 各公布名額 1,000 人，非實到人數。",
-        "verification": "另有郵寄費及可退晶片押金。公開簡章未列普通報名起訖；未確認即時名額。"
+        "verification": "單人另有 NT$120 郵資、NT$100 可退晶片押金。額滿可能提前截止；即時名額未核。",
+        "registrationOpens": "2026-12-03T09:00:00Z",
+        "registrationCloses": "2027-01-19T15:59:00Z"
       }
     }
   ]
