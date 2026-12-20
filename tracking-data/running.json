@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "category": "running",
-  "updatedAt": "2026-12-19T09:37:46Z",
+  "updatedAt": "2026-12-20T01:03:59Z",
   "items": [
     {
       "id": "pintung-sunrise-2027",
@@ -62,7 +62,11 @@
       "fields": {
         "registrationCloses": "2026-12-24T15:59:00Z",
         "verification": "未公告或未能核對的組別欄位留空；詳情以當屆簡章為準。",
-        "finishFood": "當天尾牙辦桌 17:30–19:30；這不是沿途補給。"
+        "finishFood": "6K 報名包含 17:30–19:30 尾牙辦桌；憑號碼布入場。",
+        "entryKit": "紀念衫、號碼布、摸彩券、紅包袋及晶片。",
+        "finisherGift": "完賽錢母及證書。",
+        "scale": "6K 限額 300 人；純吃辦桌組另限 300 人，非實到人數。",
+        "offer": "6K 另收可退晶片押金 NT$100，郵寄另計。"
       },
       "groups": [
         {
@@ -273,14 +277,21 @@
       "sourceUrl": "https://irunner.biji.co/2027Changhua",
       "sourceKind": "official",
       "fields": {
-        "verification": "未公告或未能核對的組別欄位留空；詳情以當屆簡章為準。"
+        "verification": "未公告或未能核對的組別欄位留空；詳情以當屆簡章為準。",
+        "registrationCloses": "2027-01-31",
+        "scale": "總上限 2,500 人，21K 及 10K 各上限 600 人。",
+        "offer": "半馬收 NT$1,100、10K 收 NT$900，均含可退晶片押金 NT$100；單人運費 NT$130 另計。"
       },
       "groups": [
         {
-          "distanceKm": 21
+          "distanceKm": 21,
+          "startTime": "06:00",
+          "feeTwd": 1000
         },
         {
-          "distanceKm": 10
+          "distanceKm": 10,
+          "startTime": "06:10",
+          "feeTwd": 800
         }
       ]
     },
@@ -1163,6 +1174,35 @@
         "verification": "單人另有 NT$120 郵資、NT$100 可退晶片押金。額滿可能提前截止；即時名額未核。",
         "registrationOpens": "2026-12-03T09:00:00Z",
         "registrationCloses": "2027-01-19T15:59:00Z"
+      }
+    },
+    {
+      "id": "tainan-baosheng-2027",
+      "title": "2027 台南保生盃全國馬拉松",
+      "eventDate": "2027-02-14",
+      "location": "臺南市歸仁區大武路一段",
+      "summary": "保生大帝、虎爺為主題。半馬與 9.5K 都有含會場餐飲的永續方案。",
+      "sourceUrl": "https://irunner.biji.co/BaoSheng2027",
+      "sourceKind": "official",
+      "groups": [
+        {
+          "distanceKm": 21,
+          "startTime": "06:10",
+          "feeTwd": 890
+        },
+        {
+          "distanceKm": 9.5,
+          "startTime": "06:20",
+          "feeTwd": 790
+        }
+      ],
+      "fields": {
+        "registrationCloses": "2026-12-31T15:59:59Z",
+        "finishFood": "一般與永續組均含完賽後會場餐飲吃到飽。",
+        "entryKit": "一般組含紀念棉 T 及虎爺襪。",
+        "finisherGift": "一般 21K 含大浴巾，9.5K 含運動毛巾；永續方案不含同款贈品。",
+        "offer": "所列為永續組；一般組 21K NT$1,250、9.5K NT$1,150。晶片押金 NT$100 另計。前 200 名完成報名及繳費享早鳥禮，未核剩餘。",
+        "verification": "報名頁與簡章開放時刻不一致，僅列一致的截止日；額滿提前。"
       }
     }
   ]
