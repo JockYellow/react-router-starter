@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "category": "running",
-  "updatedAt": "2026-12-20T01:03:59Z",
+  "updatedAt": "2026-12-21T01:03:28Z",
   "items": [
     {
       "id": "pintung-sunrise-2027",
@@ -38,7 +38,7 @@
       "fields": {
         "registrationCloses": "2026-12-20",
         "registrationOpens": "2026-09-12",
-        "verification": "官方報名頁列 12/20，未列截止時刻或餘額。一般組半馬 NT$1,390、10K NT$1,090 為未稅價，另有永續組、郵資與押金；請核對當屆簡章。"
+        "verification": "2026/12/21 原報名頁已標示報名截止；原定 12/20 截止，未稅標價、郵資與押金等請查當屆簡章。"
       },
       "groups": [
         {
@@ -66,7 +66,7 @@
         "entryKit": "紀念衫、號碼布、摸彩券、紅包袋及晶片。",
         "finisherGift": "完賽錢母及證書。",
         "scale": "6K 限額 300 人；純吃辦桌組另限 300 人，非實到人數。",
-        "offer": "6K 另收可退晶片押金 NT$100，郵寄另計。"
+        "offer": "6K 另收可退晶片押金 NT$100；純吃辦桌組 NT$980。1–2 人同單運費 NT$120；須同單報名才能同桌，事後不併單。"
       },
       "groups": [
         {
@@ -564,9 +564,13 @@
       "sourceUrl": "https://lohasnet.tw/Sunfar2027/",
       "sourceKind": "official",
       "fields": {
-        "verification": "表列一般跑步組；健走和兒童另有方案。",
+        "verification": "結餘款捐助高雄市立案兒少機構；當屆名額、報名贈品依主辦公告。",
         "registrationOpens": "2026-10-01T03:00:00Z",
-        "registrationCloses": "2026-12-31"
+        "registrationCloses": "2026-12-31T15:59:00Z",
+        "entryKit": "紀念T恤、號碼布、計時組晶片；21K/10K 活動前好禮二選一。",
+        "offer": "耳夾式藍牙耳機主辦標示市價 NT$2,188（限量6,000名）或藍牙喇叭 NT$899；庫存未核。單筆行政費 NT$30、郵資與可退晶片押金另計。",
+        "finishFood": "21K、10K 終點餐盒，沿途補給品項未核。",
+        "scale": "半馬 3,000 名額、10K 6,500 名額，非實到人數。"
       },
       "groups": [
         {
@@ -745,7 +749,9 @@
         "finisherGift": "完賽後現場領磁吸保溫瓶及帆布袋。",
         "scale": "總名額 2,900 人；非實到人數。",
         "finishFood": "21K、10K 的完賽禮另有菠蘿可頌。",
-        "offer": "早鳥名額與是否仍可取得，未核實。"
+        "offer": "早鳥名額與是否仍可取得，未核實。",
+        "registrationCloses": "2027-03-31T15:59:00Z",
+        "verification": "公告報名期間至 3/31；目前公開報名表未呈現可選項目，實際報名狀況未核。"
       },
       "groups": [
         {
@@ -1203,6 +1209,63 @@
         "finisherGift": "一般 21K 含大浴巾，9.5K 含運動毛巾；永續方案不含同款贈品。",
         "offer": "所列為永續組；一般組 21K NT$1,250、9.5K NT$1,150。晶片押金 NT$100 另計。前 200 名完成報名及繳費享早鳥禮，未核剩餘。",
         "verification": "報名頁與簡章開放時刻不一致，僅列一致的截止日；額滿提前。"
+      }
+    },
+    {
+      "id": "yangmingshan-ultra-2027",
+      "title": "2027 陽明山超級馬拉松",
+      "eventDate": "2027-01-23",
+      "location": "臺北市士林區至善國中學生活動中心",
+      "summary": "CTAU超馬系列第三站，另有21K與10K山路挑戰。",
+      "sourceUrl": "https://www.ctau.org.tw/news/2027-01-23-%E9%99%BD%E6%98%8E%E5%B1%B1%E8%B6%85%E7%B4%9A%E9%A6%AC%E6%8B%89%E6%9D%BE/",
+      "sourceKind": "official",
+      "groups": [
+        {
+          "distanceKm": 21,
+          "startTime": "06:30",
+          "feeTwd": 2100
+        },
+        {
+          "distanceKm": 10,
+          "startTime": "06:30",
+          "feeTwd": 1800
+        }
+      ],
+      "fields": {
+        "registrationCloses": "2026-12-22",
+        "offer": "11/23 後正常價、物資活動現場領取；拋棄式晶片免押金。21K須曾完賽10K、10K須曾完賽5K。",
+        "entryKit": "號碼布、晶片、紀念風衣（11/23後報名可能缺少）。",
+        "finishFood": "當屆簡章列完賽餐點；補給站不提供杯子，自備容器。",
+        "finisherGift": "11/23後報名或繳費不製作參賽紀念獎牌，製作費轉公益或超馬贊助準備金。",
+        "verification": "當屆競賽簡章列21K，主辦首頁摘要20K；採較詳細簡章。報名期限日級，未核即時名額。"
+      }
+    },
+    {
+      "id": "taipei-technology-run-2027",
+      "title": "2027 台北科技盃愛地球公益路跑",
+      "eventDate": "2027-03-28",
+      "location": "臺北市中山區美堤河濱公園（16號水門）",
+      "sourceUrl": "https://lohasnet.tw/Technology2027/",
+      "sourceKind": "official",
+      "groups": [
+        {
+          "distanceKm": 21,
+          "startTime": "06:45",
+          "feeTwd": 1150
+        },
+        {
+          "distanceKm": 10,
+          "startTime": "07:15",
+          "feeTwd": 1050
+        }
+      ],
+      "fields": {
+        "registrationOpens": "2026-11-06T06:00:00Z",
+        "registrationCloses": "2027-02-15T15:59:00Z",
+        "entryKit": "紀念運動衣、號碼布及晶片。",
+        "finisherGift": "簡章列完賽好禮二選一：電火鍋或音波牙刷；適用與庫存依主辦規則。",
+        "offer": "可退晶片押金 NT$100、每筆行政費 NT$30，郵資另計。",
+        "verification": "公開報名表目前無可選項目，不表示確認額滿或開放。台北內湖科技園區發展協會主辦。"
       }
     }
   ]
