@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "category": "running",
-  "updatedAt": "2026-12-21T01:03:28Z",
+  "updatedAt": "2026-12-22T01:06:11Z",
   "items": [
     {
       "id": "pintung-sunrise-2027",
@@ -1266,6 +1266,67 @@
         "finisherGift": "簡章列完賽好禮二選一：電火鍋或音波牙刷；適用與庫存依主辦規則。",
         "offer": "可退晶片押金 NT$100、每筆行政費 NT$30，郵資另計。",
         "verification": "公開報名表目前無可選項目，不表示確認額滿或開放。台北內湖科技園區發展協會主辦。"
+      }
+    },
+    {
+      "id": "zhenwushan-feicui-2027",
+      "title": "2027 真武山翡翠水庫超級馬拉松",
+      "eventDate": "2027-02-10",
+      "location": "新北市新店區真武山受玄宮",
+      "sourceUrl": "https://www.focusline.com.tw/270210JS",
+      "sourceKind": "official",
+      "groups": [
+        {
+          "distanceKm": 45,
+          "startTime": "06:00",
+          "feeTwd": 1280
+        },
+        {
+          "distanceKm": 26,
+          "startTime": "06:00",
+          "feeTwd": 1080
+        },
+        {
+          "distanceKm": 12,
+          "startTime": "07:00",
+          "feeTwd": 880
+        }
+      ],
+      "fields": {
+        "registrationOpens": "2026-12-05T04:00:00Z",
+        "registrationCloses": "2027-01-15T15:59:00Z",
+        "finisherGift": "平安豆禮盒；限時完成提供完賽獎牌。",
+        "offer": "另付可退晶片押金 NT$100。",
+        "verification": "12K 為食蛇龜組，從受玄宮出發；不把長程路線套到 12K。"
+      }
+    },
+    {
+      "id": "dali-township-charity-2027",
+      "title": "2027 鄉鎮之美公益馬拉松－臺中大里場",
+      "eventDate": "2027-03-13",
+      "location": "臺中市大里區竹仔坑環保生態園區旁草湖溪自行車道",
+      "sourceUrl": "https://www.focusline.com.tw/270313KC",
+      "sourceKind": "official",
+      "groups": [
+        {
+          "distanceKm": 21.2,
+          "startTime": "06:00",
+          "feeTwd": 800
+        },
+        {
+          "distanceKm": 10.6,
+          "startTime": "06:00",
+          "feeTwd": 600
+        }
+      ],
+      "fields": {
+        "registrationOpens": "2026-12-18",
+        "registrationCloses": "2027-02-20T15:59:00Z",
+        "aid": "報到處設補給；自備環保餐具。",
+        "finishFood": "現場餐點自取，菜色未公布。",
+        "entryKit": "現場領號碼布、計時晶片；無衣服、毛巾。",
+        "finisherGift": "獎牌需選購。",
+        "offer": "所列費用為早鳥至 2/13 23:59（台北）；之後 21.2K NT$1,050、10.6K NT$850；另付可退晶片押金 NT$100。"
       }
     }
   ]
