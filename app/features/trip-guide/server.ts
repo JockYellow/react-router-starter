@@ -1,5 +1,6 @@
 import { redirect, type ActionFunctionArgs, type LoaderFunctionArgs } from "react-router";
 import { requireBlogDb } from "../../lib/d1.server";
+import { seedBreakfastCandidates } from "./breakfast-seed.server";
 import { handlePlanOperation, planOperations } from "./itinerary.server";
 import { safeUrl, type GuideData, type Role, type Place, type Slot, type Option, type Reaction, type Check } from "./types";
 type Context=LoaderFunctionArgs["context"];
@@ -41,6 +42,7 @@ export async function loadGuide({request,context}:LoaderFunctionArgs):Promise<Re
  const role=await roleFromCookie(request,context);
  if(!role)return reply({error:"請由旅行手冊的專屬連結進入。"},403);
  const db=requireBlogDb(context);
+ await seedBreakfastCandidates(db);
  const [meta,places,slots,options,reactions,checklist]=await Promise.all([
   all<{key:string;value:string}>(db,"SELECT key,value FROM trip_guide_meta"),
   all<Place>(db,"SELECT * FROM trip_guide_places ORDER BY day,area,name"),
