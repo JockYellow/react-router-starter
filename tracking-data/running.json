@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "category": "running",
-  "updatedAt": "2026-12-22T01:06:11Z",
+  "updatedAt": "2026-12-23T00:59:03Z",
   "items": [
     {
       "id": "pintung-sunrise-2027",
@@ -712,15 +712,16 @@
       "title": "2027 ZEPRO RUN 全國半程馬拉松－新北場",
       "eventDate": "2027-03-07",
       "location": "新北市板橋區浮洲橋下廣場",
-      "summary": "從板橋浮洲橋下出發的河濱路跑，想挑有正式計時的北部場可先看這場。",
+      "summary": "板橋浮洲橋河濱正式計時；已提前額滿截止，已報名者須留意繳費期限。",
       "sourceUrl": "https://www.ctrun.com.tw/Activity?EventMain_ID=374",
       "sourceKind": "official",
       "fields": {
         "registrationOpens": "2026-11-17",
-        "registrationCloses": "2026-12-23",
+        "registrationCloses": "2026-12-22T04:00:00Z",
         "entryKit": "21K、10K超值組：跑衣或背心擇一、紀念短褲。",
         "finisherGift": "21K、10K 簡章列斗篷、隨機旅行袋、獎牌。",
-        "offer": "豪華組才加浴巾、運動帽、收納外套；並非基本組贈品。"
+        "offer": "豪華組才加浴巾、運動帽、收納外套；並非基本組贈品。",
+        "verification": "主辦公告提前額滿，已於 2026/12/22 12:00 截止；已報名者最後繳費 12/24 23:59（台北時間）。"
       },
       "groups": [
         {
@@ -1327,6 +1328,40 @@
         "entryKit": "現場領號碼布、計時晶片；無衣服、毛巾。",
         "finisherGift": "獎牌需選購。",
         "offer": "所列費用為早鳥至 2/13 23:59（台北）；之後 21.2K NT$1,050、10.6K NT$850；另付可退晶片押金 NT$100。"
+      }
+    },
+    {
+      "id": "rise-lukang-mazu-2027",
+      "title": "2027 第三屆 Rise 媽祖祈福路跑－鹿港場",
+      "eventDate": "2027-05-09",
+      "location": "彰化縣鹿港鎮華宿濱海館",
+      "sourceUrl": "https://www.focusline.com.tw/270509KA",
+      "sourceKind": "official",
+      "summary": "以媽祖民俗文化及全民運動為主題，鹿港濱海路跑。",
+      "groups": [
+        {
+          "distanceKm": 15,
+          "startTime": "07:00",
+          "feeTwd": 1000
+        },
+        {
+          "distanceKm": 10,
+          "startTime": "07:10",
+          "feeTwd": 900
+        },
+        {
+          "distanceKm": 5,
+          "startTime": "07:10",
+          "feeTwd": 800
+        }
+      ],
+      "fields": {
+        "registrationOpens": "2026-12-10T16:00:00Z",
+        "registrationCloses": "2027-03-31T15:59:00Z",
+        "entryKit": "紀念衫、晶片、號碼布。",
+        "finisherGift": "15K 分隔餐盒、10K 旅行收納包、5K 隨行水杯；各組獎牌及證明。餐盒是容器，不代表提供餐點。",
+        "scale": "15K 與 10K 各公布上限 300 人、5K 400 人；非實到。",
+        "verification": "拋棄式晶片免押金；1–2 人郵寄 NT$150、超商繳費每單 NT$30；官網報名期可讀，未核即時名額。"
       }
     }
   ]
