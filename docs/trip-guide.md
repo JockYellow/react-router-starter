@@ -10,3 +10,21 @@ Separate route `/trip-guide`; existing `/trip-map` is unchanged. The guide uses 
 5. The map draws OpenStreetMap tiles with attribution, includes only verified coordinates in the seed, and links to Google Maps for places without exact coordinates. Do not treat markers, venue hours, prices or battery stock as real-time guarantees. Photos require HTTPS URLs and source/credit; never mislabel photos.
 
 No new npm packages, no modification to Wrangler configuration, existing D1 tables or other application routes beyond registration and standalone layout. No automatic production deploy workflow was found in this repository.
+
+### Version 2 migration
+
+Back up the database before deployment. Apply the base schema for new installations.
+Run `node scripts/migrate-trip-guide-v2.mjs --local` for local D1. The script
+checks existing columns before adding each missing column and can be rerun
+after interruption. For an authorized production deployment, run
+`node scripts/migrate-trip-guide-v2.mjs --remote --confirm-remote`.
+This migration only adds columns to the two guide tables. Existing rows,
+choices, votes, favorites and checklist progress remain intact. Unknown
+duration and travel values remain NULL. Apply the migration before deploying
+the application. The v2 breakfast seed has a separate version marker.
+
+The completion action uses `op=complete`, `id` and `value=1|0`.
+Skipping retains the selected place and candidates. Slot time modes are
+fixed, preferred and flexible. Flexible slots may have empty time strings.
+Run `node --import tsx --test tests/trip-guide/backend-v2.test.ts` to check
+local SQLite compatibility and permissions.

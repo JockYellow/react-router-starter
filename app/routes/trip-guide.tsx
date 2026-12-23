@@ -4,7 +4,8 @@ import { Compass, LocateFixed, Map, CalendarDays, Heart, ListChecks, Navigation,
 import { loadGuide, updateGuide } from "../features/trip-guide/server";
 import { navigation, safeUrl, type GuideData, type Place, type Slot } from "../features/trip-guide/types";
 import { useNearby, distanceMetres, distanceLabel } from "../features/trip-guide/nearby";
-import Itinerary from "../features/trip-guide/Itinerary";
+import Itinerary from "../features/trip-guide/ItineraryView";
+import TripGuideV2 from "../features/trip-guide/TripGuideV2";
 import "../styles/trip-guide.css";
 export function loader(args:LoaderFunctionArgs):Promise<Response>{return loadGuide(args);}
 export function action(args:ActionFunctionArgs):Promise<Response>{return updateGuide(args);}
@@ -52,7 +53,7 @@ function PlaceCard({p,data,submit,busy,day,edit,distance,add}:{p:Place;data:Guid
  </article>;
 }
 function Editor({p,day,slots,submit,close,busy}:{p:Place|null;day:number;slots:Slot[];submit:(v:Record<string,string>)=>void;close:()=>void;busy:boolean}){
- const fields:[string,string,string?][]=[["name","名稱"],["category","類型（如藝文、餐廳、換電）"],["area","區域"],["description","介紹","textarea"],["duration","停留時間"],["price","費用"],["status","狀態"],["notes","注意事項","textarea"],["address","地址"],["lat","緯度"],["lng","經度"],["source_url","來源 HTTPS 網址"],["booking_url","訂位 HTTPS 網址"],["photo_url","照片 HTTPS 網址"],["photo_credit","照片來源／授權"],["rank","推薦度"]];
+ const fields:[string,string,string?][]=[["name","名稱"],["category","類型（如藝文、餐廳、換電）"],["area","區域"],["description","介紹","textarea"],["duration","停留時間"],["price","費用"],["price_min","最低價格"],["price_max","最高價格"],["duration_min","最短停留分鐘"],["duration_max","最長停留分鐘"],["waiting_minutes","等待分鐘"],["opening_hours","營業時間（JSON；未確認請留空）","textarea"],["last_order","最後點餐"],["meal_types","餐期（JSON 陣列）"],["status","狀態"],["notes","注意事項","textarea"],["address","地址"],["lat","緯度"],["lng","經度"],["source_url","來源 HTTPS 網址"],["booking_url","訂位 HTTPS 網址"],["photo_url","照片 HTTPS 網址"],["photo_credit","照片來源／授權"],["rank","推薦度"]];
  return <section className="tg-card tg-editor"><h3>{p?"編輯 "+p.name:"新增景點"}</h3><form onSubmit={e=>{e.preventDefault();const fd=new FormData(e.currentTarget);const v:Record<string,string>={op:"savePlace",id:p?.id||""};fd.forEach((value,key)=>v[key]=String(value));submit(v);}}>
  <label>日別<select name="day" defaultValue={p?.day??day}><option value="0">共用</option>{[1,2,3].map(d=><option key={d} value={d}>D{d}</option>)}</select></label>
  {fields.map(([key,label,kind])=><label key={key}>{label}{kind==="textarea"?<textarea name={key} defaultValue={String(p?.[key as keyof Place]??"")} rows={3}/>:<input name={key} required={key==="name"||key==="category"} defaultValue={String(p?.[key as keyof Place]??"")}/>}</label>)}
@@ -63,6 +64,8 @@ export default function TripGuide(){
  const data=useLoaderData<GuideData|{error:string}>();
  const fetcher=useFetcher<{ok?:boolean;error?:string}>();
  const revalidator=useRevalidator();
+ const [manage,setManage]=useState(false);
+ const [lastAction,setLastAction]=useState<Record<string,string>|null>(null);
  const [tab,setTab]=useState<Tab>("plan"),[day,setDay]=useState(1),[category,setCategory]=useState("全部"),[query,setQuery]=useState(""),[sort,setSort]=useState<"recommended"|"distance">("recommended");
  const [incoming,setIncoming]=useState<Place|null>(null);
  const [planOverview,setPlanOverview]=useState(true);
@@ -74,10 +77,11 @@ export default function TripGuide(){
  useEffect(()=>{if(prefsReady)try{localStorage.setItem("tg-explore-prefs-v1",JSON.stringify({day,category,query,sort}));}catch{}},[prefsReady,day,category,query,sort]);
  const [editing,setEditing]=useState<Place|null|false>(false);
  const busy=fetcher.state!=="idle";
- useEffect(()=>{const refresh=()=>{if(!busy&&revalidator.state==="idle")revalidator.revalidate();};const timer=window.setInterval(refresh,15000);window.addEventListener("focus",refresh);return()=>{window.clearInterval(timer);window.removeEventListener("focus",refresh);};},[busy,revalidator]);
+ useEffect(()=>{const refresh=()=>{if(!busy&&revalidator.state==="idle")revalidator.revalidate();};const timer=window.setInterval(refresh,30000);window.addEventListener("focus",refresh);return()=>{window.clearInterval(timer);window.removeEventListener("focus",refresh);};},[busy,revalidator]);
  useEffect(()=>{if(fetcher.state==="idle"&&fetcher.data?.ok)setEditing(false);},[fetcher.state,fetcher.data]);
- const submit=(v:Record<string,string>)=>fetcher.submit(v,{method:"post",encType:v.op==="importPlan"?"multipart/form-data":"application/x-www-form-urlencoded"});
+ const submit=(v:Record<string,string>)=>{setLastAction(v);fetcher.submit(v,{method:"post",encType:v.op==="importPlan"?"multipart/form-data":"application/x-www-form-urlencoded"});};
  if("error" in data)return <main className="tg tg-denied"><h1>旅行手冊</h1><p>{data.error}</p></main>;
+ if(!manage)return <><TripGuideV2 data={data} busy={busy} submit={submit} onManage={()=>setManage(true)}/>{fetcher.data?.error&&<div role="alert" className="tv2-error">儲存失敗：{fetcher.data.error} {lastAction&&<button disabled={busy} onClick={()=>submit(lastAction)}>重試</button>}</div>}</>;
  const places=data.places.filter(p=>p.status!=="排除");
  const byId=new MapConstructor(places.map(p=>[p.id,p]));
  const dailySlots=data.slots.filter(s=>s.day===day);
@@ -92,7 +96,7 @@ export default function TripGuide(){
  const display=(p:Place)=><PlaceCard key={p.id} p={p} data={data} submit={submit} busy={busy} day={day} distance={sort==="distance"?distanceMetres(nearby.fix,p):null} add={()=>{setIncoming(p);setTab("plan");window.scrollTo({top:0,behavior:"smooth"});}} edit={()=>{setEditing(p);window.scrollTo({top:0,behavior:"smooth"});}}/>;
  const completed=data.checklist.filter(c=>c.done).length;
  function pickDay(d:number){setDay(d);setCategory("全部");setQuery("");}
- return <main className="tg"><header className="tg-header"><div className="tg-eyebrow">OUR LITTLE JOURNEY · 旅の手帖</div><div className="tg-heading"><h1>{data.meta.title||"冬日小旅行"}</h1><span className="tg-role">{data.role==="owner"?"管理旅人":"同行旅人"}</span></div><p>{data.meta.dates||""}</p><p className="tg-intro">把時間留給喜歡的地方。一起走，一起決定。</p></header>
+ return <main className="tg"><header className="tg-header"><div className="tg-eyebrow">OUR LITTLE JOURNEY · 旅の手帖</div><div className="tg-heading"><button onClick={()=>setManage(false)}>返回旅行手冊</button><h1>{data.meta.title||"冬日小旅行"}</h1><span className="tg-role">{data.role==="owner"?"管理旅人":"同行旅人"}</span></div><p>{data.meta.dates||""}</p><p className="tg-intro">把時間留給喜歡的地方。一起走，一起決定。</p></header>
  <nav className="tg-days" aria-label="旅行日別">{[1,2,3].map(d=><button key={d} aria-pressed={day===d} onClick={()=>{pickDay(d);setPlanOverview(false);}}><span>DAY 0{d}</span><strong>{titles[d]}</strong></button>)}</nav>
  <div className="tg-main"><div className="tg-section-title"><h2>{tabLabels[tab]}</h2>{data.role==="owner"&&tab!=="plan"&&<button className="tg-outline" onClick={()=>setEditing(null)}><Plus size={16}/>新增景點</button>}</div>
  {fetcher.data?.error&&<p role="alert" className="tg-error">{fetcher.data.error}</p>}

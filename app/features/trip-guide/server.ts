@@ -83,16 +83,16 @@ export async function updateGuide({request,context}:ActionFunctionArgs):Promise<
   if(!result.meta.changes)return reply({error:"找不到清單項目。"},404);
  }else if(op==="select"){
   const choice=read(f,"choice",100);
-  const slot=await db.prepare("SELECT kind FROM trip_guide_slots WHERE id=?").bind(id).first<{kind:string}>();
-  if(!slot||slot.kind==="fixed")return reply({error:"此時段不可更換。"},400);
+  const slot=await db.prepare("SELECT kind,time_mode FROM trip_guide_slots WHERE id=?").bind(id).first<{kind:string;time_mode:string|null}>();
+  if(!slot||slot.kind==="fixed"||slot.time_mode==="fixed")return reply({error:"此時段不可更換。"},400);
   if(choice==="skip"){
-   await db.prepare("UPDATE trip_guide_slots SET skipped=1,updated_at=CURRENT_TIMESTAMP WHERE id=? AND kind!='fixed'").bind(id).run();
+   await db.prepare("UPDATE trip_guide_slots SET skipped=1,completed_at=NULL,updated_at=CURRENT_TIMESTAMP WHERE id=? AND kind!='fixed' AND (time_mode IS NULL OR time_mode!='fixed')").bind(id).run();
   }else if(choice==="restore"){
-   await db.prepare("UPDATE trip_guide_slots SET skipped=0,updated_at=CURRENT_TIMESTAMP WHERE id=? AND kind!='fixed'").bind(id).run();
+   await db.prepare("UPDATE trip_guide_slots SET skipped=0,updated_at=CURRENT_TIMESTAMP WHERE id=? AND kind!='fixed' AND (time_mode IS NULL OR time_mode!='fixed')").bind(id).run();
   }else{
    const valid=await db.prepare("SELECT 1 FROM trip_guide_options o JOIN trip_guide_places p ON p.id=o.place_id WHERE o.slot_id=? AND o.place_id=? AND p.status!='排除'").bind(id,choice).first();
    if(!valid)return reply({error:"不屬於此時段的候選景點。"},400);
-   await db.prepare("UPDATE trip_guide_slots SET selected_place_id=?,skipped=0,updated_at=CURRENT_TIMESTAMP WHERE id=? AND kind!='fixed'").bind(choice,id).run();
+   await db.prepare("UPDATE trip_guide_slots SET selected_place_id=?,skipped=0,updated_at=CURRENT_TIMESTAMP WHERE id=? AND kind!='fixed' AND (time_mode IS NULL OR time_mode!='fixed')").bind(choice,id).run();
   }
  }else if(op==="saveMap"){
   if(role!=="owner")return reply({error:"僅管理者可設定地圖。"},403);
@@ -114,10 +114,21 @@ export async function updateGuide({request,context}:ActionFunctionArgs):Promise<
   const placeId=id||"custom-"+crypto.randomUUID();
   if(id&&!await db.prepare("SELECT id FROM trip_guide_places WHERE id=?").bind(id).first())return reply({error:"景點已不存在。"},404);
   const attach=read(f,"attach",100);
-  if(attach&&!await db.prepare("SELECT id FROM trip_guide_slots WHERE id=? AND day=? AND kind!='fixed'").bind(attach,day).first())return reply({error:"只能加入同一天的彈性時段。"},400);
+  if(attach&&!await db.prepare("SELECT id FROM trip_guide_slots WHERE id=? AND day=? AND kind!='fixed' AND (time_mode IS NULL OR time_mode!='fixed')").bind(attach,day).first())return reply({error:"只能加入同一天的彈性時段。"},400);
   const stmt=db.prepare("INSERT INTO trip_guide_places(id,day,name,category,area,description,duration,price,status,notes,address,lat,lng,source_url,booking_url,photo_url,photo_credit,rank) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?) ON CONFLICT(id) DO UPDATE SET day=excluded.day,name=excluded.name,category=excluded.category,area=excluded.area,description=excluded.description,duration=excluded.duration,price=excluded.price,status=excluded.status,notes=excluded.notes,address=excluded.address,lat=excluded.lat,lng=excluded.lng,source_url=excluded.source_url,booking_url=excluded.booking_url,photo_url=excluded.photo_url,photo_credit=excluded.photo_credit,rank=excluded.rank,updated_at=CURRENT_TIMESTAMP").bind(placeId,day,name,category,read(f,"area",80),read(f,"description",2000),read(f,"duration",80),read(f,"price",80),read(f,"status",80)||"待確認",read(f,"notes",2000),read(f,"address",250),lat,lng,...urls,read(f,"photo_credit",500),read(f,"rank",10));
   const statements=[stmt];
   if(attach)statements.push(db.prepare("INSERT OR IGNORE INTO trip_guide_options(slot_id,place_id,position) VALUES (?,?,999)").bind(attach,placeId));
+  const numeric=["price_min","price_max","duration_min","duration_max","waiting_minutes","reservation_required"];
+  const nums=numeric.map(k=>read(f,k,20)===""?null:Number(read(f,k,20)));
+  if(nums.some(n=>n!==null&&(!Number.isFinite(n)||n<0))||(nums[5]!==null&&![0,1].includes(nums[5])))return reply({error:"景點數值無效。"},400);
+  if((nums[0]!==null&&nums[1]!==null&&nums[0]>nums[1])||(nums[2]!==null&&nums[3]!==null&&nums[2]>nums[3]))return reply({error:"範圍設定無效。"},400);
+  const jsonFields=["opening_hours","meal_types","tags","weather_tags"];
+  for(const k of jsonFields)if(f.has(k)&&read(f,k,4000)){try{const value=JSON.parse(read(f,k,4000));if(!value||typeof value!=="object")throw new Error();}catch{return reply({error:"結構化資料格式無效。"},400);}}
+  // Preserve metadata when older clients omit the new fields.
+  for(const k of [...numeric,...jsonFields,"last_order","indoor_type","verified_at"]){
+   if(f.has(k)){const value=numeric.includes(k)?nums[numeric.indexOf(k)]:read(f,k,4000);
+    statements.push(db.prepare("UPDATE trip_guide_places SET "+k+"=? WHERE id=?").bind(value,placeId));}
+  }
   await db.batch(statements);
  }else{return reply({error:"不支援此操作。"},400);}
  return reply({ok:true});

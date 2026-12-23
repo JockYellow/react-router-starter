@@ -15,4 +15,4 @@ export function nextRange(slots:Slot[],day:number):[string,string]{
  const fmt=(n:number)=>String(Math.floor(n/60)).padStart(2,"0")+":"+String(n%60).padStart(2,"0");
  return [fmt(start),fmt(end)];
 }
-export function chronological(a:Slot,b:Slot):number{return a.day-b.day||a.start_time.localeCompare(b.start_time)||a.id.localeCompare(b.id);}
+export function chronological(a:Slot,b:Slot):number{return a.day-b.day||((a.sort_order||b.sort_order)?(a.sort_order??0)-(b.sort_order??0):0)||a.start_time.localeCompare(b.start_time)||a.id.localeCompare(b.id);}

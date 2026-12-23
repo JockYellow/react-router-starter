@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { Plus, CalendarDays, ArrowUp, ArrowDown, LockKeyhole, Pencil, Trash2, Navigation } from "lucide-react";
-import { navigation, type GuideData, type Place, type Slot } from "./types";
+import { navigation, isLockedSlot, type GuideData, type Place, type Slot } from "./types";
 import { chronological, nextRange, overlaps } from "./itinerary";
 type Payload=Record<string,string>;
 type Submit=(v:Payload)=>void;
@@ -13,9 +13,10 @@ function SlotForm({editor,data,day,submit,close,busy}:{editor:Editor;data:GuideD
  const [date,setDate]=useState(slot?.day??day),[mode,setMode]=useState<"new"|"existing">(place&&!slot?"existing":"new");
  const [start,end]=nextRange(data.slots,date);
  const [startTime,setStart]=useState(slot?.start_time??start),[endTime,setEnd]=useState(slot?.end_time??end);
+ const [timeMode,setTimeMode]=useState<"fixed"|"preferred"|"flexible">(slot?.time_mode??(slot?.kind==="fixed"?"fixed":slot?.kind==="main"?"preferred":"flexible"));
  const [target,setTarget]=useState("");
  const [choice,setChoice]=useState(slot?.selected_place_id??place?.id??"");
- const eligible=data.slots.filter(s=>s.day===date&&s.kind!=="fixed").sort(chronological);
+ const eligible=data.slots.filter(s=>s.day===date&&!isLockedSlot(s)).sort(chronological);
  const existing=!!place&&!slot&&mode==="existing";
  const places=data.places.filter(p=>p.status!=="排除");
  return <section className="tg-card tg-editor tg-plan-editor"><h3>{slot?"修改行程":place?"安排 "+place.name:"新增行程"}</h3>
@@ -24,9 +25,16 @@ function SlotForm({editor,data,day,submit,close,busy}:{editor:Editor;data:GuideD
  {place&&!slot&&<label>加入方式<select value={mode} onChange={e=>setMode(e.target.value as "new"|"existing")}><option value="existing">加入既有時段</option><option value="new">建立新時段</option></select></label>}
  {existing?<><label>選擇既有時段<select value={target} onChange={e=>setTarget(e.target.value)} required><option value="">請選擇</option>{eligible.map(s=><option key={s.id} value={s.id}>{s.start_time}–{s.end_time} {s.title}</option>)}</select></label>{!eligible.length&&<p className="tg-note">當日沒有可修改時段，請改為建立新時段。</p>}<label>安排方式<select name="select"><option value="1">設為目前選擇（保留原候選）</option><option value="0">只加入候選，晚點決定</option></select></label></>:<>
  <label>行程名稱<input name="title" required maxLength={120} defaultValue={slot?.title??place?.name??""}/></label>
- <label>開始時間<input name="start_time" type="time" required value={startTime} onChange={e=>setStart(e.target.value)}/></label>
- <label>結束時間<input name="end_time" type="time" required value={endTime} onChange={e=>setEnd(e.target.value)}/></label>
- <label>行程類型<select name="kind" defaultValue={slot?.kind??"flex"}><option value="flex">彈性</option><option value="main">主案</option>{data.role==="owner"&&<option value="fixed">固定（鎖定）</option>}</select></label>
+ <label>時間方式<select name="time_mode" value={timeMode} onChange={e=>setTimeMode(e.target.value as typeof timeMode)}>{data.role==="owner"&&<option value="fixed">固定行程（鎖定）</option>}<option value="preferred">希望時間</option><option value="flexible">彈性時間</option></select></label>
+ <label>開始時間<input name="start_time" type="time" required={timeMode!=="flexible"} value={startTime} onChange={e=>setStart(e.target.value)}/></label>
+ <label>結束時間（選填）<input name="end_time" type="time" value={endTime} onChange={e=>setEnd(e.target.value)}/></label>
+ <label>時段<input name="period" maxLength={40} defaultValue={slot?.period??""} placeholder="早餐、下午等"/></label>
+ {(["estimated_minutes","buffer_minutes","travel_minutes","sort_order"] as const).map((key,i)=><label key={key}>{["預估活動分鐘","緩衝分鐘","交通分鐘","排列順序"][i]}<input name={key} type="number" min={0} max={10000} defaultValue={slot?.[key]??""}/></label>)}
+ <label>參與者<select name="participant" defaultValue={slot?.participant??"both"}><option value="both">雙方</option><option value="owner">本人</option><option value="guest">同行者</option></select></label>
+ <label>必要活動<select name="is_required" defaultValue={slot?.is_required??0}><option value="0">否</option><option value="1">是</option></select></label>
+ <label>預約狀態<input name="booking_status" maxLength={40} defaultValue={slot?.booking_status??""}/></label>
+ <input type="hidden" name="kind" value={timeMode==="fixed"?"fixed":timeMode==="preferred"?"main":"flex"}/>
+ <p className="tg-note">固定行程由管理者鎖定，需先解除鎖定才能修改。希望時間可調整，彈性時間可留空。</p>
  <label>目前景點<select name="place" value={choice} onChange={e=>setChoice(e.target.value)}><option value="">暫不指定／自由活動</option>{places.map(p=><option key={p.id} value={p.id}>{p.name} · {p.area}</option>)}</select></label>
  <label className="tg-plan-wide">備註<textarea name="notes" rows={3} maxLength={2000} defaultValue={slot?.notes??""}/></label>
  {data.slots.some(s=>s.id!==slot?.id&&overlaps(s,{day:date,start_time:startTime,end_time:endTime,skipped:slot?.skipped??0}))&&<p className="tg-note tg-plan-wide">與既有時段重疊，仍可儲存，但請確認兩項活動能否同時進行。</p>}
@@ -38,7 +46,7 @@ function SlotRow({slot,prev,next,data,submit,busy,edit}:{slot:Slot;prev?:Slot;ne
  const opts=data.options.filter(o=>o.slot_id===slot.id).map(o=>data.places.find(x=>x.id===o.place_id&&x.status!=="排除")).filter((x):x is Place=>!!x);
  const conflict=data.slots.some(s=>s.id!==slot.id&&overlaps(slot,s));
  const [candidate,setCandidate]=useState("");
- const fixed=slot.kind==="fixed";
+ const fixed=isLockedSlot(slot);
  return <article className={"tg-slot "+(slot.skipped?"tg-skipped":"")}><div className="tg-slot-time">{slot.start_time}<small>{slot.end_time}</small></div>
  <div className="tg-slot-body"><div className="tg-eyebrow">{fixed&&<LockKeyhole size={11}/>} {label(slot.kind)}{slot.skipped?" · 已略過":""}{conflict?" · 時間重疊":""}</div><h3>{slot.title}</h3>
  {p&&!slot.skipped?<p className="tg-current">{p.name}</p>:!slot.skipped?<p className="tg-caption">景點未指定／自由活動</p>:null}
@@ -47,8 +55,8 @@ function SlotRow({slot,prev,next,data,submit,busy,edit}:{slot:Slot;prev?:Slot;ne
  {fixed?(data.role==="owner"&&<div className="tg-slot-actions"><button disabled={busy} onClick={()=>{if(window.confirm("解除這個固定時段的鎖定？"))submit({op:"unlockSlot",id:slot.id});}}>解除鎖定</button></div>):<>
  <div className="tg-slot-actions">
  <button disabled={busy} onClick={edit}><Pencil size={14}/> 編輯時間／內容</button>
- <button disabled={busy||!prev||prev.kind==="fixed"} title="交換上一個時段的時間" onClick={()=>submit({op:"moveSlot",id:slot.id,direction:"up"})}><ArrowUp size={14}/> 往前</button>
- <button disabled={busy||!next||next.kind==="fixed"} title="交換下一個時段的時間" onClick={()=>submit({op:"moveSlot",id:slot.id,direction:"down"})}><ArrowDown size={14}/> 往後</button>
+ <button disabled={busy||!prev||isLockedSlot(prev)} title="移至上一個位置" onClick={()=>submit({op:"moveSlot",id:slot.id,direction:"up"})}><ArrowUp size={14}/> 往前</button>
+ <button disabled={busy||!next||isLockedSlot(next)} title="移至下一個位置" onClick={()=>submit({op:"moveSlot",id:slot.id,direction:"down"})}><ArrowDown size={14}/> 往後</button>
  </div>
  {opts.length>0&&<label className="tg-plan-select">目前候選<select disabled={busy} value={p?.id??""} onChange={e=>e.target.value?submit({op:"select",id:slot.id,choice:e.target.value}):submit({op:"clearSelection",id:slot.id})}><option value="">暫不決定</option>{opts.map(o=><option key={o.id} value={o.id}>{o.name}</option>)}</select></label>}
  <details className="tg-plan-options"><summary>管理候選景點（{opts.length}）</summary>
@@ -77,7 +85,7 @@ export default function Itinerary({data,day,setDay,overview,setOverview,submit,b
  {overview?<div className="tg-plan-overview">{[1,2,3].map(d=>{const items=all.filter(s=>s.day===d);return <section className="tg-card tg-overview-day" key={d}><header><div><div className="tg-eyebrow">DAY 0{d}</div><h3>{days[d]}</h3></div><button className="tg-outline" onClick={()=>selectDay(d)}>編排行程</button></header>
  {items.length?<div className="tg-overview-table">{items.map(s=>{const p=data.places.find(p=>p.id===s.selected_place_id);return <button key={s.id} onClick={()=>selectDay(d)} className={s.skipped?"tg-overview-skipped":""}><span className="tg-overview-time">{s.start_time}<small>{s.end_time}</small></span><span><strong>{s.title}</strong>{p&&<small>{p.name}</small>}</span><span className={"tg-kind tg-kind-"+s.kind}>{label(s.kind)}</span></button>;})}</div>:<p className="tg-caption">尚未安排行程</p>}</section>;})}</div>:<>
  <div className="tg-section-title"><h3>D{day} · {days[day]}</h3><span>{chosen.length} 個時段</span></div>
- <p className="tg-caption">兩人可共同編輯；往前／往後會交換相鄰行程的時間區間，不會移動固定行程。修改時間後自動依時間排序。</p>
+ <p className="tg-caption">兩人可共同編輯；往前／往後可調整排列順序，固定行程不可移動。</p>
  <div className="tg-timeline">{chosen.map((slot,i)=><SlotRow key={slot.id} slot={slot} prev={chosen[i-1]} next={chosen[i+1]} data={data} submit={submit} busy={busy} edit={()=>setEditor({slot,place:null})}/>)}</div>
  {!chosen.length&&<p className="tg-note">這一天尚未安排行程，可以新增時段或從景點卡片加入。</p>}</>}
  </section>;

@@ -23,7 +23,10 @@ const candidates = [
 
 /** Apply once, after authentication. Preserve existing records and all itinerary choices. */
 export async function seedBreakfastCandidates(db: D1Database): Promise<void> {
-  if (await db.prepare("SELECT 1 FROM trip_guide_meta WHERE key=?").bind(marker).first()) return;
+  if (await db.prepare("SELECT 1 FROM trip_guide_meta WHERE key=?").bind(marker).first()) {
+    await integrateBreakfastCandidates(db);
+    return;
+  }
   const statements = candidates.map(([slug,name,area,address,hours,price,food,extra,rank,source,meal]) =>
     db.prepare("INSERT OR IGNORE INTO trip_guide_places(id,day,name,category,area,description,price,status,notes,address,source_url,rank) SELECT ?,2,?,'餐廳',?,?,?,'待確認',?,?,?,? WHERE NOT EXISTS (SELECT 1 FROM trip_guide_places WHERE name=?) AND NOT EXISTS (SELECT 1 FROM trip_guide_meta WHERE key=?)")
       .bind("d2-breakfast-"+slug,name,area,meal+"： "+food,"約 NT$"+price+"/人",
@@ -31,5 +34,53 @@ export async function seedBreakfastCandidates(db: D1Database): Promise<void> {
         address,source,rank,name,marker)
   );
   // D1 batches are transactional; the marker and inserts commit together.
-  await db.batch([...statements,db.prepare("INSERT OR IGNORE INTO trip_guide_meta(key,value) VALUES (?, '1')").bind(marker)]);
+  const names = candidates.map(([,name]) => name);
+  const placeholders = names.map(() => "?").join(",");
+  await db.batch([...statements,db.prepare("INSERT OR IGNORE INTO trip_guide_meta(key,value) SELECT ?, '1' WHERE (SELECT COUNT(*) FROM trip_guide_places WHERE name IN ("+placeholders+"))=? AND (SELECT COUNT(DISTINCT name) FROM trip_guide_places WHERE name IN ("+placeholders+"))=?")
+    .bind(marker,...names,names.length,...names,names.length)]);
+  await integrateBreakfastCandidates(db);
+}
+
+/** Version two adds structured estimates and an untimed breakfast slot without changing selections. */
+async function integrateBreakfastCandidates(db: D1Database): Promise<void> {
+  const attached = "seed_d2_breakfast_integration_v2";
+  const repaired = "seed_d2_breakfast_slot_repair_v3";
+  if (await db.prepare("SELECT 1 FROM trip_guide_meta WHERE key=?").bind(repaired).first()) return;
+  const wasAttached = !!await db.prepare("SELECT 1 FROM trip_guide_meta WHERE key=?").bind(attached).first();
+  const slots = (await db.prepare("SELECT s.id,s.kind,s.title,p.category FROM trip_guide_slots s LEFT JOIN trip_guide_places p ON p.id=s.selected_place_id WHERE s.day=2 AND s.title LIKE '%早餐%'").all<{id:string;kind:string;title:string;category:string|null}>()).results ?? [];
+  const suitable = slots.filter(s => s.kind !== "fixed" && /^(早餐|早餐[／/、]早午餐|早午餐)$/.test(s.title.trim()) && (!s.category || s.category === "餐廳"));
+  const existing = suitable.length === 1 ? suitable[0] : undefined;
+  // Preserve v2 choices and removed options when its slot is already suitable.
+  if (wasAttached && existing) {
+    await db.prepare("INSERT OR IGNORE INTO trip_guide_meta(key,value) VALUES (?, '1')").bind(repaired).run();
+    return;
+  }
+  const slot = existing?.id ?? "d2-breakfast-flex-v3";
+  // Match unique existing names as well as seeded IDs. Do not finalize an incomplete mapping.
+  const places = (await db.prepare("SELECT id,name,status FROM trip_guide_places").all<{id:string;name:string;status:string}>()).results ?? [];
+  const matches = candidates.map(([,name]) => places.filter(p => p.name === name));
+  if (matches.some(rows => rows.length !== 1)) return;
+  const statements: D1PreparedStatement[] = [];
+  if (!existing) {
+    if (await db.prepare("SELECT 1 FROM trip_guide_slots WHERE id=?").bind(slot).first()) return;
+    statements.push(db.prepare("INSERT OR IGNORE INTO trip_guide_slots(id,day,start_time,end_time,title,kind,time_mode,sort_order) VALUES (?,2,'','','早餐／早午餐','flex','flexible',-1)").bind(slot));
+  }
+  for (let i=0; i<matches.length; i++) {
+    const place = matches[i][0];
+    const [slug, , , , hours, price, , extra, , , meal] = candidates[i];
+    const [min,max] = price.split("–").map(Number);
+    const [opens,closes] = hours.split("–");
+    // These are planning estimates from the original seed, with Saturday hours unverified.
+    const opening = JSON.stringify({ "6": [{ opens, closes }], verified: false });
+    const meals = meal === "早餐備選" ? ["breakfast"] : ["brunch"];
+    // Never enrich a user-created or edited record from the original seed assumptions.
+    if (place.id === "d2-breakfast-"+slug) statements.push(db.prepare("UPDATE trip_guide_places SET price_min=COALESCE(price_min,?),price_max=COALESCE(price_max,?),duration_min=COALESCE(duration_min,?),duration_max=COALESCE(duration_max,?),opening_hours=CASE WHEN opening_hours='' THEN ? ELSE opening_hours END,meal_types=CASE WHEN meal_types='[]' THEN ? ELSE meal_types END WHERE id=? AND name=? AND price=? AND notes=?")
+      .bind(min,max,meal==="早餐備選"?30:45,60,opening,JSON.stringify(meals),place.id,place.name,"約 NT$"+price+"/人","一般週六營業 "+hours+"；連假營業與實際價格待確認。"+(extra?" "+extra+"。":"")));
+    if (place.status === "排除") continue;
+    statements.push(
+    db.prepare("INSERT OR IGNORE INTO trip_guide_options(slot_id,place_id,position) SELECT ?,id,(SELECT COALESCE(MAX(position),-1)+1 FROM trip_guide_options WHERE slot_id=?) FROM trip_guide_places WHERE id=? AND name=? AND status!='排除' AND NOT EXISTS (SELECT 1 FROM trip_guide_meta WHERE key=?)")
+      .bind(slot,slot,place.id,place.name,repaired)
+    );
+  }
+  await db.batch([...statements,db.prepare("INSERT OR IGNORE INTO trip_guide_meta(key,value) VALUES (?, '1')").bind(attached),db.prepare("INSERT OR IGNORE INTO trip_guide_meta(key,value) VALUES (?, '1')").bind(repaired)]);
 }

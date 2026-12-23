@@ -1,6 +1,19 @@
 -- Isolated travel guide tables. No existing app data is modified.
 CREATE TABLE IF NOT EXISTS trip_guide_meta (key TEXT PRIMARY KEY, value TEXT NOT NULL);
 CREATE TABLE IF NOT EXISTS trip_guide_places (
+ price_min REAL,
+ price_max REAL,
+ duration_min REAL,
+ duration_max REAL,
+ waiting_minutes INTEGER,
+ opening_hours TEXT NOT NULL DEFAULT '',
+ last_order TEXT NOT NULL DEFAULT '',
+ meal_types TEXT NOT NULL DEFAULT '[]',
+ tags TEXT NOT NULL DEFAULT '[]',
+ indoor_type TEXT NOT NULL DEFAULT '',
+ weather_tags TEXT NOT NULL DEFAULT '[]',
+ reservation_required INTEGER,
+ verified_at TEXT NOT NULL DEFAULT '',
  id TEXT PRIMARY KEY, day INTEGER NOT NULL CHECK(day BETWEEN 0 AND 3), name TEXT NOT NULL,
  category TEXT NOT NULL, area TEXT NOT NULL DEFAULT '', description TEXT NOT NULL DEFAULT '',
  duration TEXT NOT NULL DEFAULT '', price TEXT NOT NULL DEFAULT '', status TEXT NOT NULL DEFAULT '待確認',
@@ -9,6 +22,16 @@ CREATE TABLE IF NOT EXISTS trip_guide_places (
  photo_credit TEXT NOT NULL DEFAULT '', rank TEXT NOT NULL DEFAULT '', updated_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
 );
 CREATE TABLE IF NOT EXISTS trip_guide_slots (
+ time_mode TEXT CHECK(time_mode IN ('fixed','preferred','flexible')),
+ period TEXT NOT NULL DEFAULT '',
+ sort_order INTEGER NOT NULL DEFAULT 0,
+ estimated_minutes INTEGER,
+ buffer_minutes INTEGER,
+ travel_minutes INTEGER,
+ is_required INTEGER NOT NULL DEFAULT 0,
+ participant TEXT NOT NULL DEFAULT 'both',
+ completed_at TEXT,
+ booking_status TEXT NOT NULL DEFAULT '',
  id TEXT PRIMARY KEY, day INTEGER NOT NULL CHECK(day BETWEEN 1 AND 3), start_time TEXT NOT NULL, end_time TEXT NOT NULL,
  title TEXT NOT NULL, kind TEXT NOT NULL CHECK(kind IN ('fixed','main','flex')), notes TEXT NOT NULL DEFAULT '',
  selected_place_id TEXT REFERENCES trip_guide_places(id), skipped INTEGER NOT NULL DEFAULT 0 CHECK(skipped IN (0,1)),
