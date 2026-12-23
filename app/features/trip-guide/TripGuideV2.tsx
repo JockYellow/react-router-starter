@@ -1,3 +1,5 @@
+import { breakfastPreview, picture } from "./breakfast-previews";
+import { photoSrc, retryOriginal } from "./photos";
 import {
   ChevronRight,
   ChevronLeft,
@@ -111,6 +113,19 @@ function searchPhotos(p: Place) {
     encodeURIComponent((p.area || "新竹") + " " + p.name)
   );
 }
+function PreviewLink({ place }: { place: Place }) {
+  const preview = breakfastPreview(place);
+  return preview ? (
+    <a
+      className="tv2-preview-link"
+      href={preview.url}
+      target="_blank"
+      rel="noreferrer"
+    >
+      圖文來源 · {preview.caption} ↗
+    </a>
+  ) : null;
+}
 function Photo({
   place,
   open,
@@ -121,22 +136,40 @@ function Photo({
   variant: number;
 }) {
   const [failed, setFailed] = useState(false);
-  const url = safeUrl(place.photo_url);
+  const url = photoSrc(picture(place));
   if (url && !failed)
     return (
-      <button
-        type="button"
-        className="tv2-photo"
-        onClick={open}
-        aria-label={place.name + " 照片"}
-      >
-        <img
-          src={url}
-          alt={place.name}
-          onError={() => setFailed(true)}
-          referrerPolicy="no-referrer"
-        />
-      </button>
+      <>
+        <button
+          type="button"
+          className="tv2-photo"
+          onClick={open}
+          aria-label={place.name + " 照片"}
+        >
+          <img
+            src={url}
+            alt={place.name}
+            onError={(e) =>
+              retryOriginal(e.currentTarget, picture(place), () =>
+                setFailed(true)
+              )
+            }
+            referrerPolicy="no-referrer"
+          />
+        </button>
+        <PreviewLink place={place} />
+      </>
+    );
+  if (breakfastPreview(place))
+    return (
+      <div className="tv2-preview-failed">
+        <a href={breakfastPreview(place)!.url} target="_blank" rel="noreferrer">
+          照片暫時無法載入，開啟店家圖文 ↗
+        </a>
+        <button type="button" onClick={() => setFailed(false)}>
+          重試
+        </button>
+      </div>
     );
   return (
     <div className="tv2-art">
@@ -316,7 +349,7 @@ export default function TripGuideV2({ data, busy, submit, onManage }: Props) {
     if (!slot || list || (slot.selected_place_id && changing !== slot.id))
       return;
     for (const i of [index - 1, index + 1]) {
-      const url = safeUrl(places[i]?.photo_url);
+      const url = photoSrc(picture(places[i]));
       if (url) {
         const img = new Image();
         img.referrerPolicy = "no-referrer";
@@ -479,13 +512,19 @@ export default function TripGuideV2({ data, busy, submit, onManage }: Props) {
                     <span>挑選地點 · {count} 個選項</span>
                   ) : null}
                 </span>
-                {!open && selected && safeUrl(selected.photo_url) && (
+                {!open && selected && safeUrl(picture(selected)) && (
                   <img
                     loading="lazy"
                     referrerPolicy="no-referrer"
                     alt=""
-                    src={safeUrl(selected.photo_url)}
-                    onError={(e) => (e.currentTarget.hidden = true)}
+                    key={picture(selected)}
+                    src={photoSrc(picture(selected))}
+                    onError={(e) => {
+                      const img = e.currentTarget;
+                      retryOriginal(img, picture(selected), () => {
+                        img.hidden = true;
+                      });
+                    }}
                   />
                 )}
                 <ChevronRight size={18} />
@@ -504,9 +543,9 @@ export default function TripGuideV2({ data, busy, submit, onManage }: Props) {
                 <div className="tv2-selected">
                   {selected && (
                     <>
-                      {safeUrl(selected.photo_url) && (
+                      {safeUrl(picture(selected)) && (
                         <Photo
-                          key={selected.photo_url}
+                          key={picture(selected)}
                           place={selected}
                           variant={day}
                           open={() => showDetail(selected, true)}
@@ -626,7 +665,7 @@ export default function TripGuideV2({ data, busy, submit, onManage }: Props) {
                         }}
                       >
                         <Photo
-                          key={place.photo_url}
+                          key={picture(place)}
                           place={place}
                           variant={index}
                           open={() => showDetail(place, true)}
@@ -829,20 +868,24 @@ export default function TripGuideV2({ data, busy, submit, onManage }: Props) {
             <button className="tv2-close" onClick={() => setDetail(null)}>
               關閉
             </button>
-            {photoOnly && safeUrl(detail.photo_url) ? (
+            {photoOnly && safeUrl(picture(detail)) ? (
               <img
                 className="tv2-large-photo"
-                src={safeUrl(detail.photo_url)}
+                src={photoSrc(picture(detail))}
                 alt={detail.name}
                 referrerPolicy="no-referrer"
-                onError={() => setPhotoOnly(false)}
+                onError={(e) =>
+                  retryOriginal(e.currentTarget, picture(detail), () =>
+                    setPhotoOnly(false)
+                  )
+                }
               />
             ) : (
               <>
                 <h2>{detail.name}</h2>
-                {safeUrl(detail.photo_url) && (
+                {safeUrl(picture(detail)) && (
                   <Photo
-                    key={detail.photo_url}
+                    key={picture(detail)}
                     place={detail}
                     variant={day}
                     open={() => showDetail(detail, true)}
@@ -884,7 +927,17 @@ export default function TripGuideV2({ data, busy, submit, onManage }: Props) {
                 )}
               </>
             )}
+            {photoOnly && <PreviewLink place={detail} />}
             {detail.photo_credit && <small>{detail.photo_credit}</small>}
+            {photoSrc(picture(detail)).startsWith("/trip-photos/") && (
+              <a
+                href="/trip-photos/credits.txt"
+                target="_blank"
+                rel="noreferrer"
+              >
+                照片來源與授權
+              </a>
+            )}
           </section>
         </div>
       )}

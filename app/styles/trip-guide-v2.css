@@ -522,3 +522,22 @@
 .tv2-impact:has(.tv2-impact-timeline:empty) {
   padding-top: 0;
 }
+.tv2 .tv2-preview-link {
+  display: flex;
+  min-height: 36px;
+  padding: 6px 12px;
+  justify-content: flex-start;
+  text-align: left;
+  color: #405b50;
+  background: #f3f2e9;
+  font-size: 12px;
+  border-radius: 0;
+  overflow-wrap: anywhere;
+}
+.tv2-preview-failed {
+  padding: 24px 38px 12px 12px;
+  background: #f3f2e9;
+}
+.tv2-preview-failed a {
+  text-decoration: underline;
+}

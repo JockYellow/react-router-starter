@@ -1,3 +1,5 @@
+import {picture,breakfastPreview} from "../features/trip-guide/breakfast-previews";
+import {photoSrc,retryOriginal} from "../features/trip-guide/photos";
 import { useCallback, useEffect, useState } from "react";
 import { useFetcher, useLoaderData, useRevalidator, type ActionFunctionArgs, type LoaderFunctionArgs } from "react-router";
 import { Compass, LocateFixed, Map, CalendarDays, Heart, ListChecks, Navigation, BatteryCharging, ArrowUpRight, Search, Plus } from "lucide-react";
@@ -32,9 +34,9 @@ function PlaceCard({p,data,submit,busy,day,edit,distance,add}:{p:Place;data:Guid
  const own=data.reactions.find(x=>x.role===data.role&&x.place_id===p.id),other=data.reactions.find(x=>x.role!==data.role&&x.place_id===p.id);
  const [imageFailed,setImageFailed]=useState(false);
  useEffect(()=>setImageFailed(false),[p.photo_url]);
- const photo=safeUrl(p.photo_url);
+ const photo=safeUrl(picture(p)),preview=breakfastPreview(p);
  return <article className="tg-card" id={"place-"+p.id}>
-  {photo&&!imageFailed?<div className="tg-photo"><img src={photo} alt={p.name} loading="lazy" onError={()=>setImageFailed(true)} referrerPolicy="no-referrer"/><small><a href={photoFilePage(photo)} target="_blank" rel="noreferrer">{p.photo_credit}</a>{p.photo_credit.includes("CC BY-SA 4.0")&&<> · <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noreferrer">授權</a></>}</small></div>:null}
+  {photo&&!imageFailed?<div className="tg-photo"><img src={photoSrc(photo)} alt={p.name} loading="lazy" onError={e=>retryOriginal(e.currentTarget,photo,()=>setImageFailed(true))} referrerPolicy="no-referrer"/><small><a href={preview?.url??photoFilePage(photo)} target="_blank" rel="noreferrer">{preview?.caption??p.photo_credit}</a>{p.photo_credit.includes("CC BY-SA 4.0")&&<> · <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noreferrer">授權</a></>}</small></div>:null}
   <div className="tg-card-content"><div className="tg-eyebrow">{p.area||"新竹"} · {p.category} {p.rank&&" / "+p.rank}</div>
   <h3>{p.name}</h3>{(p.lat===null||p.lng===null)&&<p className="tg-caption">尚無精確座標</p>}{distance!==null&&<p className="tg-distance"><LocateFixed size={14}/> 約 {distanceLabel(distance)}（直線）</p>}<p>{p.description||"詳細介紹待補。"}</p>
   <div className="tg-chips">{p.duration&&<span>{p.duration}</span>}{p.price&&<span>{p.price}</span>}<span>{p.status}</span></div>
