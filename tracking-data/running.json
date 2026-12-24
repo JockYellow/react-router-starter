@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "category": "running",
-  "updatedAt": "2026-12-23T00:59:03Z",
+  "updatedAt": "2026-12-24T01:00:14Z",
   "items": [
     {
       "id": "pintung-sunrise-2027",
@@ -111,9 +111,13 @@
       "sourceKind": "official",
       "fields": {
         "registrationOpens": "2026-07-10T02:00:00Z",
-        "registrationCloses": "2026-12-31T15:59:00Z",
-        "verification": "未公告或未能核對的組別欄位留空；詳情以當屆簡章為準。",
-        "finisherGift": "彙整簡章列有完賽高山蔬菜，實際物資以主辦為準。"
+        "registrationCloses": "2026-12-24T04:00:00Z",
+        "verification": "官方活動頁倒數報名至12/24 12:00，舊正文時段不一致；庫存未核。山路爬升，須自備水杯。",
+        "finisherGift": "高山蔬菜、好野人運動襪、獎牌、礦泉水。",
+        "finishFood": "不提供會場餐點，改發現金抵用券；2/13 免費晚會有烤大豬及市集。",
+        "entryKit": "紀念衣、號碼布、晶片、別針、現金抵用券。",
+        "offer": "前500名繳費贈帽，餘量未核；情人組每人加100元。可退晶片押金100元。",
+        "scale": "一般21K公布300名、10K400名，非實到。"
       },
       "groups": [
         {
@@ -499,13 +503,17 @@
       "title": "2027 突破BMI動吃懂吃",
       "eventDate": "2027-04-10",
       "location": "雲林縣西螺大橋廣場",
-      "sourceUrl": "https://running.biji.co/index.php?act=info&cid=13002&q=competition",
-      "sourceKind": "listing",
+      "sourceUrl": "https://www.focusline.com.tw/270410JT",
+      "sourceKind": "official",
       "fields": {
-        "registrationCloses": "2027-02-14T15:59:00Z",
-        "entryKit": "活動紀念衣、號碼布、晶片。",
-        "finisherGift": "完賽證書及獎牌。",
-        "verification": "費用與起跑時間為賽事資訊所列；是否還有名額請查報名平台。"
+        "registrationCloses": "2027-03-07T15:59:00Z",
+        "entryKit": "紀念衣、號碼布、晶片。",
+        "finisherGift": "完賽證書、獎牌；其餘規劃中。",
+        "verification": "當屆原始簡章核對費用與時程；餘額未核。",
+        "registrationOpens": "2026-03-20T22:00:00Z",
+        "aid": "07:30–10:30市集，實際沿途補給與餐點品項待公告。",
+        "offer": "另付可退晶片押金100元；單人郵寄110元，超商每單30元。",
+        "scale": "10K公布700名、5K800名，非實到。"
       },
       "groups": [
         {
@@ -823,7 +831,8 @@
         "registrationCloses": "2027-01-14",
         "verification": "超值組不含押金與郵寄。",
         "entryKit": "超值組含跑衣或背心擇一、紀念短褲。",
-        "finisherGift": "跑完現場領斗篷、隨機旅行袋、獎牌。"
+        "finisherGift": "跑完現場領斗篷、隨機旅行袋、獎牌。",
+        "offer": "12/30 前報名且繳費成功送隨機色中筒運動襪；依實際入帳時間，退費失資格。"
       },
       "groups": [
         {
@@ -1362,6 +1371,137 @@
         "finisherGift": "15K 分隔餐盒、10K 旅行收納包、5K 隨行水杯；各組獎牌及證明。餐盒是容器，不代表提供餐點。",
         "scale": "15K 與 10K 各公布上限 300 人、5K 400 人；非實到。",
         "verification": "拋棄式晶片免押金；1–2 人郵寄 NT$150、超商繳費每單 NT$30；官網報名期可讀，未核即時名額。"
+      }
+    },
+    {
+      "id": "tunghai-story-marathon-2027",
+      "title": "2027 東海大學故事盃馬拉松",
+      "eventDate": "2027-03-20",
+      "location": "臺中市西屯區東海大學東海湖東側草坪",
+      "summary": "東海大學台中校友會主辦，校園人文路線。",
+      "sourceUrl": "https://www.focusline.com.tw/270327JA",
+      "sourceKind": "official",
+      "groups": [
+        {
+          "distanceKm": 21,
+          "startTime": "07:00",
+          "feeTwd": 900
+        },
+        {
+          "distanceKm": 8.4,
+          "startTime": "07:00",
+          "feeTwd": 850
+        },
+        {
+          "distanceKm": 4.2,
+          "startTime": "07:10",
+          "feeTwd": 750
+        }
+      ],
+      "fields": {
+        "registrationOpens": "2026-11-20T16:00:00Z",
+        "registrationCloses": "2027-01-31T15:59:00Z",
+        "finishFood": "全組07:30–10:30海鮮自助餐不限量、炒飯、炒米粉、綜合湯；完賽水果、水。",
+        "entryKit": "物資表含保溫袋、野餐墊、小熊毛巾、帽子、號碼布，未細分發放時段。",
+        "finisherGift": "完賽獎牌、成績證明、礦泉水及水果。",
+        "offer": "12/31 23:59前每人減50元；30人團報另有優惠。21K/8.4K含拋棄晶片，1–2人郵寄120元，超商每筆30元。",
+        "verification": "主辦列報名期，額滿提前；庫存未核。"
+      }
+    },
+    {
+      "id": "taichung-north-chairman-run-2027",
+      "title": "116年臺中市體育總會理事長盃北區路跑嘉年華",
+      "eventDate": "2027-04-17",
+      "location": "臺中市北屯區廍子公園",
+      "summary": "北屯廍子坑產業道路折返，運動保健及全民運動。",
+      "sourceUrl": "https://www.focusline.com.tw/270417JY",
+      "sourceKind": "official",
+      "groups": [
+        {
+          "distanceKm": 21.8,
+          "startTime": "06:00",
+          "feeTwd": 800
+        },
+        {
+          "distanceKm": 9,
+          "startTime": "06:00",
+          "feeTwd": 600
+        },
+        {
+          "distanceKm": 4.8,
+          "startTime": "06:00",
+          "feeTwd": 500
+        }
+      ],
+      "fields": {
+        "registrationOpens": "2026-11-30T16:00:00Z",
+        "registrationCloses": "2027-03-27T15:59:00Z",
+        "aid": "沿途設水、冰塊、飲料、部分水果及餅乾。",
+        "finishFood": "會場參賽餐點為龍蝦沙拉吐司、烤雞、綠豆湯、仙草；自備杯與環保餐具。",
+        "entryKit": "當日領號碼布及計時組晶片；參賽禮米提爾綜合餅乾。",
+        "offer": "21.8K、9K另100元可退晶片押金；超商每筆30元；3/28繳費截止。",
+        "scale": "21.8K公布200名、9K100名，非實到。",
+        "verification": "官方簡章與公開報名表核對；強制頭燈及反光物件；庫存未核。"
+      }
+    },
+    {
+      "id": "chiayi-half-marathon-2027",
+      "title": "2027 嘉義半程馬拉松",
+      "eventDate": "2027-02-21",
+      "location": "嘉義縣中埔多功能運動公園",
+      "summary": "運動結合觀光，Rise創意活動企劃與嘉義縣偏鄉發展協會主辦。",
+      "sourceUrl": "https://www.focusline.com.tw/270221JE",
+      "sourceKind": "official",
+      "groups": [
+        {
+          "distanceKm": 21,
+          "startTime": "06:00",
+          "feeTwd": 1200
+        },
+        {
+          "distanceKm": 10,
+          "startTime": "06:10",
+          "feeTwd": 1100
+        },
+        {
+          "distanceKm": 5,
+          "startTime": "06:20",
+          "feeTwd": 1000
+        }
+      ],
+      "fields": {
+        "registrationOpens": "2026-06-30T16:00:00Z",
+        "registrationCloses": "2027-01-21",
+        "verification": "正文23:00、平台倒數23:59，同日期時刻不一致，宜以較早23:00規劃。庫存未核。",
+        "entryKit": "紀念衫、號碼布、晶片、別針。",
+        "finisherGift": "21K阿里山咖啡、10K虱目魚酥、5K餐具禮盒；各組園遊券及完賽獎牌。",
+        "offer": "拋棄晶片；郵寄1–2人150元，超商每筆30元；報名後不可退。",
+        "scale": "21K及10K各1000名額，5K500名，非實到。"
+      }
+    },
+    {
+      "id": "us-beef-ranch-fun-run-2027",
+      "title": "2027 美國牛肉趣味牧場跑－新北場",
+      "eventDate": "2027-05-02",
+      "location": "新北市三重區新北大都會公園水漾啵啵廣場",
+      "summary": "5K非競速美食主題活動，美國肉類出口協會主辦、全統執行。",
+      "sourceUrl": "https://www.ctrun.com.tw/Activity?EventMain_ID=383",
+      "sourceKind": "official",
+      "groups": [
+        {
+          "distanceKm": 5,
+          "startTime": "08:30",
+          "feeTwd": 1000
+        }
+      ],
+      "fields": {
+        "registrationOpens": "2026-12-17",
+        "registrationCloses": "2027-03-31",
+        "finishFood": "每位完賽者一張美牛兌換券，指定餐點或牛肉，券面額未列；市集其他品項另售。",
+        "entryKit": "每人速乾衣、號碼布；報到領漁夫帽、毛巾。",
+        "finisherGift": "每人美牛券、獎牌、水，每組保冷托特包一個。",
+        "offer": "單人1000、雙人組合計1500，郵資另計；前300組成功繳費每組另贈美牛券一張，餘量未核。",
+        "verification": "07:30報到，08:30起跑，限時1小時；非競速無正式排名。報名額滿提前截止。"
       }
     }
   ]
