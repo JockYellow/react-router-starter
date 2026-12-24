@@ -1,3 +1,5 @@
+import MealPicker from "./MealPicker";
+import { mealGroups, mealNames, mealWindow, type Meal } from "./meal-window";
 import { breakfastPreview, picture } from "./breakfast-previews";
 import { photoSrc, retryOriginal } from "./photos";
 import {
@@ -94,6 +96,15 @@ function preferred(slots: Slot[], day: number): string {
           minute(s.start_time) >= n &&
           minute(s.start_time) - n <= 30
       ) ??
+      (n < 13 * 60
+        ? active.find(
+            (s) =>
+              s.id === "d2-breakfast-flex-v3" &&
+              !s.start_time &&
+              !s.selected_place_id &&
+              !isLockedSlot(s)
+          )
+        : undefined) ??
       active.find((s) => minute(s.start_time) <= n && minute(s.end_time) > n) ??
       active.find((s) => !s.start_time || minute(s.start_time) >= n)
     )?.id ?? ""
@@ -190,6 +201,12 @@ export default function TripGuideV2({ data, busy, submit, onManage }: Props) {
   const expandedByDay = useRef<Record<number, string>>({});
   const manualByDay = useRef<Record<number, boolean>>({});
   const scrollByDay = useRef<Record<number, number>>({});
+  const [arrival, setArrival] = useState<number | null | undefined>(undefined);
+  const [deck, setDeck] = useState<{
+    id: Meal;
+    at: number | null;
+    full: boolean;
+  } | null>(null);
   const [list, setList] = useState(false);
   const [favorites, setFavorites] = useState(false);
   const [detail, setDetail] = useState<Place | null>(null);
@@ -238,19 +255,43 @@ export default function TripGuideV2({ data, busy, submit, onManage }: Props) {
   const favorite = (id: string) =>
     !!data.reactions.find((r) => r.role === data.role && r.place_id === id)
       ?.favorite;
-  const places = favorites ? all.filter((p) => favorite(p.id)) : all;
-  const index = Math.min(
-    indices[expanded] ?? 0,
-    Math.max(0, places.length - 1)
-  );
+  const now = ready && currentDay() === day ? nowMinutes() : null;
+  const breakfast = expanded === "d2-breakfast-flex-v3" && all.length > 0;
+  const at = arrival === undefined ? now : arrival;
+  const groups = breakfast ? mealGroups(all, deck ? deck.at : at) : [];
+  const group = groups.find((g) => g.id === deck?.id);
+  const choosing = breakfast && !group;
+  const full = !!deck?.full || !group?.fits.length;
+  const pool = group
+    ? (full ? group.members : group.fits).map((m) => m.place)
+    : all;
+  const places = favorites ? pool.filter((p) => favorite(p.id)) : pool;
+  const cursor =
+    group && deck
+      ? [expanded, group.id, deck.at ?? "any", full, favorites].join("/")
+      : expanded;
+  const index = Math.min(indices[cursor] ?? 0, Math.max(0, places.length - 1));
   const place = places[index];
+  const estimate = place && group && deck ? mealWindow(place, deck.at) : null;
   function move(delta: number) {
     setIndices((old) => ({
       ...old,
-      [expanded]: Math.max(0, Math.min(places.length - 1, index + delta)),
+      [cursor]: Math.max(0, Math.min(places.length - 1, index + delta)),
     }));
   }
+  function openDeck(next: typeof deck) {
+    manualByDay.current[day] = true;
+    setDeck(next);
+    setList(false);
+    setFavorites(false);
+    setMore(false);
+    requestAnimationFrame(() =>
+      document.querySelector(".tv2-picker")?.scrollIntoView({ block: "start" })
+    );
+  }
   function changeDay(d: number) {
+    if (day === d) return;
+    setDeck(null);
     setMore(false);
     setChanging("");
     expandedByDay.current[day] = expanded;
@@ -268,7 +309,13 @@ export default function TripGuideV2({ data, busy, submit, onManage }: Props) {
     setDetail(p);
   }
   useEffect(() => {
-    if (!expanded || detail || list || !document.querySelector(".tv2-card"))
+    if (
+      choosing ||
+      !expanded ||
+      detail ||
+      list ||
+      !document.querySelector(".tv2-card")
+    )
       return;
     const handler = (e: KeyboardEvent) => {
       if (e.target instanceof HTMLInputElement) return;
@@ -276,11 +323,11 @@ export default function TripGuideV2({ data, busy, submit, onManage }: Props) {
         e.preventDefault();
         setIndices((old) => ({
           ...old,
-          [expanded]: Math.max(
+          [cursor]: Math.max(
             0,
             Math.min(
               places.length - 1,
-              (old[expanded] ?? 0) + (e.key === "ArrowRight" ? 1 : -1)
+              index + (e.key === "ArrowRight" ? 1 : -1)
             )
           ),
         }));
@@ -288,8 +335,17 @@ export default function TripGuideV2({ data, busy, submit, onManage }: Props) {
     };
     window.addEventListener("keydown", handler);
     return () => window.removeEventListener("keydown", handler);
-  }, [expanded, detail, list, places.length, changing]);
-  const now = ready && currentDay() === day ? nowMinutes() : null;
+  }, [
+    cursor,
+    index,
+    choosing,
+    detail,
+    list,
+    places.length,
+    changing,
+    slot?.selected_place_id,
+  ]);
+
   const fixed = slots
     .filter(
       (s) => isLockedSlot(s) && s.start_time && !s.skipped && !s.completed_at
@@ -332,6 +388,7 @@ export default function TripGuideV2({ data, busy, submit, onManage }: Props) {
       ? minute(next.start_time) - next.travel_minutes - next.buffer_minutes
       : null;
   function toggle(s: Slot, force = false) {
+    setDeck(null);
     manualByDay.current[day] = true;
     setExpanded(!force && expanded === s.id ? "" : s.id);
     setChanging("");
@@ -346,7 +403,12 @@ export default function TripGuideV2({ data, busy, submit, onManage }: Props) {
       );
   }
   useEffect(() => {
-    if (!slot || list || (slot.selected_place_id && changing !== slot.id))
+    if (
+      choosing ||
+      !slot ||
+      list ||
+      (slot.selected_place_id && changing !== slot.id)
+    )
       return;
     for (const i of [index - 1, index + 1]) {
       const url = photoSrc(picture(places[i]));
@@ -356,7 +418,7 @@ export default function TripGuideV2({ data, busy, submit, onManage }: Props) {
         img.src = url;
       }
     }
-  }, [index, slot?.id, list, changing, favorites, places.length]);
+  }, [index, cursor, choosing, list, changing, favorites, places.length]);
   useEffect(() => {
     if (expanded && data.slots.find((s) => s.id === expanded)?.completed_at) {
       manualByDay.current[day] = false;
@@ -564,7 +626,12 @@ export default function TripGuideV2({ data, busy, submit, onManage }: Props) {
                           詳情
                         </button>
                         {!locked && (
-                          <button onClick={() => setChanging(s.id)}>
+                          <button
+                            onClick={() => {
+                              setDeck(null);
+                              setChanging(s.id);
+                            }}
+                          >
                             改選地點
                           </button>
                         )}
@@ -607,174 +674,263 @@ export default function TripGuideV2({ data, busy, submit, onManage }: Props) {
               )}
               {picking && (
                 <div className="tv2-picker">
-                  <div className="tv2-tools">
-                    <button onClick={() => setList(!list)}>
-                      {list ? <Layers size={16} /> : <List size={16} />}
-                      {list ? "卡片瀏覽" : "精簡列表"}
-                    </button>
-                    <button
-                      aria-pressed={favorites}
-                      onClick={() => {
-                        setFavorites(!favorites);
-                        setIndices((v) => ({ ...v, [expanded]: 0 }));
-                      }}
-                    >
-                      <Heart size={15} />
-                      已收藏
-                    </button>
-                    {selected && (
-                      <button onClick={() => setChanging("")}>返回</button>
-                    )}
-                  </div>
-                  {list ? (
-                    <div className="tv2-list">
-                      {places.map((p, i) => (
-                        <button
-                          key={p.id}
-                          onClick={() => {
-                            setIndices((v) => ({ ...v, [expanded]: i }));
-                            setList(false);
-                          }}
-                        >
-                          {p.name} ›
-                        </button>
-                      ))}
-                    </div>
-                  ) : place ? (
+                  {choosing ? (
                     <>
-                      <div
-                        className="tv2-card"
-                        key={place.id}
-                        onTouchStart={(e) => {
-                          const t = e.touches[0];
-                          touch.current = { x: t.clientX, y: t.clientY };
+                      <MealPicker
+                        groups={groups}
+                        now={now}
+                        at={at}
+                        onTime={(t) => {
+                          manualByDay.current[day] = true;
+                          setArrival(t === now && t !== null ? undefined : t);
                         }}
-                        onTouchCancel={() => (touch.current = null)}
-                        onTouchEnd={(e) => {
-                          if (touch.current) {
-                            const t = e.changedTouches[0],
-                              dx = t.clientX - touch.current.x;
-                            if (
-                              Math.abs(dx) > 50 &&
-                              Math.abs(dx) >
-                                Math.abs(t.clientY - touch.current.y) * 1.3
-                            )
-                              move(dx < 0 ? 1 : -1);
-                          }
-                          touch.current = null;
-                        }}
-                      >
-                        <Photo
-                          key={picture(place)}
-                          place={place}
-                          variant={index}
-                          open={() => showDetail(place, true)}
-                        />
-                        <button
-                          className="tv2-heart"
-                          aria-label="收藏"
-                          disabled={busy}
-                          aria-pressed={favorite(place.id)}
-                          onClick={() =>
-                            submit({
-                              op: "reaction",
-                              id: place.id,
-                              field: "favorite",
-                              value: favorite(place.id) ? "0" : "1",
-                            })
-                          }
-                        >
-                          <Heart
-                            size={20}
-                            fill={favorite(place.id) ? "currentColor" : "none"}
-                          />
+                        choose={(id) => openDeck({ id, at, full: false })}
+                      />
+                      {selected && (
+                        <button onClick={() => setChanging("")}>
+                          返回已選地點
                         </button>
-                        <div className="tv2-card-body">
-                          <small>
-                            {[place.area, place.category, place.price]
-                              .filter(Boolean)
-                              .join(" · ")}
-                          </small>
-                          <h3>{place.name}</h3>
-                          <p>
-                            {place.description.replace(/^早午?餐備選：\s*/, "")}
-                          </p>
-                          {place.duration && !stayRange(place) && (
-                            <small>停留 {place.duration}</small>
-                          )}
-                          {distanceMetres(nearby.fix, place) !== null && (
-                            <small>
-                              　直線距離{" "}
-                              {distanceLabel(
-                                distanceMetres(nearby.fix, place)!
-                              )}
-                            </small>
-                          )}
-                          <TimeImpact
-                            place={place}
-                            slot={s}
-                            slots={slots}
-                            now={now}
-                          />
-                          <div className="tv2-actions">
-                            <button onClick={() => showDetail(place)}>
-                              查看詳情
-                            </button>
-                            <a
-                              href={searchPhotos(place)}
-                              target="_blank"
-                              rel="noreferrer"
-                            >
-                              <Images size={16} />
-                              搜照片
-                            </a>
-                            <a
-                              href={navigation(place, day === 1)}
-                              target="_blank"
-                              rel="noreferrer"
-                            >
-                              <Navigation size={15} />
-                              導航
-                            </a>
-                          </div>
-                        </div>
-                      </div>
-                      <div className="tv2-counter">
-                        <button
-                          disabled={index === 0}
-                          onClick={() => move(-1)}
-                          aria-label="上一張"
-                        >
-                          <ChevronLeft />
-                        </button>
-                        <button
-                          className="tv2-primary"
-                          disabled={busy}
-                          onClick={() => {
-                            submit({
-                              op: "select",
-                              id: s.id,
-                              choice: place.id,
-                            });
-                            setChanging("");
-                          }}
-                        >
-                          就去這間
-                        </button>
-                        <button
-                          disabled={index >= places.length - 1}
-                          onClick={() => move(1)}
-                          aria-label="下一張"
-                        >
-                          <ChevronRight />
-                        </button>
-                      </div>
-                      <small className="tv2-count" aria-live="polite">
-                        左右滑動　{index + 1} / {places.length}
-                      </small>
+                      )}
                     </>
                   ) : (
-                    <p>此時段尚無符合條件的候選。</p>
+                    <>
+                      {group && deck && (
+                        <div className="tv2-deck">
+                          <button onClick={() => openDeck(null)}>
+                            <ChevronLeft size={16} />
+                            換組／時間
+                          </button>
+                          <strong>
+                            {mealNames[group.id]}
+                            {deck.at !== null
+                              ? " · " + clockLabel(deck.at) + " 到店"
+                              : ""}
+                          </strong>
+                          {group.fits.length > 0 &&
+                            group.fits.length < group.members.length && (
+                              <button
+                                onClick={() =>
+                                  openDeck({ ...deck, full: !full })
+                                }
+                              >
+                                {full
+                                  ? "只看合適"
+                                  : "看全部 " + group.members.length}
+                              </button>
+                            )}
+                        </div>
+                      )}
+                      {group &&
+                        deck &&
+                        deck.at !== null &&
+                        !group.fits.length && (
+                          <small>
+                            這組沒有確定能留足時間的店，以下列出整組供參考。
+                          </small>
+                        )}
+
+                      <div className="tv2-tools">
+                        <button onClick={() => setList(!list)}>
+                          {list ? <Layers size={16} /> : <List size={16} />}
+                          {list ? "卡片瀏覽" : "精簡列表"}
+                        </button>
+                        <button
+                          aria-pressed={favorites}
+                          onClick={() => {
+                            setFavorites(!favorites);
+                            if (!group)
+                              setIndices((v) => ({ ...v, [cursor]: 0 }));
+                          }}
+                        >
+                          <Heart size={15} />
+                          已收藏
+                        </button>
+                        {selected && (
+                          <button onClick={() => setChanging("")}>返回</button>
+                        )}
+                      </div>
+                      {list ? (
+                        <div className="tv2-list">
+                          {places.map((p, i) => (
+                            <button
+                              key={p.id}
+                              onClick={() => {
+                                setIndices((v) => ({ ...v, [cursor]: i }));
+                                setList(false);
+                              }}
+                            >
+                              {p.name}{" "}
+                              {group && deck && (
+                                <small>{mealWindow(p, deck.at).hours}</small>
+                              )}{" "}
+                              ›
+                            </button>
+                          ))}
+                        </div>
+                      ) : place ? (
+                        <>
+                          <div
+                            className="tv2-card"
+                            key={place.id}
+                            onTouchStart={(e) => {
+                              const t = e.touches[0];
+                              touch.current = { x: t.clientX, y: t.clientY };
+                            }}
+                            onTouchCancel={() => (touch.current = null)}
+                            onTouchEnd={(e) => {
+                              if (touch.current) {
+                                const t = e.changedTouches[0],
+                                  dx = t.clientX - touch.current.x;
+                                if (
+                                  Math.abs(dx) > 50 &&
+                                  Math.abs(dx) >
+                                    Math.abs(t.clientY - touch.current.y) * 1.3
+                                )
+                                  move(dx < 0 ? 1 : -1);
+                              }
+                              touch.current = null;
+                            }}
+                          >
+                            <Photo
+                              key={picture(place)}
+                              place={place}
+                              variant={index}
+                              open={() => showDetail(place, true)}
+                            />
+                            <button
+                              className="tv2-heart"
+                              aria-label="收藏"
+                              disabled={busy}
+                              aria-pressed={favorite(place.id)}
+                              onClick={() =>
+                                submit({
+                                  op: "reaction",
+                                  id: place.id,
+                                  field: "favorite",
+                                  value: favorite(place.id) ? "0" : "1",
+                                })
+                              }
+                            >
+                              <Heart
+                                size={20}
+                                fill={
+                                  favorite(place.id) ? "currentColor" : "none"
+                                }
+                              />
+                            </button>
+                            <div className="tv2-card-body">
+                              <small>
+                                {[place.area, place.category, place.price]
+                                  .filter(Boolean)
+                                  .join(" · ")}
+                              </small>
+                              <h3>{place.name}</h3>
+                              {estimate && (
+                                <div
+                                  className={
+                                    "tv2-hours" +
+                                    (estimate.rank ? " caution" : "")
+                                  }
+                                >
+                                  {estimate.hours && (
+                                    <span>週六參考 {estimate.hours}</span>
+                                  )}
+                                  {estimate.label && (
+                                    <strong>{estimate.label}</strong>
+                                  )}
+                                </div>
+                              )}
+                              <p>
+                                {place.description.replace(
+                                  /^早午?餐備選：\s*/,
+                                  ""
+                                )}
+                              </p>
+                              {place.duration && !stayRange(place) && (
+                                <small>停留 {place.duration}</small>
+                              )}
+                              {distanceMetres(nearby.fix, place) !== null && (
+                                <small>
+                                  　直線距離{" "}
+                                  {distanceLabel(
+                                    distanceMetres(nearby.fix, place)!
+                                  )}
+                                </small>
+                              )}
+                              {(!estimate || deck?.at === null) && (
+                                <TimeImpact
+                                  place={place}
+                                  slot={s}
+                                  slots={slots}
+                                  now={now}
+                                />
+                              )}
+                              <div className="tv2-actions">
+                                <button onClick={() => showDetail(place)}>
+                                  查看詳情
+                                </button>
+                                <a
+                                  href={searchPhotos(place)}
+                                  target="_blank"
+                                  rel="noreferrer"
+                                >
+                                  <Images size={16} />
+                                  搜照片
+                                </a>
+                                <a
+                                  href={navigation(place, day === 1)}
+                                  target="_blank"
+                                  rel="noreferrer"
+                                >
+                                  <Navigation size={15} />
+                                  導航
+                                </a>
+                              </div>
+                            </div>
+                          </div>
+                          <div className="tv2-counter">
+                            <button
+                              disabled={index === 0}
+                              onClick={() => move(-1)}
+                              aria-label="上一張"
+                            >
+                              <ChevronLeft />
+                            </button>
+                            <button
+                              className="tv2-primary"
+                              disabled={busy}
+                              onClick={() => {
+                                submit({
+                                  op: "select",
+                                  id: s.id,
+                                  choice: place.id,
+                                });
+                                setChanging("");
+                                setDeck(null);
+                              }}
+                            >
+                              就去這間
+                            </button>
+                            <button
+                              disabled={index >= places.length - 1}
+                              onClick={() => move(1)}
+                              aria-label="下一張"
+                            >
+                              <ChevronRight />
+                            </button>
+                          </div>
+                          <small className="tv2-count" aria-live="polite">
+                            左右滑動　{index + 1} / {places.length}
+                          </small>
+                        </>
+                      ) : (
+                        <p>
+                          {favorites
+                            ? "這組還沒有收藏，點「已收藏」可回到整組。"
+                            : "此時段尚無符合條件的候選。"}
+                        </p>
+                      )}
+                    </>
                   )}
                   <div className="tv2-tools">
                     <button

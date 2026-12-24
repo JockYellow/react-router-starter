@@ -541,3 +541,116 @@
 .tv2-preview-failed a {
   text-decoration: underline;
 }
+.tv2-picker {
+  scroll-margin-top: calc(146px + env(safe-area-inset-top));
+}
+.tv2-when,
+.tv2-when label,
+.tv2-deck,
+.tv2-mealgroups strong,
+.tv2-presets {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+.tv2-meals {
+  padding: 12px;
+  background: #fffefa;
+  border: 1px solid var(--line);
+  border-radius: 18px;
+}
+.tv2-when label {
+  font-size: 15px;
+  font-weight: 650;
+}
+.tv2-when input {
+  font: 600 16px system-ui;
+  width: 126px;
+  max-width: 50%;
+  min-height: 44px;
+  padding: 4px 8px;
+  border-radius: 10px;
+  background: #f1f2e8;
+  border: 1px solid var(--line);
+  color: var(--green);
+}
+.tv2-presets {
+  margin: 8px 0 12px;
+}
+.tv2-presets button {
+  flex: 1;
+  border: 1px solid var(--line);
+  padding: 3px;
+  white-space: nowrap;
+}
+.tv2-mealgroups {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 9px;
+  margin-bottom: 10px;
+}
+.tv2-mealgroups button {
+  display: block;
+  padding: 0 0 10px;
+  overflow: hidden;
+  background: #f0f3e9;
+  text-align: left;
+}
+.tv2-mealgroups button:nth-child(2) {
+  background: #f8edd9;
+}
+.tv2-mealgroups img {
+  width: 100%;
+  aspect-ratio: 1.65;
+  object-fit: cover;
+}
+.tv2-mealgroups strong {
+  padding: 9px 9px 1px;
+  font-size: 18px;
+}
+.tv2-mealgroups small {
+  padding: 0 9px;
+  color: var(--green);
+}
+.tv2-deck {
+  border-bottom: 1px solid var(--line);
+  font-size: 14px;
+  flex-wrap: wrap;
+  gap: 2px;
+}
+.tv2-deck button {
+  padding: 4px;
+  font-size: 13px;
+  gap: 0;
+}
+.tv2-deck strong {
+  color: var(--rust);
+}
+.tv2-hours {
+  margin-top: 8px;
+  background: #edf2e7;
+  color: var(--green);
+  padding: 8px 10px;
+  border-radius: 10px;
+  font-size: 14px;
+}
+.tv2-hours strong {
+  display: block;
+}
+.tv2-hours.caution {
+  background: #f9ebdb;
+  color: #843d1b;
+}
+@media (max-width: 355px) {
+  .tv2-meals {
+    padding: 9px;
+  }
+  .tv2-deck strong,
+  .tv2-mealgroups small {
+    font-size: 12px;
+  }
+  .tv2-deck button {
+    font-size: 12px;
+  }
+}
