@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "category": "running",
-  "updatedAt": "2026-12-24T01:00:14Z",
+  "updatedAt": "2026-12-25T01:03:08Z",
   "items": [
     {
       "id": "pintung-sunrise-2027",
@@ -61,7 +61,7 @@
       "sourceKind": "official",
       "fields": {
         "registrationCloses": "2026-12-24T15:59:00Z",
-        "verification": "未公告或未能核對的組別欄位留空；詳情以當屆簡章為準。",
+        "verification": "活動咖 12/25 官方頁確認報名截止；保留賽事資料。",
         "finishFood": "6K 報名包含 17:30–19:30 尾牙辦桌；憑號碼布入場。",
         "entryKit": "紀念衫、號碼布、摸彩券、紅包袋及晶片。",
         "finisherGift": "完賽錢母及證書。",
@@ -112,7 +112,7 @@
       "fields": {
         "registrationOpens": "2026-07-10T02:00:00Z",
         "registrationCloses": "2026-12-24T04:00:00Z",
-        "verification": "官方活動頁倒數報名至12/24 12:00，舊正文時段不一致；庫存未核。山路爬升，須自備水杯。",
+        "verification": "官方活動頁確認 12/24 12:00 報名截止。山路爬升，須自備水杯。",
         "finisherGift": "高山蔬菜、好野人運動襪、獎牌、礦泉水。",
         "finishFood": "不提供會場餐點，改發現金抵用券；2/13 免費晚會有烤大豬及市集。",
         "entryKit": "紀念衣、號碼布、晶片、別針、現金抵用券。",
@@ -308,8 +308,11 @@
       "sourceKind": "official",
       "fields": {
         "registrationOpens": "2026-10-01T03:00:00Z",
-        "registrationCloses": "2027-01-15T15:59:00Z",
-        "verification": "未公告或未能核對的組別欄位留空；詳情以當屆簡章為準。"
+        "registrationCloses": "2026-12-30T15:59:00Z",
+        "verification": "12/25 官方報名系統倒數對應12/30 23:59；已提前，名額未核。五大扶輪地區合辦，盈餘支持心理健康公益。",
+        "entryKit": "紀念衣、號碼布、100元園遊券及手冊；半馬、10K拋棄式計時晶片。",
+        "finisherGift": "半馬及10K完賽獎牌、電子證書、毛巾；紀念提袋及贊助品依簡章。",
+        "scale": "21K 4000、10K 5000、5K 4000名額，非實到。"
       },
       "groups": [
         {
@@ -1502,6 +1505,38 @@
         "finisherGift": "每人美牛券、獎牌、水，每組保冷托特包一個。",
         "offer": "單人1000、雙人組合計1500，郵資另計；前300組成功繳費每組另贈美牛券一張，餘量未核。",
         "verification": "07:30報到，08:30起跑，限時1小時；非競速無正式排名。報名額滿提前截止。"
+      }
+    },
+    {
+      "id": "national-vision-charity-run-2027",
+      "title": "2027 全國視障公益路跑賽",
+      "eventDate": "2027-04-17",
+      "location": "臺中市神岡區潭雅神綠園道和平場站",
+      "summary": "第三屆視障公益路跑，臺中市政府運動局、社會局與台中馬拉松扶輪社主辦。",
+      "sourceUrl": "https://lohasnet.tw/VIRUN2027/",
+      "sourceKind": "official",
+      "groups": [
+        {
+          "distanceKm": 21,
+          "startTime": "07:00",
+          "feeTwd": 1500
+        },
+        {
+          "distanceKm": 10,
+          "startTime": "07:05",
+          "feeTwd": 1500
+        },
+        {
+          "distanceKm": 5,
+          "startTime": "07:40",
+          "feeTwd": 1500
+        }
+      ],
+      "fields": {
+        "verification": "公益組各距離1500元；視障跑者及其陪跑員依規定團體報名免費。公開簡章未填報名起訖；報名頁已有倒數，尚未核實可選組別。",
+        "entryKit": "號碼布、計時晶片；無晶片押金。",
+        "finisherGift": "完賽獎牌、成績證書；視障組跟跑員無號碼布及完賽禮。",
+        "scale": "視障組預計150組共450人，公益組200名額，非實到。"
       }
     }
   ]
