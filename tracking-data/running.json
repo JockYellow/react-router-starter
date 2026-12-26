@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "category": "running",
-  "updatedAt": "2026-12-25T01:03:08Z",
+  "updatedAt": "2026-12-26T01:04:28Z",
   "items": [
     {
       "id": "pintung-sunrise-2027",
@@ -1537,6 +1537,79 @@
         "entryKit": "號碼布、計時晶片；無晶片押金。",
         "finisherGift": "完賽獎牌、成績證書；視障組跟跑員無號碼布及完賽禮。",
         "scale": "視障組預計150組共450人，公益組200名額，非實到。"
+      }
+    },
+    {
+      "id": "jiji-zhuoshui-half-2027",
+      "title": "2027 集集濁水溪半程國際馬拉松",
+      "eventDate": "2027-03-21",
+      "location": "南投縣集集鎮集集火車站",
+      "summary": "地方特色路跑，沿途特色補給、完賽市集券，前一晚地方辦桌另購。",
+      "sourceUrl": "https://irunner.biji.co/JijiTownship2027",
+      "sourceKind": "official",
+      "groups": [
+        {
+          "distanceKm": 21.1,
+          "startTime": "07:00",
+          "feeTwd": 1000
+        },
+        {
+          "distanceKm": 13.14,
+          "startTime": "07:05",
+          "feeTwd": 800
+        },
+        {
+          "distanceKm": 5.2,
+          "startTime": "07:05",
+          "feeTwd": 700
+        }
+      ],
+      "fields": {
+        "registrationOpens": "2026-10-15T04:00:00Z",
+        "registrationCloses": "2027-01-15T15:59:59Z",
+        "aid": "沿途特色補給，品項未核。",
+        "finishFood": "完賽市集券100元，非完整餐；3/20地方辦桌另購跑者100元、陪同者300元。",
+        "entryKit": "Lotto紀念衣、摺疊杯、防水號碼布；21.1K及13.14K晶片。",
+        "finisherGift": "Deya運動斜背包、市集券100元。",
+        "offer": "21.1K及13.14K另100元可退晶片押金；單人郵寄130元、超商30元或刷卡3%；辦桌跑者300席、陪同50席，剩餘未核。",
+        "scale": "三組各1000名額，非實到。",
+        "verification": "官方簡章及報名表均列1/15 23:59:59截止；表單有組別可選，庫存未核。"
+      }
+    },
+    {
+      "id": "pufa-daoji-half-2027",
+      "title": "2027 第一屆普法道濟寺半程馬拉松",
+      "eventDate": "2027-05-02",
+      "location": "臺南市安南區普法道濟寺",
+      "summary": "首屆地方宮廟路跑。",
+      "sourceUrl": "https://www.joinnow.com.tw/about.php?cnt_id=157&type=1",
+      "sourceKind": "official",
+      "groups": [
+        {
+          "distanceKm": 21,
+          "startTime": "06:00",
+          "feeTwd": 1180
+        },
+        {
+          "distanceKm": 10,
+          "startTime": "06:05",
+          "feeTwd": 1080
+        },
+        {
+          "distanceKm": 5,
+          "startTime": "06:08",
+          "feeTwd": 980
+        }
+      ],
+      "fields": {
+        "registrationOpens": "2026-12-16T04:00:00Z",
+        "registrationCloses": "2027-03-23",
+        "finishFood": "完賽點心盒及可樂。",
+        "entryKit": "紀念衣。",
+        "finisherGift": "簡章列客製保溫瓶、提袋、鑰匙圈、燈箱冰箱貼。",
+        "offer": "另100元可退晶片押金，1–2人郵寄150元；前145名完成繳費享免費住宿一晚，剩餘未核。",
+        "scale": "各組1000名額，非實到。",
+        "verification": "官方費用表及路線21K（21.0975K），分組標題22K不一致；截止僅列日期，即時名額未核。"
       }
     }
   ]
