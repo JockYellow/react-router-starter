@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "category": "running",
-  "updatedAt": "2026-12-26T01:04:28Z",
+  "updatedAt": "2026-12-27T01:04:55Z",
   "items": [
     {
       "id": "pintung-sunrise-2027",
@@ -162,10 +162,10 @@
       "eventDate": "2027-02-21",
       "location": "臺中市大雅區大雅國小操場",
       "summary": "大雅麥鄉主題，從大雅國小出發。",
-      "sourceUrl": "https://lohasnet.tw/MaiXiang2027/",
+      "sourceUrl": "https://signup.lohasnet.tw/signup/4297",
       "sourceKind": "official",
       "fields": {
-        "verification": "主辦簡章曾列 11/30，另有延期說法；是否仍接受報名以平台為準。"
+        "verification": "官方報名頁已截止；實際截止時刻未核。"
       },
       "groups": [
         {
@@ -196,14 +196,17 @@
       "eventDate": "2027-02-27",
       "location": "苗栗縣大湖酒莊對面廣場",
       "summary": "從大湖酒莊附近出發，結合當地草莓季。",
-      "sourceUrl": "https://bao-ming.com/eb/content/7221#34142",
+      "sourceUrl": "https://www.ironman.org.tw/index.php/167",
       "sourceKind": "official",
       "fields": {
         "registrationOpens": "2026-10-01T05:00:00Z",
         "registrationCloses": "2026-12-31T16:00:00Z",
-        "verification": "未公告或未能核對的組別欄位留空；詳情以當屆簡章為準。",
+        "verification": "官方期限12/31 24:00；原報名頁未讀，實際名額與狀態未核。",
         "aid": "簡章列草莓等沿途補給。",
-        "finishFood": "另有終點餐，細節以簡章為準。"
+        "finishFood": "另有終點餐，細節以簡章為準。",
+        "entryKit": "紀念衣、號碼布、拋棄式晶片、衣保卡。",
+        "finisherGift": "毛巾、獎牌、證書；其他完賽禮未詳。",
+        "scale": "各組上限1,000名，總4,000名；非實到。"
       },
       "groups": [
         {
@@ -231,10 +234,10 @@
         "aid": "在地水果與美食補給；各站品項未公布。",
         "finishFood": "22K、10K 完賽提供點心盒，並非全馬的在地餐點。",
         "entryKit": "紀念 T 恤、號碼布、計時晶片。",
-        "finisherGift": "22K 大浴巾、10K 毛巾；兩組均有完賽伴手禮（帆布袋加一項限量品）。",
+        "finisherGift": "22K大浴巾、10K毛巾；均有獎牌、帆布袋加限量伴手禮選一（果乾搭配零食、香米或芋頭等）。",
         "scale": "22K、10K 均公布上限 600 人；非實到。",
         "offer": "高樹鄉設籍另有報名時勾選、賽後憑證退費。",
-        "verification": "報名費另有 NT$100 可退晶片押金；12/31 截止時刻未列。"
+        "verification": "報名表22K／10K可報；另有NT$100可退晶片押金；12/31截止時刻未列。"
       },
       "groups": [
         {
@@ -907,13 +910,17 @@
       "id": "jiang-ai-charity-2027",
       "title": "2027 第十二屆匠愛家園公益路跑",
       "eventDate": "2027-03-28",
-      "location": "匠愛家園",
+      "location": "高雄市岡山區匠愛家園",
       "summary": "主辦簡章說明扣除賽事支出後，結餘投入弱勢關懷。",
       "sourceUrl": "https://www.joinnow.com.tw/about.php?cnt_id=151&type=1",
       "sourceKind": "official",
       "fields": {
         "registrationOpens": "2026-09-30T16:00:00Z",
-        "registrationCloses": "2026-12-31T14:00:00Z"
+        "registrationCloses": "2026-12-31T14:00:00Z",
+        "verification": "官方報名表21K、10.5K可報；另有NT$100可退晶片押金。",
+        "entryKit": "簡章列紀念衫。",
+        "finisherGift": "簡章列獎牌、毛巾、證書、衛生紙6包；領取時點未核。",
+        "finishFood": "簡章列餐盒、礦泉水；領取時段以主辦為準。"
       },
       "groups": [
         {
@@ -960,7 +967,8 @@
       "fields": {
         "registrationOpens": "2026-12-11",
         "registrationCloses": "2027-01-14",
-        "verification": "超值組不含押金與郵寄。"
+        "verification": "超值組不含押金與郵寄。",
+        "offer": "12/30前完成付款的早鳥贈隨機色中筒襪，資格以主辦為準。"
       },
       "groups": [
         {
@@ -1611,6 +1619,36 @@
         "scale": "各組1000名額，非實到。",
         "verification": "官方費用表及路線21K（21.0975K），分組標題22K不一致；截止僅列日期，即時名額未核。"
       }
+    },
+    {
+      "id": "dajia-bobi-run-2027",
+      "title": "2027 大甲媽 BOBI RUN",
+      "eventDate": "2027-03-13",
+      "location": "臺中市大甲區大甲鎮瀾宮",
+      "summary": "大甲媽文化節、海線地方文化；午後起跑，終點不限量芋頭米粉湯。",
+      "sourceUrl": "https://lohasnet.tw/Bobirun2027/",
+      "sourceKind": "official",
+      "fields": {
+        "registrationOpens": "2026-10-15T03:00:00Z",
+        "registrationCloses": "2027-02-14T15:59:00Z",
+        "verification": "官方鎮瀾宮報名期間；網路報名表組別與即時名額未核。郵寄1人100元，2–4人200元。",
+        "aid": "沿途一般補給；各站品項未核。",
+        "finishFood": "終點芋頭米粉湯不限量。",
+        "entryKit": "12K紀念衣、紀念帽或空頂帽（隨機）、摸彩券。",
+        "finisherGift": "完賽獎牌。",
+        "offer": "早鳥發泡錠名額已滿。"
+      },
+      "groups": [
+        {
+          "distanceKm": 12,
+          "startTime": "14:30",
+          "feeTwd": 800
+        },
+        {
+          "distanceKm": 3,
+          "feeTwd": 380
+        }
+      ]
     }
   ]
 }
