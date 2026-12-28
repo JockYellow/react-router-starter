@@ -950,7 +950,9 @@
         "finisherGift": "運動背包、獎牌或羊吊飾擇一（預設吊飾，付款前選擇）。",
         "aid": "11K暫定沿途滷味、水果、餅乾、蛋糕；西市場古早味香腸、滷豆干、蘿蔔糕、米血；千禧公園豬腳、黑輪、芋頭粿。品項可能調整。",
         "finishFood": "終點客家仙草、水及運動飲料；未列完整餐食。",
-        "offer": "1–2人寄送NT$120；11K另可退晶片押金NT$100；5K不計時。"
+        "offer": "1–2人寄送NT$120；11K另可退晶片押金NT$100；5K不計時。",
+        "registrationOpens": "2026-12-01T04:00:00Z",
+        "registrationCloses": "2027-01-03T15:59:00Z"
       },
       "groups": [
         {
@@ -963,9 +965,7 @@
           "startTime": "07:05",
           "feeTwd": 350
         }
-      ],
-      "registrationOpens": "2026-12-01T04:00:00Z",
-      "registrationCloses": "2027-01-03T15:59:00Z"
+      ]
     },
     {
       "id": "zepro-kaohsiung-2027",
