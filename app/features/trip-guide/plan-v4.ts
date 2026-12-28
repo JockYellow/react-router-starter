@@ -2,7 +2,8 @@ import type { Slot, Role } from "./types";
 import { schedules, transitPlan } from "./transit-plan";
 
 export const lakeIds = ["v4-d1-lake", "v4-d2-lake"];
-export const beipuIds = ["v4-d2-to-beipu", "v4-d2-beipu", "v4-d2-to-zhudong"];
+// The optional exploration may be skipped. The booked visit and its buses remain.
+export const beipuIds = ["v4-d2-beipu"];
 export const transitIds = Object.keys(schedules);
 export const isExploration = (id: string) =>
   [

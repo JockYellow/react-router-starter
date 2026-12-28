@@ -1,0 +1,103 @@
+.tv2 .tv2-journey-relaxed {
+  position: relative;
+  margin-top: 6px;
+  padding: 8px 10px;
+  background: #eef1e6;
+  border-color: #d5ddcf;
+}
+.tv2-journey-status {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.tv2-journey-message {
+  display: grid;
+  gap: 1px;
+  min-width: 0;
+}
+.tv2-journey-eyebrow {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 11px;
+  color: var(--muted);
+}
+.tv2-journey-message > b {
+  font-size: 15px;
+  line-height: 1.3;
+}
+.tv2-journey-message > small {
+  font-size: 12px;
+  color: #496353;
+}
+.tv2 .tv2-journey-toggle {
+  flex: 0 0 auto;
+  font-size: 12px;
+  white-space: nowrap;
+  padding-inline: 5px;
+}
+.tv2-journey-toggle[aria-expanded="true"] svg {
+  transform: rotate(180deg);
+}
+.tv2 .tv2-journey-next {
+  display: flex;
+  justify-content: space-between;
+  text-align: left;
+  width: 100%;
+  padding: 4px 0;
+  min-height: 32px;
+  font-size: 12px;
+  color: var(--muted);
+}
+.tv2 .tv2-journey-reminder {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  text-align: left;
+  width: 100%;
+  margin-top: 6px;
+  padding: 7px 8px;
+  background: #fff5de;
+  color: #795225;
+  border: 1px solid #ebd8ad;
+  border-radius: 9px;
+}
+.tv2-journey-reminder > span:first-child {
+  min-width: 0;
+  font-size: 13px;
+}
+.tv2-journey-reminder small {
+  font-size: 11px;
+  color: #795225;
+}
+.tv2-journey-countdown {
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  font-size: 12px;
+  font-weight: 600;
+}
+.tv2-journey-details {
+  border-top: 1px solid #d5ddcf;
+  margin-top: 6px;
+  padding-top: 4px;
+  max-height: 34dvh;
+  overflow-y: auto;
+}
+.tv2-journey-controls {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  flex-shrink: 0;
+}
+.tv2 .tv2-journey-reset {
+  padding: 2px 5px;
+  min-height: 30px;
+  font-size: 11px;
+}
+@media (max-width: 355px) {
+  .tv2-journey-reminder small {font-size: 10px;}
+  .tv2-journey-countdown {font-size: 11px;}
+}

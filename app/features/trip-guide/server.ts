@@ -1,5 +1,6 @@
 import {updateV4,v4Operations} from "./plan-v4.server";
 import {isMine} from "./plan-v4";
+import {reservationTransitMeta} from "./transit-plan";
 import { redirect, type ActionFunctionArgs, type LoaderFunctionArgs } from "react-router";
 import { requireBlogDb } from "../../lib/d1.server";
 import { seedBreakfastCandidates } from "./breakfast-seed.server";
@@ -55,7 +56,7 @@ export async function loadGuide({request,context}:LoaderFunctionArgs):Promise<Re
  ]);
  const hasVisits=await db.prepare("SELECT 1 FROM sqlite_master WHERE type='table' AND name='trip_guide_visits'").first();
  const visits=hasVisits?await all<Visit>(db,"SELECT * FROM trip_guide_visits ORDER BY position,place_id"):[];
- const data:GuideData={role,visits,meta:Object.fromEntries(meta.map(x=>[x.key,x.value])),places,slots,options,reactions,checklist};
+ const data:GuideData={role,visits,meta:reservationTransitMeta(Object.fromEntries(meta.map(x=>[x.key,x.value])),slots),places,slots,options,reactions,checklist};
  return reply(data);
 }
 const read=(f:FormData,k:string,max=1000):string=>String(f.get(k)??"").trim().slice(0,max);

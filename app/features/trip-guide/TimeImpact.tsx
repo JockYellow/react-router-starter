@@ -99,22 +99,20 @@ export default function TimeImpact({
     buffer: range(parse(buffer) ?? next?.buffer_minutes),
   };
   const result = analyzeCandidateSchedule(input);
-  // The deadline can be calculated even before the outbound journey is known.
+  const critical =
+    result.fit === "明確衝突" || result.fit === "可能衝突" || result.fit === "偏緊";
+  // A deadline can be known even when the outbound journey is still unknown.
   const latest =
-    input.nextFixed !== undefined &&
-    input.returnTrip &&
-    input.requiredActivity &&
-    input.preparation &&
-    input.buffer
-      ? input.nextFixed -
-        input.returnTrip.min -
-        input.requiredActivity.min -
-        input.preparation.min -
-        input.buffer.min
-      : null;
+    input.nextFixed !== undefined && input.returnTrip && input.requiredActivity && input.preparation && input.buffer
+      ? input.nextFixed - input.returnTrip.max - input.requiredActivity.max - input.preparation.max - input.buffer.max
+      : undefined;
   return (
     <section className="tv2-impact" aria-label="行程影響">
-      <div className="tv2-impact-timeline">
+      {critical && <p>{describeCandidateImpact(input, next?.title)}</p>}
+      {critical && latest !== undefined && <p>建議最晚 {clockLabel(latest)} 離開</p>}
+      <details>
+        <summary>查看時間估算與調整</summary>
+        <div className="tv2-impact-timeline">
         {departure !== undefined && <p>出發 {clockLabel(departure)}</p>}
         {result.arrival && <p>預計抵達 {rangeLabel(result.arrival)}</p>}
         {result.end && <p>預計離開 {rangeLabel(result.end)}</p>}
@@ -129,7 +127,7 @@ export default function TimeImpact({
             下個固定行程 {clockLabel(input.nextFixed!)} · {next.title}
           </p>
         ) : null}
-        {latest !== null && <p>最晚離開 {clockLabel(latest)}</p>}
+        {latest !== undefined && <p>保守估計最晚離開 {clockLabel(latest)}</p>}
         {result.slack && (
           <p>
             {result.slack.min >= 0
@@ -138,9 +136,7 @@ export default function TimeImpact({
           </p>
         )}
         {!result.slack && next && <p>補上交通與預留時間，就能估算何時離開。</p>}
-      </div>
-      <details>
-        <summary>{next ? "試算最晚離開時間" : "試算抵達與離開時間"}</summary>
+        </div>
         <div className="tv2-estimates">
           {now === null && (
             <label>

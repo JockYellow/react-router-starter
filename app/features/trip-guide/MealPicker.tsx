@@ -65,10 +65,10 @@ export default function MealPicker({ groups, now, at, onTime, choose }: Props) {
               </strong>
               <small>
                 {at === null
-                  ? g.members.length + " 間"
+                  ? `${g.members.length} 間可探索`
                   : g.fits.length
-                  ? g.fits.length + " / " + g.members.length + " 間合適"
-                  : "0 間合適 · 看全部"}
+                  ? `${g.fits.length} 間適合這時去`
+                  : "看看其他安排"}
               </small>
             </button>
           );
@@ -76,11 +76,11 @@ export default function MealPicker({ groups, now, at, onTime, choose }: Props) {
       </div>
       <small>
         {at === null
-          ? "點選一組直接滑看，或先選到店時間。"
+          ? "選一組看看，或先選預計到店時間。"
           : groups.some((g) => g.fits.length)
-          ? "先看打烊前能吃完的店。"
-          : "依表定時間，沒有能留足時間的店。"}
-        依週六時段估算，連假營業與排隊時間待確認。
+          ? "已優先顯示適合這時去的店。"
+          : "這個時段可以看看其他安排。"}
+        依週六營業時間估算，連假營業與排隊時間待確認。
       </small>
     </section>
   );

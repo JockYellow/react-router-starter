@@ -57,7 +57,7 @@ test("region time follows chosen bus and reserves boarding plus pending visits",
   assert.equal(
     explorationWindow(slot, { trip_v4_skip_beipu: "1" }, null, [], [p])
       .available,
-    328
+    93
   );
 });
 test("groups sort by fit and preserve all options; solo roles and defaults are explicit", () => {
@@ -82,6 +82,7 @@ import {
   availableTransit,
   adjustTransitSlots,
   suggestedTransit,
+  reservationTransitMeta,
 } from "../../app/features/trip-guide/transit-plan";
 import {
   journeyTiming,
@@ -129,4 +130,23 @@ test("live countdown uses boarding deadlines and keeps solo activities separate"
     journeyTiming([{ ...bus, participant: "guest" }], "owner", 600).target,
     undefined
   );
+});
+
+test("a fixed region booking bounds exploration and all selectable connections", () => {
+  const beipu = { ...slot, id: "v4-d2-beipu", sort_order: 40 };
+  const bus = { ...slot, id: "v4-d2-to-zhudong", sort_order: 50 };
+  const reserved = { ...slot, id: "reservation", kind: "fixed", sort_order: 45, booking_status: "已預約", start_time: "14:15", end_time: "15:15", travel_minutes: 15, buffer_minutes: 15 } as Slot;
+  const meta = reservationTransitMeta({}, [beipu, bus, reserved]);
+  const plan = transitPlan(meta);
+  assert.equal(plan["v4-d2-to-zhudong"]?.departure, "15:45");
+  assert.equal(plan["v4-d2-return"]?.departure, "16:12");
+  assert.equal(explorationWindow(beipu, meta, null, [], [p]).end, 13 * 60 + 45);
+  assert.equal(explorationWindow(beipu, meta, null, [], [p]).available, 161);
+  assert(!availableTransit("v4-d2-to-beipu", meta).some(x => x.id === "13:50"));
+  assert(!availableTransit("v4-d2-to-zhudong", meta).some(x => x.id === "14:45"));
+  assert(!availableTransit("v4-d2-outbound", meta).some(x => x.id === "13:29"));
+  const stale = transitPlan({...meta, trip_v5_train_out:"13:29",trip_v4_bus_out:"13:50",trip_v4_bus_back:"14:45",trip_v4_skip_beipu:"1"});
+  assert.equal(stale["v4-d2-outbound"]?.departure,"08:08");
+  assert.equal(stale["v4-d2-to-beipu"]?.departure,"10:50");
+  assert.equal(stale["v4-d2-to-zhudong"]?.departure,"15:45");
 });

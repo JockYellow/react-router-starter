@@ -921,3 +921,140 @@
 .tv2 .tv2-picker {
   scroll-margin-top: calc(var(--tv2-header-height, 156px) + 8px);
 }
+
+/* The itinerary reads as a journal, with clock times reserved for commitments. */
+.tv2-day-part {
+  margin: 20px 0 26px;
+}
+.tv2-part-heading {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  border-bottom: 1px solid #cdd5c7;
+  padding: 0 2px 7px;
+}
+.tv2-part-heading h3 {
+  font-size: 21px;
+  margin: 0;
+}
+.tv2 .tv2-slot:not(:last-child):before {
+  left: 7px;
+  top: 24px;
+  height: calc(100% - 14px);
+  border-left: 1px solid #c6d3c5;
+}
+.tv2 .tv2-slot-head {
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  gap: 10px;
+  min-height: 74px;
+  padding: 12px 2px;
+}
+.tv2-stop {
+  padding-left: 25px;
+  gap: 3px;
+}
+.tv2-stop strong {
+  font-size: 18px;
+  font-weight: 700;
+}
+.tv2-slot-head img {
+  width: clamp(62px, 19vw, 92px);
+  height: clamp(57px, 16vw, 76px);
+  border-radius: 10px;
+}
+.tv2 .tv2-stop .tv2-fixed-time {
+  display: inline-block;
+  justify-self: start;
+  background: #f3e5d4;
+  color: #884322;
+  font-size: 12px;
+  font-weight: 650;
+  padding: 2px 7px;
+  border-radius: 6px;
+}
+.tv2-selected {
+  margin-left: 25px;
+  padding-left: 0;
+}
+.tv2-card .tv2-photo img {
+  aspect-ratio: 16 / 9;
+}
+.tv2-transit-disclosure {
+  margin: 10px 0;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: #f1f2e8;
+  padding: 0 12px;
+}
+.tv2-transit-disclosure > summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-height: 44px;
+  font-size: 14px;
+  font-weight: 650;
+  cursor: pointer;
+}
+.tv2-transit-disclosure > summary span {
+  font-size: 12px;
+  font-weight: 400;
+  color: var(--muted);
+}
+.tv2-time-detail summary,
+.tv2-hours summary {
+  cursor: pointer;
+  font-size: 12px;
+  padding: 4px 0;
+}
+.tv2-hours details span {
+  display: block;
+  font-size: 12px;
+}
+.tv2 .tv2-summary em {
+  display: inline-block;
+  margin-top: 7px;
+}
+.tv2 .tv2-summary strong {
+  max-width: 64%;
+  font-size: clamp(21px, 5vw, 29px);
+  line-height: 1.3;
+  padding: 3px 0;
+}
+.tv2 .tv2-day-cover {
+  display: grid;
+  align-content: center;
+  gap: 7px;
+  min-height: 135px;
+  padding: 18px;
+}
+.tv2-day-cover h2 {
+  font-size: clamp(23px, 6vw, 32px);
+  max-width: 65%;
+}
+.tv2-day-cover p {
+  color: #4c6050;
+  font-size: 13px;
+  line-height: 1.45;
+  max-width: 63%;
+  margin: 0;
+}
+.tv2-simulation-disclosure {
+  margin: 9px 0;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 0 12px;
+}
+.tv2-simulation-disclosure > summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-height: 44px;
+  font-size: 14px;
+  cursor: pointer;
+}
+.tv2-simulation-disclosure > summary span {
+  font-size: 12px;
+  color: var(--muted);
+}

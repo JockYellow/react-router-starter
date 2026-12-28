@@ -1,6 +1,6 @@
-import { transitKey, availableTransit } from "./transit-plan";
+import { transitKey, availableTransit, reservationTransitMeta } from "./transit-plan";
 import { isLockedSlot, type Slot, type Role } from "./types";
-import { isExploration, isMine, beipuIds } from "./plan-v4";
+import { isExploration, isMine } from "./plan-v4";
 
 export const v4Operations = [
   "visitAdd",
@@ -36,9 +36,9 @@ export async function updateV4(
       value === "1" &&
       (await db
         .prepare(
-          "SELECT 1 FROM trip_guide_slots WHERE id IN (?,?,?) AND completed_at IS NOT NULL"
+          "SELECT 1 FROM trip_guide_slots WHERE id=? AND completed_at IS NOT NULL"
         )
-        .bind(...beipuIds)
+        .bind("v4-d2-beipu")
         .first())
     )
       return bad("北埔行程已開始或完成，請先確認狀態。");
@@ -60,9 +60,8 @@ export async function updateV4(
         )
         .all<{ key: string; value: string }>()
     ).results;
-    const meta = Object.fromEntries(rows.map((r) => [r.key, r.value]));
-    if (beipuIds.includes(id) && meta.trip_v4_skip_beipu === "1")
-      return bad("請先恢復北埔行程。");
+    const regionSlots = (await db.prepare("SELECT * FROM trip_guide_slots WHERE day=2").all<Slot>()).results;
+    const meta = reservationTransitMeta(Object.fromEntries(rows.map((r) => [r.key, r.value])), regionSlots);
     if (!availableTransit(id, meta).some((x) => x.id === value))
       return bad("此班次無法與前一段接駁，請選擇其他班次。");
     await db
@@ -90,6 +89,8 @@ export async function updateV4(
   )
     return bad("請先恢復北埔行程。");
   if (op === "visitAdd") {
+    if (await db.prepare("SELECT 1 FROM trip_guide_slots WHERE day=? AND selected_place_id=? AND booking_status<>'' AND (kind='fixed' OR time_mode='fixed') AND skipped=0").bind(slot.day, place).first())
+      return bad("這個地點已有固定預約時段。");
     const valid = await db
       .prepare(
         "SELECT 1 FROM trip_guide_options o JOIN trip_guide_places p ON p.id=o.place_id WHERE o.slot_id=? AND o.place_id=? AND p.status!='排除'"

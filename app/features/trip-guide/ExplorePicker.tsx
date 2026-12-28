@@ -20,18 +20,17 @@ export function ExploreGroups({
   return (
     <section className="tv2-meals">
       <div className="tv2-when">
-        <strong>{windowLabel(w)}</strong>
-        <strong>
-          {w.available === null
-            ? "時間待確認"
-            : "約 " + w.available + " 分可用"}
-        </strong>
+        <strong>想去哪裡走走？</strong>
       </div>
-      <small>
-        依預計時段估算，每站含 10 分鐘移動預留
-        {w.reserve ? "，另預留 " + w.reserve + " 分鐘候車" : ""}
-        。連假營業及實際交通待確認。
-      </small>
+      <details>
+        <summary>探索時段與估算方式</summary>
+        <small>
+          {windowLabel(w)} · {w.available === null ? "時間待確認" : `約 ${w.available} 分可用`}。
+          每站含 10 分鐘移動預留
+          {w.reserve ? "，另預留 " + w.reserve + " 分鐘候車" : ""}
+          。連假營業及實際交通待確認。
+        </small>
+      </details>
       <div className="tv2-mealgroups tv2-explore-groups">
         {groups.map((g) => {
           const img = photoSrc(
@@ -54,7 +53,7 @@ export function ExploreGroups({
               <small>
                 {w.available === null
                   ? g.members.length + " 個"
-                  : g.fits.length + " / " + g.members.length + " 個合適"}
+                  : g.fits.length ? `${g.fits.length} 個適合現在去` : "看看其他安排"}
               </small>
             </button>
           );

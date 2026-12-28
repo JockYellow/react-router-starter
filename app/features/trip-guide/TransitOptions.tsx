@@ -118,13 +118,15 @@ export default function TransitOptions({
       (slot.id === "v4-d3-return" &&
         timeMinutes(selected.departure) - timeMinutes("19:53") < 10));
   const transferFromBus =
-    slot.id === "v4-d2-return" && meta.trip_v4_skip_beipu !== "1"
+    slot.id === "v4-d2-return"
       ? transitPlan(meta)["v4-d2-to-zhudong"]
       : undefined;
   const transferGap =
     transferFromBus && selected
       ? timeMinutes(selected.departure) - timeMinutes(transferFromBus.arrival)
       : null;
+  const earlierConnection = slot.id === "v4-d2-return" && selected && suggested &&
+    timeMinutes(suggested.departure) < timeMinutes(selected.departure) && !late;
   const viaHsr =
     slot.id === "v4-d2-to-zhudong"
       ? fallback.viaHsr.find((x) => x.bus === selected?.departure)
@@ -173,6 +175,11 @@ export default function TransitOptions({
             ）
           </button>
         )}
+      {earlierConnection && suggested && (
+        <button className="tv2-transit-recommend" disabled={busy} onClick={() => onTarget(suggested.id)}>
+          較早可接班次 {suggested.departure} → {suggested.arrival}
+        </button>
+      )}
       <div className="tv2-transit-options">
         {visible.map((x) => (
           <button

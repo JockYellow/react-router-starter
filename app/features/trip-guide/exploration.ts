@@ -1,6 +1,6 @@
 import type { Place, Slot, Visit } from "./types";
 import { clockMinutes, clockLabel, stayRange } from "./TimeImpact";
-import { transitPlan } from "./transit-plan";
+import { beipuArrivalLimit, transitPlan } from "./transit-plan";
 const labels = [
   "市場小吃",
   "客家午餐",
@@ -51,16 +51,13 @@ export function explorationWindow(
     const plan = transitPlan(meta);
     const outgoing =
       plan[slot.id === "v4-d2-zhudong" ? "v4-d2-outbound" : "v4-d2-to-beipu"];
-    const next =
-      plan[slot.id === "v4-d2-zhudong" ? "v4-d2-to-beipu" : "v4-d2-to-zhudong"];
+    const next = plan[slot.id === "v4-d2-zhudong" ? "v4-d2-to-beipu" : "v4-d2-to-zhudong"];
     start = outgoing ? clockMinutes(outgoing.arrival) : undefined;
-    end =
-      slot.id === "v4-d2-zhudong" && meta.trip_v4_skip_beipu === "1"
-        ? 14 * 60 + 45
-        : next
-        ? clockMinutes(next.departure)
-        : undefined;
-    reserve = 15;
+    const reserved = slot.id === "v4-d2-beipu" && beipuArrivalLimit(meta) < 1440;
+    end = next && outgoing
+      ? Math.min(clockMinutes(next.departure) ?? 1440, reserved ? beipuArrivalLimit(meta) : 1440)
+      : undefined;
+    reserve = reserved ? 0 : 15;
   }
   if (now !== null) start = Math.max(start ?? now, now);
   const durations = pending
