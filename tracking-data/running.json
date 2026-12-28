@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "category": "running",
-  "updatedAt": "2026-12-27T01:04:55Z",
+  "updatedAt": "2026-12-28T01:05:00Z",
   "items": [
     {
       "id": "pintung-sunrise-2027",
@@ -940,21 +940,32 @@
       "title": "2027 屏東玉皇宮三陽開泰路跑",
       "eventDate": "2027-03-01",
       "location": "屏東玉皇宮",
-      "summary": "建宮周年紀念；11K 基礎費 NT$500。",
-      "sourceUrl": "https://joinnow.com.tw/about.php?cnt_id=156&type=1",
+      "summary": "建宮周年紀念；11K 基礎費 NT$500，暫定沿途有在地小吃，終點客家仙草。",
+      "sourceUrl": "https://www.joinnow.com.tw/about.php?cnt_id=156&type=1",
       "sourceKind": "official",
       "fields": {
-        "verification": "簡章局部民國年份誤植；報名時請核對。",
-        "entryKit": "11K 報名物資列紀念T、運動帽及晶片。",
-        "scale": "11K 名額 1,000 人，非實到人數。"
+        "verification": "2026-12-28 官方報名表列11K及5K可報名；簡章局部民國年份／星期誤植，表單及表頭確認2027/3/1。",
+        "entryKit": "紀念T、運動帽；11K計時晶片。",
+        "scale": "名額11K 1,000人、5K 1,800人，非實到人數。",
+        "finisherGift": "運動背包、獎牌或羊吊飾擇一（預設吊飾，付款前選擇）。",
+        "aid": "11K暫定沿途滷味、水果、餅乾、蛋糕；西市場古早味香腸、滷豆干、蘿蔔糕、米血；千禧公園豬腳、黑輪、芋頭粿。品項可能調整。",
+        "finishFood": "終點客家仙草、水及運動飲料；未列完整餐食。",
+        "offer": "1–2人寄送NT$120；11K另可退晶片押金NT$100；5K不計時。"
       },
       "groups": [
         {
           "distanceKm": 11,
           "startTime": "07:00",
           "feeTwd": 500
+        },
+        {
+          "distanceKm": 5,
+          "startTime": "07:05",
+          "feeTwd": 350
         }
-      ]
+      ],
+      "registrationOpens": "2026-12-01T04:00:00Z",
+      "registrationCloses": "2027-01-03T15:59:00Z"
     },
     {
       "id": "zepro-kaohsiung-2027",
