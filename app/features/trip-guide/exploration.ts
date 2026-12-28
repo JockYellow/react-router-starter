@@ -1,0 +1,108 @@
+import type { Place, Slot, Visit } from "./types";
+import { clockMinutes, clockLabel, stayRange } from "./TimeImpact";
+import { busTime, busRideMinutes } from "./plan-v4";
+const labels = [
+  "市場小吃",
+  "客家午餐",
+  "日式建築",
+  "藝文展覽",
+  "老街古蹟",
+  "動物園",
+  "散步拍照",
+  "茶館甜點",
+  "咖啡甜點",
+  "商圈逛街",
+  "其他",
+];
+export function activityGroup(p: Place, id: string) {
+  let tags: unknown;
+  try {
+    tags = JSON.parse(p.tags || "[]");
+  } catch {}
+  const group = labels.find(
+    (label) => Array.isArray(tags) && tags.includes(label)
+  );
+  if (group) return group;
+  const name = p.name + " " + p.category;
+  if (/動物園/.test(name)) return "動物園";
+  if (/咖啡|甜點|冰品|茶館|擂茶/.test(name))
+    return id === "v4-d2-beipu" ? "茶館甜點" : "咖啡甜點";
+  if (/餐廳|小吃|美食|市場|餐飲/.test(name))
+    return id === "v4-d2-beipu" ? "客家午餐" : "市場小吃";
+  if (/美學館|美術館|博物館|藝文|展覽|藝術園區/.test(name)) return "藝文展覽";
+  if (/日式|宿舍|林業/.test(name)) return "日式建築";
+  if (/古蹟|老街|寺|廟|祠|古宅/.test(name))
+    return id === "v4-d1-city" ? "商圈逛街" : "老街古蹟";
+  if (/百貨|購物|商圈/.test(name)) return "商圈逛街";
+  if (/景點|公園|步道|河|門|湖|街景|散步/.test(name)) return "散步拍照";
+  return "其他";
+}
+export function explorationWindow(
+  slot: Slot,
+  meta: Record<string, string>,
+  now: number | null,
+  pending: Visit[],
+  places: Place[]
+) {
+  let start = clockMinutes(slot.start_time);
+  let end = clockMinutes(slot.end_time);
+  let reserve = 0;
+  if (slot.id === "v4-d2-zhudong") {
+    end =
+      meta.trip_v4_skip_beipu === "1"
+        ? 14 * 60 + 45
+        : clockMinutes(busTime("v4-d2-to-beipu", meta));
+    reserve = 15;
+  }
+  if (slot.id === "v4-d2-beipu") {
+    const outgoing = clockMinutes(busTime("v4-d2-to-beipu", meta));
+    if (outgoing !== undefined)
+      start =
+        outgoing +
+        busRideMinutes("v4-d2-to-beipu", busTime("v4-d2-to-beipu", meta));
+    end = clockMinutes(busTime("v4-d2-to-zhudong", meta));
+    reserve = 15;
+  }
+  if (now !== null) start = Math.max(start ?? now, now);
+  const durations = pending
+    .filter((v) => !v.completed_at)
+    .map((v) => places.find((p) => p.id === v.place_id))
+    .map((p) => p && stayRange(p));
+  const known = durations.every(Boolean);
+  const planned = durations.reduce((n, d) => n + (d?.max ?? 0) + 10, 0);
+  const available =
+    start !== undefined && end !== undefined && known
+      ? Math.max(0, end - start - reserve - planned)
+      : null;
+  return { start, end, reserve, planned, available, known };
+}
+export function activityFit(p: Place, available: number | null) {
+  const stay = stayRange(p);
+  if (!stay || available === null)
+    return { rank: 2, label: "時間待確認", stay };
+  if (stay.max + 10 <= available)
+    return { rank: 0, label: "預估時間合適", stay };
+  if (stay.min + 10 <= available)
+    return { rank: 1, label: "建議縮短停留", stay };
+  return { rank: 3, label: "可能超過預計空檔", stay };
+}
+export function explorationGroups(
+  all: Place[],
+  id: string,
+  available: number | null
+) {
+  return labels.flatMap((label) => {
+    const members = all
+      .filter((p) => activityGroup(p, id) === label)
+      .map((place) => ({ place, ...activityFit(place, available) }))
+      .sort((a, b) => a.rank - b.rank);
+    return members.length
+      ? [{ id: label, members, fits: members.filter((m) => m.rank === 0) }]
+      : [];
+  });
+}
+export function windowLabel(w: ReturnType<typeof explorationWindow>) {
+  return w.start !== undefined && w.end !== undefined
+    ? clockLabel(w.start) + "–" + clockLabel(w.end)
+    : "自由安排";
+}

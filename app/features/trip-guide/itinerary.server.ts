@@ -1,5 +1,6 @@
 import { isLockedSlot, type Role, type Slot, type Option } from "./types";
 import { validRange, minutes, chronological } from "./itinerary";
+import {lakeIds} from "./plan-v4";
 const read=(f:FormData,k:string,max=1000):string=>String(f.get(k)??"").trim().slice(0,max);
 const bad=(error:string,status=400)=>({error,status});
 const good=()=>({status:200});
@@ -60,6 +61,7 @@ export async function handlePlanOperation(db:D1Database,role:Role,f:FormData):Pr
   const value=read(f,"value",1);
   if(!slot||!["0","1"].includes(value))return bad("完成狀態無效。");
   if(slot.skipped)return bad("請先恢復略過的時段。");
+  if(value==="1"&&lakeIds.includes(id)){const other=lakeIds.find(x=>x!==id)!;const result=await db.prepare("UPDATE trip_guide_slots SET completed_at=COALESCE(completed_at,CURRENT_TIMESTAMP),updated_at=CURRENT_TIMESTAMP WHERE id=? AND skipped=0 AND NOT EXISTS(SELECT 1 FROM trip_guide_slots WHERE id=? AND completed_at IS NOT NULL AND skipped=0)").bind(id,other).run();return result.meta.changes?good():bad("青草湖已在另一日完成。",409);}
   await db.prepare("UPDATE trip_guide_slots SET completed_at=CASE WHEN ?=1 THEN COALESCE(completed_at,CURRENT_TIMESTAMP) ELSE NULL END,updated_at=CURRENT_TIMESTAMP WHERE id=? AND skipped=0").bind(Number(value),id).run();return good();
  }
  if(op==="unlockSlot"){

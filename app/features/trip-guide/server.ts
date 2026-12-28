@@ -1,8 +1,10 @@
+import {updateV4,v4Operations} from "./plan-v4.server";
+import {isMine} from "./plan-v4";
 import { redirect, type ActionFunctionArgs, type LoaderFunctionArgs } from "react-router";
 import { requireBlogDb } from "../../lib/d1.server";
 import { seedBreakfastCandidates } from "./breakfast-seed.server";
 import { handlePlanOperation, planOperations } from "./itinerary.server";
-import { safeUrl, type GuideData, type Role, type Place, type Slot, type Option, type Reaction, type Check } from "./types";
+import { safeUrl, type GuideData, type Role, type Place, type Slot, type Option, type Reaction, type Check, type Visit } from "./types";
 type Context=LoaderFunctionArgs["context"];
 const secureHeaders={"Cache-Control":"private, no-store","X-Robots-Tag":"noindex, nofollow, noarchive","Referrer-Policy":"no-referrer"};
 const cookieName="trip_guide_access";
@@ -51,7 +53,9 @@ export async function loadGuide({request,context}:LoaderFunctionArgs):Promise<Re
   all<Reaction>(db,"SELECT * FROM trip_guide_reactions"),
   all<Check>(db,"SELECT * FROM trip_guide_checklist ORDER BY position,id")
  ]);
- const data:GuideData={role,meta:Object.fromEntries(meta.map(x=>[x.key,x.value])),places,slots,options,reactions,checklist};
+ const hasVisits=await db.prepare("SELECT 1 FROM sqlite_master WHERE type='table' AND name='trip_guide_visits'").first();
+ const visits=hasVisits?await all<Visit>(db,"SELECT * FROM trip_guide_visits ORDER BY position,place_id"):[];
+ const data:GuideData={role,visits,meta:Object.fromEntries(meta.map(x=>[x.key,x.value])),places,slots,options,reactions,checklist};
  return reply(data);
 }
 const read=(f:FormData,k:string,max=1000):string=>String(f.get(k)??"").trim().slice(0,max);
@@ -66,6 +70,8 @@ export async function updateGuide({request,context}:ActionFunctionArgs):Promise<
  if(Number(request.headers.get("content-length")||0)>24000)return reply({error:"內容過長。"},413);
  let f:FormData;try{f=await request.formData();}catch{return reply({error:"資料格式不正確。"},400);}
  const op=read(f,"op",30),id=read(f,"id",100),db=requireBlogDb(context);
+ if((v4Operations as readonly string[]).includes(op)){const result=await updateV4(db,role,f);return result.error?reply({error:result.error},result.status):reply({ok:true});}
+ if(["complete","select","clearSelection"].includes(op)){const slot=await db.prepare("SELECT * FROM trip_guide_slots WHERE id=?").bind(id).first<Slot>();if(slot&&!isMine(slot,role))return reply({error:"此時段由對方操作。"},403);}
  if((planOperations as readonly string[]).includes(op)){
   const result=await handlePlanOperation(db,role,f);
   return result.error?reply({error:result.error},result.status):reply({ok:true});

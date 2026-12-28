@@ -52,3 +52,4 @@ CREATE TABLE IF NOT EXISTS trip_guide_checklist (
 );
 CREATE INDEX IF NOT EXISTS trip_guide_places_day ON trip_guide_places(day,category);
 CREATE INDEX IF NOT EXISTS trip_guide_slots_day ON trip_guide_slots(day,start_time);
+CREATE TABLE IF NOT EXISTS trip_guide_visits (slot_id TEXT NOT NULL REFERENCES trip_guide_slots(id) ON DELETE CASCADE, place_id TEXT NOT NULL REFERENCES trip_guide_places(id), position INTEGER NOT NULL DEFAULT 0, completed_at TEXT, PRIMARY KEY(slot_id,place_id));

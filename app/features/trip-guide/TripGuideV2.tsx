@@ -1,3 +1,19 @@
+import TransitOptions from "./TransitOptions";
+import { ExploreGroups, VisitList } from "./ExplorePicker";
+import {
+  explorationWindow,
+  explorationGroups,
+  activityFit,
+} from "./exploration";
+import {
+  isExploration,
+  isMine,
+  lakeIds,
+  beipuIds,
+  transitIds,
+  busTime,
+  busRideMinutes,
+} from "./plan-v4";
 import MealPicker from "./MealPicker";
 import { mealGroups, mealNames, mealWindow, type Meal } from "./meal-window";
 import { breakfastPreview, picture } from "./breakfast-previews";
@@ -126,6 +142,9 @@ function searchPhotos(p: Place) {
 }
 function PreviewLink({ place }: { place: Place }) {
   const preview = breakfastPreview(place);
+  const source =
+    safeUrl(place.source_url) ||
+    safeUrl(place.photo_credit?.match(/https:\/\/[^\s]+/)?.[0] ?? "");
   return preview ? (
     <a
       className="tv2-preview-link"
@@ -134,6 +153,15 @@ function PreviewLink({ place }: { place: Place }) {
       rel="noreferrer"
     >
       圖文來源 · {preview.caption} ↗
+    </a>
+  ) : place.photo_credit && source ? (
+    <a
+      className="tv2-preview-link"
+      href={source}
+      target="_blank"
+      rel="noreferrer"
+    >
+      照片來源 · {place.photo_credit.replace(/https:\/\/\S+/g, "").trim()} ↗
     </a>
   ) : null;
 }
@@ -171,11 +199,15 @@ function Photo({
         <PreviewLink place={place} />
       </>
     );
-  if (breakfastPreview(place))
+  if (breakfastPreview(place) || safeUrl(place.source_url))
     return (
       <div className="tv2-preview-failed">
-        <a href={breakfastPreview(place)!.url} target="_blank" rel="noreferrer">
-          照片暫時無法載入，開啟店家圖文 ↗
+        <a
+          href={breakfastPreview(place)?.url ?? safeUrl(place.source_url)}
+          target="_blank"
+          rel="noreferrer"
+        >
+          {url ? "照片暫時無法載入" : "照片待補"}，開啟來源圖文 ↗
         </a>
         <button type="button" onClick={() => setFailed(false)}>
           重試
@@ -201,6 +233,8 @@ export default function TripGuideV2({ data, busy, submit, onManage }: Props) {
   const expandedByDay = useRef<Record<number, string>>({});
   const manualByDay = useRef<Record<number, boolean>>({});
   const scrollByDay = useRef<Record<number, number>>({});
+  const [exploreDeck, setExploreDeck] = useState<string | null>(null);
+  const [exploreFull, setExploreFull] = useState(false);
   const [arrival, setArrival] = useState<number | null | undefined>(undefined);
   const [deck, setDeck] = useState<{
     id: Meal;
@@ -223,7 +257,12 @@ export default function TripGuideV2({ data, busy, submit, onManage }: Props) {
   useEffect(() => {
     const d = initialDay();
     setDay(d);
-    setExpanded(preferred(data.slots, d));
+    setExpanded(
+      preferred(
+        adjustedSlots.filter((s) => isMine(s, data.role)),
+        d
+      )
+    );
     try {
       setIndices(JSON.parse(sessionStorage.getItem("trip-v2-indices") || "{}"));
     } catch {}
@@ -236,7 +275,58 @@ export default function TripGuideV2({ data, busy, submit, onManage }: Props) {
       sessionStorage.setItem("trip-v2-indices", JSON.stringify(indices));
     } catch {}
   }, [day, indices, ready]);
-  const slots = data.slots
+  const skipBeipu = data.meta.trip_v4_skip_beipu === "1";
+  const lakeDone = data.slots.find(
+    (s) => lakeIds.includes(s.id) && s.completed_at && !s.skipped
+  );
+  const adjustedSlots = data.slots
+    .filter(
+      (s) =>
+        !(skipBeipu && beipuIds.includes(s.id)) &&
+        !(lakeDone && lakeIds.includes(s.id) && s.id !== lakeDone.id)
+    )
+    .map((s) => {
+      const out = busTime("v4-d2-to-beipu", data.meta),
+        back = busTime("v4-d2-to-zhudong", data.meta);
+      if (s.id === "v4-d2-to-beipu")
+        return {
+          ...s,
+          start_time: out,
+          end_time: clockLabel(
+            minute(out) + busRideMinutes("v4-d2-to-beipu", out)
+          ),
+        };
+      if (s.id === "v4-d2-to-zhudong")
+        return {
+          ...s,
+          start_time: back,
+          end_time: clockLabel(minute(back) + 17),
+        };
+      if (s.id === "v4-d2-zhudong")
+        return { ...s, end_time: skipBeipu ? "14:45" : out };
+      if (s.id === "v4-d2-beipu")
+        return {
+          ...s,
+          start_time: clockLabel(
+            minute(out) + busRideMinutes("v4-d2-to-beipu", out)
+          ),
+          end_time: back,
+        };
+      if (s.id === "v4-d2-return" && !skipBeipu)
+        return {
+          ...s,
+          start_time: clockLabel(minute(back) + 17),
+          end_time: clockLabel(minute(back) + 75),
+        };
+      if (s.id === "v4-d2-rest" && !skipBeipu)
+        return {
+          ...s,
+          start_time: clockLabel(minute(back) + 75),
+          end_time: "",
+        };
+      return s;
+    });
+  const slots = adjustedSlots
     .filter((s) => s.day === day)
     .sort(
       (a, b) =>
@@ -262,17 +352,48 @@ export default function TripGuideV2({ data, busy, submit, onManage }: Props) {
   const group = groups.find((g) => g.id === deck?.id);
   const choosing = breakfast && !group;
   const full = !!deck?.full || !group?.fits.length;
-  const pool = group
+  const exploration = !!slot && isExploration(slot.id);
+  const visits = (data.visits ?? []).filter((v) => v.slot_id === slot?.id);
+  const availablePlaces = all.filter(
+    (p) => !visits.some((v) => v.place_id === p.id)
+  );
+  const exploreWindow =
+    slot && exploration
+      ? explorationWindow(slot, data.meta, now, visits, data.places)
+      : null;
+  const activityGroups = exploration
+    ? explorationGroups(
+        availablePlaces,
+        slot!.id,
+        exploreWindow?.available ?? null
+      )
+    : [];
+  const activity = activityGroups.find((g) => g.id === exploreDeck);
+  const activityPool = activity
+    ? (exploreFull || !activity.fits.length
+        ? activity.members
+        : activity.fits
+      ).map((m) => m.place)
+    : availablePlaces;
+  const chooseActivity = exploration && !activity;
+  const pool = exploration
+    ? activityPool
+    : group
     ? (full ? group.members : group.fits).map((m) => m.place)
     : all;
   const places = favorites ? pool.filter((p) => favorite(p.id)) : pool;
-  const cursor =
-    group && deck
-      ? [expanded, group.id, deck.at ?? "any", full, favorites].join("/")
-      : expanded;
+  const cursor = exploration
+    ? [expanded, exploreDeck ?? "all", exploreFull, favorites].join("/")
+    : group && deck
+    ? [expanded, group.id, deck.at ?? "any", full, favorites].join("/")
+    : expanded;
   const index = Math.min(indices[cursor] ?? 0, Math.max(0, places.length - 1));
   const place = places[index];
   const estimate = place && group && deck ? mealWindow(place, deck.at) : null;
+  const activityEstimate =
+    place && exploration
+      ? activityFit(place, exploreWindow?.available ?? null)
+      : null;
   function move(delta: number) {
     setIndices((old) => ({
       ...old,
@@ -290,6 +411,8 @@ export default function TripGuideV2({ data, busy, submit, onManage }: Props) {
     );
   }
   function changeDay(d: number) {
+    setExploreDeck(null);
+    setExploreFull(false);
     if (day === d) return;
     setDeck(null);
     setMore(false);
@@ -297,7 +420,13 @@ export default function TripGuideV2({ data, busy, submit, onManage }: Props) {
     expandedByDay.current[day] = expanded;
     scrollByDay.current[day] = window.scrollY;
     setDay(d);
-    setExpanded(expandedByDay.current[d] ?? preferred(data.slots, d));
+    setExpanded(
+      expandedByDay.current[d] ??
+        preferred(
+          adjustedSlots.filter((s) => isMine(s, data.role)),
+          d
+        )
+    );
     setList(false);
     setFavorites(false);
     requestAnimationFrame(() =>
@@ -311,6 +440,7 @@ export default function TripGuideV2({ data, busy, submit, onManage }: Props) {
   useEffect(() => {
     if (
       choosing ||
+      chooseActivity ||
       !expanded ||
       detail ||
       list ||
@@ -339,6 +469,7 @@ export default function TripGuideV2({ data, busy, submit, onManage }: Props) {
     cursor,
     index,
     choosing,
+    chooseActivity,
     detail,
     list,
     places.length,
@@ -348,13 +479,19 @@ export default function TripGuideV2({ data, busy, submit, onManage }: Props) {
 
   const fixed = slots
     .filter(
-      (s) => isLockedSlot(s) && s.start_time && !s.skipped && !s.completed_at
+      (s) =>
+        isLockedSlot(s) &&
+        isMine(s, data.role) &&
+        s.start_time &&
+        !s.skipped &&
+        !s.completed_at
     )
     .sort((a, b) => minute(a.start_time) - minute(b.start_time));
   const next = fixed.find((s) => now === null || minute(s.start_time) >= now);
   const current = slots.find(
     (s) =>
       now !== null &&
+      isMine(s, data.role) &&
       !s.completed_at &&
       !s.skipped &&
       minute(s.start_time) <= now &&
@@ -365,6 +502,7 @@ export default function TripGuideV2({ data, busy, submit, onManage }: Props) {
     current ??
     slots.find(
       (s) =>
+        isMine(s, data.role) &&
         !s.completed_at &&
         !s.skipped &&
         (now === null || !s.start_time || minute(s.start_time) >= now)
@@ -388,6 +526,8 @@ export default function TripGuideV2({ data, busy, submit, onManage }: Props) {
       ? minute(next.start_time) - next.travel_minutes - next.buffer_minutes
       : null;
   function toggle(s: Slot, force = false) {
+    setExploreDeck(null);
+    setExploreFull(false);
     setDeck(null);
     manualByDay.current[day] = true;
     setExpanded(!force && expanded === s.id ? "" : s.id);
@@ -405,9 +545,10 @@ export default function TripGuideV2({ data, busy, submit, onManage }: Props) {
   useEffect(() => {
     if (
       choosing ||
+      chooseActivity ||
       !slot ||
       list ||
-      (slot.selected_place_id && changing !== slot.id)
+      (!exploration && slot.selected_place_id && changing !== slot.id)
     )
       return;
     for (const i of [index - 1, index + 1]) {
@@ -418,16 +559,35 @@ export default function TripGuideV2({ data, busy, submit, onManage }: Props) {
         img.src = url;
       }
     }
-  }, [index, cursor, choosing, list, changing, favorites, places.length]);
+  }, [
+    index,
+    cursor,
+    choosing,
+    chooseActivity,
+    list,
+    changing,
+    favorites,
+    places.length,
+  ]);
   useEffect(() => {
     if (expanded && data.slots.find((s) => s.id === expanded)?.completed_at) {
       manualByDay.current[day] = false;
-      setExpanded(preferred(data.slots, day));
+      setExpanded(
+        preferred(
+          adjustedSlots.filter((s) => isMine(s, data.role)),
+          day
+        )
+      );
     }
   }, [data.slots, expanded, day]);
   useEffect(() => {
     if (ready && !manualByDay.current[day])
-      setExpanded(preferred(data.slots, day));
+      setExpanded(
+        preferred(
+          adjustedSlots.filter((s) => isMine(s, data.role)),
+          day
+        )
+      );
   }, [tick, day, ready]);
 
   return (
@@ -495,6 +655,21 @@ export default function TripGuideV2({ data, busy, submit, onManage }: Props) {
           {slots.filter((s) => s.completed_at).length} / {slots.length} 完成
         </small>
       </div>
+      {day === 2 && skipBeipu && (
+        <div className="tv2-route-banner">
+          北埔已暫略 · 留在竹東{" "}
+          <button
+            disabled={busy}
+            onClick={() =>
+              submit({ op: "beipuChoice", id: "v4-d2-zhudong", value: "0" })
+            }
+          >
+            恢復北埔
+          </button>
+        </div>
+      )}
+      {day === 2 && lakeDone?.day === 1 && <small>青草湖已於 D1 完成。</small>}
+      {day === 1 && lakeDone?.day === 2 && <small>青草湖已於 D2 完成。</small>}
       <section aria-label="每日行程" className="tv2-timeline">
         {slots.map((s) => {
           const selected = data.places.find(
@@ -509,7 +684,27 @@ export default function TripGuideV2({ data, busy, submit, onManage }: Props) {
           ).length;
           const locked = isLockedSlot(s);
           const open = expanded === s.id && !s.skipped && !s.completed_at;
-          const picking = open && !locked && (!selected || changing === s.id);
+          const mine = isMine(s, data.role);
+          const multi = isExploration(s.id);
+          const transit = transitIds.includes(s.id);
+          const picking =
+            open &&
+            mine &&
+            !locked &&
+            !transit &&
+            (multi || !selected || changing === s.id);
+          const slotVisits = (data.visits ?? []).filter(
+            (v) => v.slot_id === s.id
+          );
+          const mode = multi
+            ? "探索"
+            : transit
+            ? "交通"
+            : locked
+            ? "固定"
+            : s.time_mode === "preferred"
+            ? "預計"
+            : "彈性";
           const state = s.completed_at
             ? "已完成"
             : s.skipped
@@ -557,7 +752,11 @@ export default function TripGuideV2({ data, busy, submit, onManage }: Props) {
                 <span className="tv2-stop">
                   <small>
                     {current === s ? "現在 · " : ""}
-                    {state}
+                    {s.skipped || s.completed_at ? state : mode}
+                    {s.participant && s.participant !== "both"
+                      ? " · " +
+                        (s.participant === "owner" ? "管理旅人" : "同行旅人")
+                      : ""}
                     {span > 0 ? " · " + duration(span) : ""}
                     {s.booking_status ? " · " + s.booking_status : ""}
                   </small>
@@ -568,7 +767,12 @@ export default function TripGuideV2({ data, busy, submit, onManage }: Props) {
                       ? "取車"
                       : s.title}
                   </strong>
-                  {selected ? (
+                  {multi && slotVisits.length ? (
+                    <span>
+                      {slotVisits.filter((v) => v.completed_at).length}/
+                      {slotVisits.length} 站完成 · 可繼續挑選
+                    </span>
+                  ) : selected ? (
                     <span>{selected.name}</span>
                   ) : !locked && !!count ? (
                     <span>挑選地點 · {count} 個選項</span>
@@ -591,7 +795,13 @@ export default function TripGuideV2({ data, busy, submit, onManage }: Props) {
                 )}
                 <ChevronRight size={18} />
               </button>
-              {s.completed_at && (
+              {s.completed_at && multi && slotVisits.length > 0 && (
+                <small className="tv2-done-visits">
+                  {slotVisits.filter((v) => v.completed_at).length} /{" "}
+                  {slotVisits.length} 站已完成
+                </small>
+              )}
+              {s.completed_at && mine && (
                 <button
                   disabled={busy}
                   onClick={() =>
@@ -603,6 +813,17 @@ export default function TripGuideV2({ data, busy, submit, onManage }: Props) {
               )}
               {open && !picking && (
                 <div className="tv2-selected">
+                  {transit && (
+                    <TransitOptions
+                      slot={s}
+                      now={now}
+                      target={busTime(s.id, data.meta)}
+                      onTarget={(t) =>
+                        submit({ op: "busChoice", id: s.id, value: t })
+                      }
+                      busy={busy || !mine}
+                    />
+                  )}
                   {selected && (
                     <>
                       {safeUrl(picture(selected)) && (
@@ -625,7 +846,7 @@ export default function TripGuideV2({ data, busy, submit, onManage }: Props) {
                         <button onClick={() => showDetail(selected)}>
                           詳情
                         </button>
-                        {!locked && (
+                        {!locked && mine && !transit && (
                           <button
                             onClick={() => {
                               setDeck(null);
@@ -638,44 +859,119 @@ export default function TripGuideV2({ data, busy, submit, onManage }: Props) {
                       </div>
                     </>
                   )}
-                  {locked && s.notes && <p>{s.notes}</p>}
-                  <div className="tv2-tools">
-                    <button
-                      disabled={busy}
-                      onClick={() =>
-                        submit({ op: "complete", id: s.id, value: "1" })
-                      }
-                    >
-                      <Check size={16} />
-                      已完成
-                    </button>
-                    {!locked && (
-                      <>
-                        <button
-                          disabled={busy}
-                          onClick={() =>
-                            submit({ op: "select", id: s.id, choice: "skip" })
-                          }
-                        >
-                          略過時段
-                        </button>
-                        <button
-                          disabled={busy}
-                          onClick={() =>
-                            submit({ op: "clearSelection", id: s.id })
-                          }
-                        >
-                          取消選定
-                        </button>
-                      </>
-                    )}
-                  </div>
+                  {s.notes && <p>{s.notes}</p>}
+                  {mine && (
+                    <div className="tv2-tools">
+                      <button
+                        disabled={busy}
+                        onClick={() =>
+                          submit({ op: "complete", id: s.id, value: "1" })
+                        }
+                      >
+                        <Check size={16} />
+                        已完成
+                      </button>
+                      {!locked && (
+                        <>
+                          <button
+                            disabled={busy}
+                            onClick={() =>
+                              submit({ op: "select", id: s.id, choice: "skip" })
+                            }
+                          >
+                            略過時段
+                          </button>
+                          <button
+                            disabled={busy}
+                            onClick={() =>
+                              submit({ op: "clearSelection", id: s.id })
+                            }
+                          >
+                            取消選定
+                          </button>
+                        </>
+                      )}
+                    </div>
+                  )}
                 </div>
               )}
               {picking && (
                 <div className="tv2-picker">
-                  {choosing ? (
+                  {multi && (
+                    <VisitList
+                      visits={slotVisits}
+                      places={data.places}
+                      busy={busy}
+                      submit={submit}
+                      open={(p) => showDetail(p)}
+                    />
+                  )}
+                  {multi && s.notes && <small>{s.notes}</small>}
+                  {s.id === "v4-d2-zhudong" && (
+                    <div className="tv2-transit">
+                      <strong>
+                        {skipBeipu ? "留在竹東，北埔已暫略" : "下一站北埔"}
+                      </strong>
+                      <button
+                        disabled={busy}
+                        onClick={() =>
+                          submit({
+                            op: "beipuChoice",
+                            id: s.id,
+                            value: skipBeipu ? "0" : "1",
+                          })
+                        }
+                      >
+                        {skipBeipu ? "恢復北埔" : "留在竹東"}
+                      </button>
+                      {!skipBeipu && (
+                        <button
+                          onClick={() => {
+                            const next = slots.find(
+                              (x) => x.id === "v4-d2-to-beipu"
+                            );
+                            if (next) toggle(next, true);
+                          }}
+                        >
+                          選班次 {busTime("v4-d2-to-beipu", data.meta)}
+                        </button>
+                      )}
+                    </div>
+                  )}
+                  {s.id === "v4-d2-beipu" && (
+                    <button
+                      onClick={() => {
+                        const next = slots.find(
+                          (x) => x.id === "v4-d2-to-zhudong"
+                        );
+                        if (next) toggle(next, true);
+                      }}
+                    >
+                      返回竹東班次 {busTime("v4-d2-to-zhudong", data.meta)} ›
+                    </button>
+                  )}
+                  {chooseActivity && exploreWindow ? (
+                    <ExploreGroups
+                      groups={activityGroups}
+                      window={exploreWindow}
+                      choose={(id) => {
+                        manualByDay.current[day] = true;
+                        setExploreDeck(id);
+                        setExploreFull(false);
+                        setList(false);
+                        setFavorites(false);
+                        requestAnimationFrame(() =>
+                          document
+                            .querySelector(".tv2-picker")
+                            ?.scrollIntoView({ block: "start" })
+                        );
+                      }}
+                    />
+                  ) : choosing ? (
                     <>
+                      <small>
+                        可先用餐再前往竹東，若較晚出發可改搭較晚客運或留在竹東。
+                      </small>
                       <MealPicker
                         groups={groups}
                         now={now}
@@ -694,6 +990,32 @@ export default function TripGuideV2({ data, busy, submit, onManage }: Props) {
                     </>
                   ) : (
                     <>
+                      {activity && (
+                        <div className="tv2-deck">
+                          <button
+                            onClick={() => {
+                              setExploreDeck(null);
+                              setList(false);
+                              setFavorites(false);
+                            }}
+                          >
+                            <ChevronLeft size={16} />
+                            返回分類
+                          </button>
+                          <strong>{activity.id}</strong>
+                          {activity.fits.length > 0 &&
+                            activity.fits.length < activity.members.length && (
+                              <button onClick={() => setExploreFull((v) => !v)}>
+                                {exploreFull
+                                  ? "只看合適"
+                                  : "看全部 " + activity.members.length}
+                              </button>
+                            )}
+                        </div>
+                      )}
+                      {activity && !activity.fits.length && (
+                        <small>以下保留所有選項，請確認時間與營業狀況。</small>
+                      )}
                       {group && deck && (
                         <div className="tv2-deck">
                           <button onClick={() => openDeck(null)}>
@@ -825,6 +1147,23 @@ export default function TripGuideV2({ data, busy, submit, onManage }: Props) {
                                   .join(" · ")}
                               </small>
                               <h3>{place.name}</h3>
+                              {activityEstimate && (
+                                <div
+                                  className={
+                                    "tv2-hours" +
+                                    (activityEstimate.rank ? " caution" : "")
+                                  }
+                                >
+                                  <strong>{activityEstimate.label}</strong>
+                                  {activityEstimate.stay && (
+                                    <span>
+                                      停留 {activityEstimate.stay.min}–
+                                      {activityEstimate.stay.max} 分（另預留 10
+                                      分移動）
+                                    </span>
+                                  )}
+                                </div>
+                              )}
                               {estimate && (
                                 <div
                                   className={
@@ -857,14 +1196,15 @@ export default function TripGuideV2({ data, busy, submit, onManage }: Props) {
                                   )}
                                 </small>
                               )}
-                              {(!estimate || deck?.at === null) && (
-                                <TimeImpact
-                                  place={place}
-                                  slot={s}
-                                  slots={slots}
-                                  now={now}
-                                />
-                              )}
+                              {!exploration &&
+                                (!estimate || deck?.at === null) && (
+                                  <TimeImpact
+                                    place={place}
+                                    slot={s}
+                                    slots={slots}
+                                    now={now}
+                                  />
+                                )}
                               <div className="tv2-actions">
                                 <button onClick={() => showDetail(place)}>
                                   查看詳情
@@ -878,7 +1218,7 @@ export default function TripGuideV2({ data, busy, submit, onManage }: Props) {
                                   搜照片
                                 </a>
                                 <a
-                                  href={navigation(place, day === 1)}
+                                  href={navigation(place, day === 1 || multi)}
                                   target="_blank"
                                   rel="noreferrer"
                                 >
@@ -900,16 +1240,25 @@ export default function TripGuideV2({ data, busy, submit, onManage }: Props) {
                               className="tv2-primary"
                               disabled={busy}
                               onClick={() => {
-                                submit({
-                                  op: "select",
-                                  id: s.id,
-                                  choice: place.id,
-                                });
+                                submit(
+                                  multi
+                                    ? {
+                                        op: "visitAdd",
+                                        id: s.id,
+                                        place: place.id,
+                                      }
+                                    : {
+                                        op: "select",
+                                        id: s.id,
+                                        choice: place.id,
+                                      }
+                                );
+                                if (multi) setExploreDeck(null);
                                 setChanging("");
                                 setDeck(null);
                               }}
                             >
-                              就去這間
+                              {multi ? "加入探索" : "就去這間"}
                             </button>
                             <button
                               disabled={index >= places.length - 1}
@@ -947,7 +1296,7 @@ export default function TripGuideV2({ data, busy, submit, onManage }: Props) {
                         submit({ op: "complete", id: s.id, value: "1" })
                       }
                     >
-                      已完成
+                      {multi ? "結束探索" : "已完成"}
                     </button>
                     {selected && (
                       <button
@@ -959,7 +1308,9 @@ export default function TripGuideV2({ data, busy, submit, onManage }: Props) {
                         取消選定
                       </button>
                     )}
-                    <button onClick={() => setMore(!more)}>更多備選</button>
+                    {!multi && (
+                      <button onClick={() => setMore(!more)}>更多備選</button>
+                    )}
                   </div>
                   {more && (
                     <div className="tv2-list">
@@ -968,6 +1319,9 @@ export default function TripGuideV2({ data, busy, submit, onManage }: Props) {
                         .filter(
                           (p) =>
                             p.status !== "排除" &&
+                            !/WeMo|換電|機車|Gogoro/i.test(
+                              p.name + " " + p.category
+                            ) &&
                             !all.some((x) => x.id === p.id) &&
                             (p.day === day || p.day === 0)
                         )
@@ -992,7 +1346,7 @@ export default function TripGuideV2({ data, busy, submit, onManage }: Props) {
                   )}
                 </div>
               )}
-              {!!s.skipped && !isLockedSlot(s) && (
+              {!!s.skipped && mine && !isLockedSlot(s) && (
                 <button
                   disabled={busy}
                   onClick={() =>

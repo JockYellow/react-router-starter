@@ -2,7 +2,7 @@ import {picture,breakfastPreview} from "../features/trip-guide/breakfast-preview
 import {photoSrc,retryOriginal} from "../features/trip-guide/photos";
 import { useCallback, useEffect, useState } from "react";
 import { useFetcher, useLoaderData, useRevalidator, type ActionFunctionArgs, type LoaderFunctionArgs } from "react-router";
-import { Compass, LocateFixed, Map, CalendarDays, Heart, ListChecks, Navigation, BatteryCharging, ArrowUpRight, Search, Plus } from "lucide-react";
+import { Compass, LocateFixed, Map, CalendarDays, Heart, ListChecks, Navigation, ArrowUpRight, Search, Plus } from "lucide-react";
 import { loadGuide, updateGuide } from "../features/trip-guide/server";
 import { navigation, safeUrl, type GuideData, type Place, type Slot } from "../features/trip-guide/types";
 import { useNearby, distanceMetres, distanceLabel } from "../features/trip-guide/nearby";
@@ -17,7 +17,7 @@ type Tab="map"|"plan"|"saved"|"check";
 const titles=["","舊城初見","山城漫遊","悠閒收尾"];
 const tabLabels:Record<Tab,string>={map:"景點探索",plan:"每日行程",saved:"心願清單",check:"行前準備"};
 const TabIcons={map:Compass,plan:CalendarDays,saved:Heart,check:ListChecks};
-const categories=["全部","景點","餐廳","交通","換電"];
+const categories=["全部","景點","餐廳","交通"];
 function categoryMatch(p:Place,category:string):boolean{
  if(category==="全部")return true;
  if(category==="景點")return !["餐廳","交通","換電","住宿"].includes(p.category);
@@ -55,7 +55,7 @@ function PlaceCard({p,data,submit,busy,day,edit,distance,add}:{p:Place;data:Guid
  </article>;
 }
 function Editor({p,day,slots,submit,close,busy}:{p:Place|null;day:number;slots:Slot[];submit:(v:Record<string,string>)=>void;close:()=>void;busy:boolean}){
- const fields:[string,string,string?][]=[["name","名稱"],["category","類型（如藝文、餐廳、換電）"],["area","區域"],["description","介紹","textarea"],["duration","停留時間"],["price","費用"],["price_min","最低價格"],["price_max","最高價格"],["duration_min","最短停留分鐘"],["duration_max","最長停留分鐘"],["waiting_minutes","等待分鐘"],["opening_hours","營業時間（JSON；未確認請留空）","textarea"],["last_order","最後點餐"],["meal_types","餐期（JSON 陣列）"],["status","狀態"],["notes","注意事項","textarea"],["address","地址"],["lat","緯度"],["lng","經度"],["source_url","來源 HTTPS 網址"],["booking_url","訂位 HTTPS 網址"],["photo_url","照片 HTTPS 網址"],["photo_credit","照片來源／授權"],["rank","推薦度"]];
+ const fields:[string,string,string?][]=[["name","名稱"],["category","類型（如藝文、餐廳、交通）"],["area","區域"],["description","介紹","textarea"],["duration","停留時間"],["price","費用"],["price_min","最低價格"],["price_max","最高價格"],["duration_min","最短停留分鐘"],["duration_max","最長停留分鐘"],["waiting_minutes","等待分鐘"],["opening_hours","營業時間（JSON；未確認請留空）","textarea"],["last_order","最後點餐"],["meal_types","餐期（JSON 陣列）"],["status","狀態"],["notes","注意事項","textarea"],["address","地址"],["lat","緯度"],["lng","經度"],["source_url","來源 HTTPS 網址"],["booking_url","訂位 HTTPS 網址"],["photo_url","照片 HTTPS 網址"],["photo_credit","照片來源／授權"],["rank","推薦度"]];
  return <section className="tg-card tg-editor"><h3>{p?"編輯 "+p.name:"新增景點"}</h3><form onSubmit={e=>{e.preventDefault();const fd=new FormData(e.currentTarget);const v:Record<string,string>={op:"savePlace",id:p?.id||""};fd.forEach((value,key)=>v[key]=String(value));submit(v);}}>
  <label>日別<select name="day" defaultValue={p?.day??day}><option value="0">共用</option>{[1,2,3].map(d=><option key={d} value={d}>D{d}</option>)}</select></label>
  {fields.map(([key,label,kind])=><label key={key}>{label}{kind==="textarea"?<textarea name={key} defaultValue={String(p?.[key as keyof Place]??"")} rows={3}/>:<input name={key} required={key==="name"||key==="category"} defaultValue={String(p?.[key as keyof Place]??"")}/>}</label>)}
@@ -91,7 +91,7 @@ export default function TripGuide(){
  const activePlaces=new Set(dailySlots.filter(s=>!s.skipped).map(s=>s.selected_place_id));
  const recommended=(a:Place,b:Place)=>Number(activePlaces.has(b.id))-Number(activePlaces.has(a.id))||({S:0,A:1,B:2}[a.rank as "S"|"A"|"B"]??3)-({S:0,A:1,B:2}[b.rank as "S"|"A"|"B"]??3)||Number(!!b.photo_url)-Number(!!a.photo_url);
  const compare=(a:Place,b:Place)=>{if(sort==="distance"&&nearby.fix){const da=distanceMetres(nearby.fix,a),db=distanceMetres(nearby.fix,b);if(da===null&&db!==null)return 1;if(db===null&&da!==null)return -1;if(da!==null&&db!==null&&da!==db)return da-db;}return recommended(a,b);};
- const visible=places.filter(p=>(p.day===day||p.day===0||related.has(p.id))&&categoryMatch(p,category)&&[p.name,p.description,p.area,p.category].join(" ").toLowerCase().includes(query.toLowerCase())).sort(compare);
+ const visible=places.filter(p=>!(/WeMo|換電|機車|Gogoro/i.test(p.name+" "+p.category))&&(p.day===day||p.day===0||related.has(p.id))&&categoryMatch(p,category)&&[p.name,p.description,p.area,p.category].join(" ").toLowerCase().includes(query.toLowerCase())).sort(compare);
  const saved=places.filter(p=>data.reactions.some(r=>r.place_id===p.id&&(r.favorite||r.vote))).sort(compare);
  const mapUrl=safeUrl(data.meta.google_map_url||"");
  const located=visible.filter(p=>distanceMetres(nearby.fix,p)!==null).length;
@@ -105,7 +105,7 @@ export default function TripGuide(){
  {editing!==false&&<Editor key={editing?.id||"new"} p={editing} day={day} slots={data.slots} submit={submit} busy={busy} close={()=>setEditing(false)}/>}
  {tab==="map"&&<>
   <div className="tg-search"><Search size={18}/><input placeholder="搜尋景點、餐廳或區域" value={query} onChange={e=>{setQuery(e.target.value);}}/></div>
-  <div className="tg-filters">{categories.map(c=><button key={c} aria-pressed={category===c} onClick={()=>{setCategory(c);}}>{c==="換電"&&<BatteryCharging size={14}/>} {c}</button>)}</div>
+  <div className="tg-filters">{categories.map(c=><button key={c} aria-pressed={category===c} onClick={()=>{setCategory(c);}}> {c}</button>)}</div>
 
   <section className="tg-location-panel">
    {mapUrl?<a className="tg-external-map" href={mapUrl} target="_blank" rel="noreferrer"><Map size={21}/><span><strong>開啟 Google 旅行地圖</strong><small>查看標記與導航（定位依 Google 開啟方式）</small></span><ArrowUpRight size={17}/></a>:<p className="tg-caption">共用 Google My Maps 尚未設定。各景點仍可直接開啟 Google Maps 導航。</p>}
@@ -121,7 +121,7 @@ export default function TripGuide(){
  {tab==="saved"&&<><p className="tg-caption">你與對方收藏或投票的地點都會顯示。投票及收藏可以隨時取消。</p><div className="tg-grid">{saved.map(display)}</div>{!saved.length&&<p className="tg-note">還沒有收藏。從探索頁選一個喜歡的地方吧。</p>}</>}
  {tab==="check"&&<><div className="tg-progress"><strong>{completed} / {data.checklist.length}</strong><progress value={completed} max={data.checklist.length||1}/></div>{data.checklist.map(c=><label className="tg-check" key={c.id}><input type="checkbox" checked={!!c.done} disabled={busy} onChange={e=>submit({op:"check",id:c.id,value:e.target.checked?"1":"0"})}/><span><strong>{c.title}</strong><small>{c.notes}</small></span></label>)}<p className="tg-note">{data.meta.budget||""}</p></>}
  {data.meta.notice&&<p className="tg-footer-note">{data.meta.notice}</p>}
- <p className="tg-footer-note">{busy?"同步中…":"共享行程 · 15 秒更新"}</p></div>
+ <p className="tg-footer-note">{busy?"同步中…":"共享行程 · 30 秒更新"}</p></div>
  <nav className="tg-bottom" aria-label="功能選單">{(["plan","map","saved","check"] as Tab[]).map(t=>{const Icon=TabIcons[t];return <button key={t} aria-pressed={tab===t} onClick={()=>{setTab(t);window.scrollTo({top:0,behavior:"smooth"});}}><Icon size={22}/><span>{tabLabels[t]}</span></button>;})}</nav>
  </main>;
 }
