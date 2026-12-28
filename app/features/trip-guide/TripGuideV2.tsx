@@ -1,4 +1,7 @@
-import TransitOptions from "./TransitOptions";
+import TransitOptions, { TransitOverview } from "./TransitOptions";
+import { adjustTransitSlots } from "./transit-plan";
+import JourneyClock from "./JourneyClock";
+import { shortDuration } from "./journey-clock";
 import { ExploreGroups, VisitList } from "./ExplorePicker";
 import {
   explorationWindow,
@@ -12,7 +15,6 @@ import {
   beipuIds,
   transitIds,
   busTime,
-  busRideMinutes,
 } from "./plan-v4";
 import MealPicker from "./MealPicker";
 import { mealGroups, mealNames, mealWindow, type Meal } from "./meal-window";
@@ -28,7 +30,6 @@ import {
   List,
   Layers,
   Images,
-  Clock3,
 } from "lucide-react";
 import { Landscape, BreakfastArt } from "./JournalArt";
 import { useEffect, useRef, useState } from "react";
@@ -89,7 +90,11 @@ function minute(s: string): number {
   const [h, m] = s.split(":").map(Number);
   return h * 60 + m;
 }
-function preferred(slots: Slot[], day: number): string {
+function preferred(
+  slots: Slot[],
+  day: number,
+  reference?: number | null
+): string {
   const active = slots
     .filter((s) => s.day === day && !s.skipped && !s.completed_at)
     .sort(
@@ -97,13 +102,13 @@ function preferred(slots: Slot[], day: number): string {
         (a.sort_order ?? 0) - (b.sort_order ?? 0) ||
         a.start_time.localeCompare(b.start_time)
     );
-  if (currentDay() !== day)
+  if (reference == null && currentDay() !== day)
     return (
       active.find(
         (s) => !s.start_time && !s.selected_place_id && !isLockedSlot(s)
       )?.id ?? ""
     );
-  const n = nowMinutes();
+  const n = reference ?? nowMinutes();
   return (
     (
       active.find(
@@ -112,7 +117,10 @@ function preferred(slots: Slot[], day: number): string {
           minute(s.start_time) >= n &&
           minute(s.start_time) - n <= 30
       ) ??
-      (n < 13 * 60
+      (n <
+      (minute(
+        active.find((s) => s.id === "v4-d2-outbound")?.start_time ?? ""
+      ) || 13 * 60)
         ? active.find(
             (s) =>
               s.id === "d2-breakfast-flex-v3" &&
@@ -247,12 +255,34 @@ export default function TripGuideV2({ data, busy, submit, onManage }: Props) {
   const [photoOnly, setPhotoOnly] = useState(false);
   const [more, setMore] = useState(false);
   const [tick, setTick] = useState(0);
+  const [simulation, setSimulation] = useState<number | null>(null);
   const touch = useRef<{ x: number; y: number } | null>(null);
   const [changing, setChanging] = useState("");
   const nearby = useNearby(true);
+  const headerRef = useRef<HTMLElement | null>(null);
+  useEffect(() => {
+    const header = headerRef.current;
+    if (!header || !window.ResizeObserver) return;
+    const update = () =>
+      header.parentElement?.style.setProperty(
+        "--tv2-header-height",
+        header.getBoundingClientRect().height + "px"
+      );
+    const observer = new ResizeObserver(update);
+    observer.observe(header);
+    update();
+    return () => observer.disconnect();
+  }, []);
   useEffect(() => {
     const t = window.setInterval(() => setTick((v) => v + 1), 60000);
-    return () => window.clearInterval(t);
+    const refresh = () => setTick((v) => v + 1);
+    window.addEventListener("focus", refresh);
+    document.addEventListener("visibilitychange", refresh);
+    return () => {
+      window.clearInterval(t);
+      window.removeEventListener("focus", refresh);
+      document.removeEventListener("visibilitychange", refresh);
+    };
   }, []);
   useEffect(() => {
     const d = initialDay();
@@ -279,53 +309,11 @@ export default function TripGuideV2({ data, busy, submit, onManage }: Props) {
   const lakeDone = data.slots.find(
     (s) => lakeIds.includes(s.id) && s.completed_at && !s.skipped
   );
-  const adjustedSlots = data.slots
-    .filter(
-      (s) =>
-        !(skipBeipu && beipuIds.includes(s.id)) &&
-        !(lakeDone && lakeIds.includes(s.id) && s.id !== lakeDone.id)
-    )
-    .map((s) => {
-      const out = busTime("v4-d2-to-beipu", data.meta),
-        back = busTime("v4-d2-to-zhudong", data.meta);
-      if (s.id === "v4-d2-to-beipu")
-        return {
-          ...s,
-          start_time: out,
-          end_time: clockLabel(
-            minute(out) + busRideMinutes("v4-d2-to-beipu", out)
-          ),
-        };
-      if (s.id === "v4-d2-to-zhudong")
-        return {
-          ...s,
-          start_time: back,
-          end_time: clockLabel(minute(back) + 17),
-        };
-      if (s.id === "v4-d2-zhudong")
-        return { ...s, end_time: skipBeipu ? "14:45" : out };
-      if (s.id === "v4-d2-beipu")
-        return {
-          ...s,
-          start_time: clockLabel(
-            minute(out) + busRideMinutes("v4-d2-to-beipu", out)
-          ),
-          end_time: back,
-        };
-      if (s.id === "v4-d2-return" && !skipBeipu)
-        return {
-          ...s,
-          start_time: clockLabel(minute(back) + 17),
-          end_time: clockLabel(minute(back) + 75),
-        };
-      if (s.id === "v4-d2-rest" && !skipBeipu)
-        return {
-          ...s,
-          start_time: clockLabel(minute(back) + 75),
-          end_time: "",
-        };
-      return s;
-    });
+  const adjustedSlots = adjustTransitSlots(data.slots, data.meta).filter(
+    (s) =>
+      !(skipBeipu && beipuIds.includes(s.id)) &&
+      !(lakeDone && lakeIds.includes(s.id) && s.id !== lakeDone.id)
+  );
   const slots = adjustedSlots
     .filter((s) => s.day === day)
     .sort(
@@ -345,7 +333,8 @@ export default function TripGuideV2({ data, busy, submit, onManage }: Props) {
   const favorite = (id: string) =>
     !!data.reactions.find((r) => r.role === data.role && r.place_id === id)
       ?.favorite;
-  const now = ready && currentDay() === day ? nowMinutes() : null;
+  const liveNow = ready && currentDay() === day ? nowMinutes() : null;
+  const now = liveNow ?? simulation;
   const breakfast = expanded === "d2-breakfast-flex-v3" && all.length > 0;
   const at = arrival === undefined ? now : arrival;
   const groups = breakfast ? mealGroups(all, deck ? deck.at : at) : [];
@@ -414,6 +403,7 @@ export default function TripGuideV2({ data, busy, submit, onManage }: Props) {
     setExploreDeck(null);
     setExploreFull(false);
     if (day === d) return;
+    setSimulation(null);
     setDeck(null);
     setMore(false);
     setChanging("");
@@ -575,7 +565,8 @@ export default function TripGuideV2({ data, busy, submit, onManage }: Props) {
       setExpanded(
         preferred(
           adjustedSlots.filter((s) => isMine(s, data.role)),
-          day
+          day,
+          now
         )
       );
     }
@@ -590,9 +581,22 @@ export default function TripGuideV2({ data, busy, submit, onManage }: Props) {
       );
   }, [tick, day, ready]);
 
+  function simulate(t: number | null) {
+    setSimulation(t);
+    manualByDay.current[day] = false;
+    setExpanded(
+      preferred(
+        adjustedSlots.filter((s) => isMine(s, data.role)),
+        day,
+        t
+      )
+    );
+    setDeck(null);
+    setExploreDeck(null);
+  }
   return (
-    <main className="tv2">
-      <header className="tv2-header">
+    <main className={"tv2" + (now !== null ? " tv2-clock-active" : "")}>
+      <header className="tv2-header" ref={headerRef}>
         <div className="tv2-top">
           <div>
             <small>HSINCHU　／　2027</small>
@@ -614,41 +618,90 @@ export default function TripGuideV2({ data, busy, submit, onManage }: Props) {
             </button>
           ))}
         </nav>
-      </header>
-      <button
-        className="tv2-summary"
-        disabled={!focus}
-        onClick={() => focus && toggle(focus, true)}
-      >
-        <Landscape day={day} />
-        <span>
-          {now !== null ? "現在 " + clockLabel(now) + "　·　" : ""}
-          {next
-            ? now === null
-              ? "固定行程"
-              : "下一個固定行程"
-            : current
-            ? "進行中"
-            : focus
-            ? "自由安排"
-            : "今天行程結束"}
-        </span>
-        <strong>
-          {next?.start_time ??
-            (current
-              ? current.end_time + " 前"
-              : focus?.start_time || "慢慢出發")}
-          {until !== null && (
-            <em>{until === 0 ? "現在開始" : "還有 " + duration(until)}</em>
-          )}
-        </strong>
-        <b>
-          {focus?.booking_status && focusPlace ? focusPlace.name : focus?.title}
-        </b>
-        {leave !== null && (
-          <span>最晚 {clockLabel(leave)} 出發 · 已扣交通與緩衝</span>
+        {now !== null && (
+          <JourneyClock
+            slots={slots}
+            role={data.role}
+            meta={data.meta}
+            visits={data.visits ?? []}
+            places={data.places}
+            now={now}
+            preview={liveNow === null}
+            reset={() => simulate(null)}
+            open={(s) => toggle(s, true)}
+          />
         )}
-      </button>
+      </header>
+      {liveNow === null && (
+        <div className="tv2-preview-time">
+          <label>
+            行前時間試算{" "}
+            <input
+              type="time"
+              value={simulation === null ? "" : clockLabel(simulation)}
+              onChange={(e) =>
+                simulate(e.target.value ? minute(e.target.value) : null)
+              }
+            />
+          </label>
+          {simulation === null && (
+            <button
+              onClick={() =>
+                simulate(
+                  day === 1 ? 14 * 60 + 30 : day === 2 ? 9 * 60 : 10 * 60 + 30
+                )
+              }
+            >
+              試算 {day === 1 ? "14:30" : day === 2 ? "09:00" : "10:30"}
+            </button>
+          )}
+        </div>
+      )}
+      {now === null && (
+        <button
+          className="tv2-summary"
+          disabled={!focus}
+          onClick={() => focus && toggle(focus, true)}
+        >
+          <Landscape day={day} />
+          <span>
+            {now !== null ? "現在 " + clockLabel(now) + "　·　" : ""}
+            {next
+              ? now === null
+                ? "固定行程"
+                : "下一個固定行程"
+              : current
+              ? "進行中"
+              : focus
+              ? "自由安排"
+              : "今天行程結束"}
+          </span>
+          <strong>
+            {next?.start_time ??
+              (current
+                ? current.end_time + " 前"
+                : focus?.start_time || "慢慢出發")}
+            {until !== null && (
+              <em>{until === 0 ? "現在開始" : "還有 " + duration(until)}</em>
+            )}
+          </strong>
+          <b>
+            {focus?.booking_status && focusPlace
+              ? focusPlace.name
+              : focus?.title}
+          </b>
+          {leave !== null && (
+            <span>最晚 {clockLabel(leave)} 出發 · 已扣交通與緩衝</span>
+          )}
+        </button>
+      )}
+      {day === 2 && (
+        <TransitOverview
+          slots={slots}
+          meta={data.meta}
+          open={(s) => toggle(s, true)}
+        />
+      )}
       <div className="tv2-heading">
         <h2>這一天的行程</h2>
         <small>
@@ -715,19 +768,6 @@ export default function TripGuideV2({ data, busy, submit, onManage }: Props) {
             ? "預計"
             : "彈性";
           const span = minute(s.end_time) - minute(s.start_time);
-          const gap =
-            locked && s.end_time ? fixed[fixed.indexOf(s) + 1] : undefined;
-          const gapM = gap ? minute(gap.start_time) - minute(s.end_time) : 0;
-          const free =
-            gap &&
-            slots.find(
-              (x) =>
-                !isLockedSlot(x) &&
-                !x.skipped &&
-                !x.completed_at &&
-                minute(x.start_time) >= minute(s.end_time) &&
-                minute(x.start_time) < minute(gap.start_time)
-            );
           return (
             <article
               key={s.id}
@@ -759,6 +799,14 @@ export default function TripGuideV2({ data, busy, submit, onManage }: Props) {
                       : ""}
                     {span > 0 ? " · " + duration(span) : ""}
                     {s.booking_status ? " · " + s.booking_status : ""}
+                    {now !== null &&
+                    !s.skipped &&
+                    !s.completed_at &&
+                    mine &&
+                    minute(s.start_time) >= now &&
+                    (locked || transit)
+                      ? " · " + shortDuration(minute(s.start_time) - now) + "後"
+                      : ""}
                   </small>
                   <strong>
                     {s.id === "d2-01" &&
@@ -774,25 +822,28 @@ export default function TripGuideV2({ data, busy, submit, onManage }: Props) {
                     </span>
                   ) : selected ? (
                     <span>{selected.name}</span>
-                  ) : !locked && !!count ? (
+                  ) : !locked && !transit && !!count ? (
                     <span>挑選地點 · {count} 個選項</span>
                   ) : null}
                 </span>
-                {!open && selected && safeUrl(picture(selected)) && (
-                  <img
-                    loading="lazy"
-                    referrerPolicy="no-referrer"
-                    alt=""
-                    key={picture(selected)}
-                    src={photoSrc(picture(selected))}
-                    onError={(e) => {
-                      const img = e.currentTarget;
-                      retryOriginal(img, picture(selected), () => {
-                        img.hidden = true;
-                      });
-                    }}
-                  />
-                )}
+                {!open &&
+                  selected &&
+                  !transit &&
+                  safeUrl(picture(selected)) && (
+                    <img
+                      loading="lazy"
+                      referrerPolicy="no-referrer"
+                      alt=""
+                      key={picture(selected)}
+                      src={photoSrc(picture(selected))}
+                      onError={(e) => {
+                        const img = e.currentTarget;
+                        retryOriginal(img, picture(selected), () => {
+                          img.hidden = true;
+                        });
+                      }}
+                    />
+                  )}
                 <ChevronRight size={18} />
               </button>
               {s.completed_at && multi && slotVisits.length > 0 && (
@@ -817,7 +868,7 @@ export default function TripGuideV2({ data, busy, submit, onManage }: Props) {
                     <TransitOptions
                       slot={s}
                       now={now}
-                      target={busTime(s.id, data.meta)}
+                      meta={data.meta}
                       onTarget={(t) =>
                         submit({ op: "busChoice", id: s.id, value: t })
                       }
@@ -859,7 +910,7 @@ export default function TripGuideV2({ data, busy, submit, onManage }: Props) {
                       </div>
                     </>
                   )}
-                  {s.notes && <p>{s.notes}</p>}
+                  {s.notes && !transit && <p>{s.notes}</p>}
                   {mine && (
                     <div className="tv2-tools">
                       <button
@@ -869,7 +920,7 @@ export default function TripGuideV2({ data, busy, submit, onManage }: Props) {
                         }
                       >
                         <Check size={16} />
-                        已完成
+                        {transit ? "抵達，完成交通" : "已完成"}
                       </button>
                       {!locked && (
                         <>
@@ -1201,7 +1252,9 @@ export default function TripGuideV2({ data, busy, submit, onManage }: Props) {
                                   <TimeImpact
                                     place={place}
                                     slot={s}
-                                    slots={slots}
+                                    slots={slots.filter((x) =>
+                                      isMine(x, data.role)
+                                    )}
                                     now={now}
                                   />
                                 )}
@@ -1354,12 +1407,6 @@ export default function TripGuideV2({ data, busy, submit, onManage }: Props) {
                   }
                 >
                   恢復時段
-                </button>
-              )}
-              {gapM > 0 && free && !s.completed_at && !s.skipped && (
-                <button className="tv2-gap" onClick={() => toggle(free, true)}>
-                  <Clock3 size={15} />
-                  {s.end_time}–{gap!.start_time} 共 {duration(gapM)}，含交通
                 </button>
               )}
             </article>

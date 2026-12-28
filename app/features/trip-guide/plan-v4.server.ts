@@ -1,12 +1,6 @@
+import { transitKey, availableTransit } from "./transit-plan";
 import { isLockedSlot, type Slot, type Role } from "./types";
-import {
-  isExploration,
-  isMine,
-  beipuIds,
-  busChoices,
-  busKey,
-  busTime,
-} from "./plan-v4";
+import { isExploration, isMine, beipuIds } from "./plan-v4";
 
 export const v4Operations = [
   "visitAdd",
@@ -57,26 +51,25 @@ export async function updateV4(
     return good();
   }
   if (op === "busChoice") {
-    if (!busChoices[id]?.includes(value) || slot.completed_at || slot.skipped)
+    if (!transitKey[id] || slot.completed_at || slot.skipped)
       return bad("班次無效或時段已結束。");
     const rows = (
       await db
         .prepare(
-          "SELECT key,value FROM trip_guide_meta WHERE key IN ('trip_v4_bus_out','trip_v4_bus_back','trip_v4_skip_beipu')"
+          "SELECT key,value FROM trip_guide_meta WHERE key LIKE 'trip_v4_%' OR key LIKE 'trip_v5_train_%'"
         )
         .all<{ key: string; value: string }>()
     ).results;
     const meta = Object.fromEntries(rows.map((r) => [r.key, r.value]));
-    if (meta.trip_v4_skip_beipu === "1") return bad("請先恢復北埔行程。");
-    meta[busKey(id)] = value;
-    const out = busTime("v4-d2-to-beipu", meta),
-      back = busTime("v4-d2-to-zhudong", meta);
-    if (out >= back) return bad("回程需晚於去程，請先選擇適合的回程班次。");
+    if (beipuIds.includes(id) && meta.trip_v4_skip_beipu === "1")
+      return bad("請先恢復北埔行程。");
+    if (!availableTransit(id, meta).some((x) => x.id === value))
+      return bad("此班次無法與前一段接駁，請選擇其他班次。");
     await db
       .prepare(
         "INSERT INTO trip_guide_meta(key,value) VALUES (?,?) ON CONFLICT(key) DO UPDATE SET value=excluded.value"
       )
-      .bind(busKey(id), value)
+      .bind(transitKey[id], value)
       .run();
     return good();
   }

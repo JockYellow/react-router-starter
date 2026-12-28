@@ -1,6 +1,6 @@
 import type { Place, Slot, Visit } from "./types";
 import { clockMinutes, clockLabel, stayRange } from "./TimeImpact";
-import { busTime, busRideMinutes } from "./plan-v4";
+import { transitPlan } from "./transit-plan";
 const labels = [
   "市場小吃",
   "客家午餐",
@@ -47,20 +47,19 @@ export function explorationWindow(
   let start = clockMinutes(slot.start_time);
   let end = clockMinutes(slot.end_time);
   let reserve = 0;
-  if (slot.id === "v4-d2-zhudong") {
+  if (slot.id === "v4-d2-zhudong" || slot.id === "v4-d2-beipu") {
+    const plan = transitPlan(meta);
+    const outgoing =
+      plan[slot.id === "v4-d2-zhudong" ? "v4-d2-outbound" : "v4-d2-to-beipu"];
+    const next =
+      plan[slot.id === "v4-d2-zhudong" ? "v4-d2-to-beipu" : "v4-d2-to-zhudong"];
+    start = outgoing ? clockMinutes(outgoing.arrival) : undefined;
     end =
-      meta.trip_v4_skip_beipu === "1"
+      slot.id === "v4-d2-zhudong" && meta.trip_v4_skip_beipu === "1"
         ? 14 * 60 + 45
-        : clockMinutes(busTime("v4-d2-to-beipu", meta));
-    reserve = 15;
-  }
-  if (slot.id === "v4-d2-beipu") {
-    const outgoing = clockMinutes(busTime("v4-d2-to-beipu", meta));
-    if (outgoing !== undefined)
-      start =
-        outgoing +
-        busRideMinutes("v4-d2-to-beipu", busTime("v4-d2-to-beipu", meta));
-    end = clockMinutes(busTime("v4-d2-to-zhudong", meta));
+        : next
+        ? clockMinutes(next.departure)
+        : undefined;
     reserve = 15;
   }
   if (now !== null) start = Math.max(start ?? now, now);

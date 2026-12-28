@@ -1,128 +1,248 @@
+import { useState } from "react";
 import type { Slot } from "./types";
 import { clockLabel } from "./TimeImpact";
+import {
+  availableTransit,
+  schedules,
+  suggestedTransit,
+  timeMinutes,
+  transitPlan,
+  transitBoardingReserve,
+  type TransitOption,
+} from "./transit-plan";
+import fallback from "./transit-fallbacks.json";
 
-type Props = {
-  slot: Slot;
-  now: number | null;
-  target: string;
-  onTarget: (t: string) => void;
-  busy?: boolean;
-};
-
-const outbound = [
-  { leave: "10:50", arrive: "11:04" },
-  { leave: "11:20", arrive: "約11:45", alternate: true },
-  { leave: "11:50", arrive: "12:04" },
-  { leave: "12:50", arrive: "13:04" },
-  { leave: "13:50", arrive: "14:04" },
-];
-const inbound = [
-  { leave: "13:45", arrive: "14:02" },
-  { leave: "14:45", arrive: "15:02" },
-  { leave: "15:45", arrive: "16:02" },
-  { leave: "17:15", arrive: "17:32" },
-];
-const minutes = (t: string) => {
-  const [h, m] = t.split(":").map(Number);
-  return h * 60 + m;
-};
-const walk = 10;
-const margin = 5;
-const timetable =
-  "https://www.taiwantrip.com.tw/Frontend/Route/Schedule?routeId=R0003";
-
-export function getTransitTarget(slotId: string, target: string): string {
-  const returning = slotId === "v4-d2-to-zhudong";
-  const buses = returning ? inbound : outbound;
+function JourneyLegs({ option }: { option: TransitOption }) {
+  const transfer =
+    option.legs.length > 1
+      ? timeMinutes(option.legs[1].departure) -
+        timeMinutes(option.legs[0].arrival)
+      : null;
   return (
-    buses.find((b) => b.leave === target)?.leave ??
-    (returning ? "14:45" : "10:50")
+    <div className="tv2-leg-list">
+      {option.legs.map((leg, i) => (
+        <div key={leg.line}>
+          {i === 1 && transfer !== null && (
+            <small className={transfer < 10 ? "tv2-transit-warning" : ""}>
+              竹中轉車 · {transfer} 分鐘{transfer < 10 ? "，銜接偏緊" : ""}
+            </small>
+          )}
+          <b>
+            {leg.line}　{leg.departure} → {option.estimated ? "約 " : ""}
+            {leg.arrival}
+          </b>
+          <small>
+            {leg.from} → {leg.to}
+          </small>
+        </div>
+      ))}
+    </div>
   );
 }
-
+export function TransitOverview({
+  slots,
+  meta,
+  open,
+}: {
+  slots: Slot[];
+  meta: Record<string, string>;
+  open: (s: Slot) => void;
+}) {
+  const plan = transitPlan(meta),
+    rows = slots.filter((s) => s.day === 2 && s.id in schedules);
+  return (
+    <section className="tv2-transit-overview" aria-label="D2四段交通計畫">
+      <strong>今天的交通接駁</strong>
+      <small>點任一段可換班次，下一段會重新銜接。</small>
+      {rows.map((s) => {
+        const trip = plan[s.id];
+        return (
+          <button
+            key={s.id}
+            disabled={!!s.completed_at || !!s.skipped}
+            onClick={() => open(s)}
+          >
+            <span>
+              <b>
+                {trip
+                  ? trip.departure +
+                    " → " +
+                    (trip.estimated ? "約 " : "") +
+                    trip.arrival
+                  : "尚無可接班次"}
+              </b>
+              <small>{s.title}</small>
+            </span>
+            <span>
+              {trip?.legs.map((l) => l.line).join(" → ") ?? "調整前段"}
+              {s.completed_at ? " ✓" : " ›"}
+            </span>
+          </button>
+        );
+      })}
+    </section>
+  );
+}
 export default function TransitOptions({
   slot,
   now,
-  target,
+  meta,
   onTarget,
   busy = false,
-}: Props) {
-  if (slot.id === "v4-d2-outbound" || slot.id === "v4-d2-return") {
-    return (
-      <section className="tv2-transit" aria-label="台鐵轉乘">
-        <p>新竹 ↔ 竹東可先查台鐵內灣線，班次與轉乘時間待當日確認。</p>
-        <a
-          href="https://www.railway.gov.tw/tra-tip-web/tip/tip001/tip112/gobytime"
-          target="_blank"
-          rel="noreferrer"
-        >
-          查台鐵班次 ↗
-        </a>
-      </section>
-    );
-  }
-  const returning = slot.id === "v4-d2-to-zhudong";
-  const buses = returning ? inbound : outbound;
-  const selected = getTransitTarget(slot.id, target);
-  const next =
+}: {
+  slot: Slot;
+  now: number | null;
+  meta: Record<string, string>;
+  onTarget: (t: string) => void;
+  busy?: boolean;
+}) {
+  const [all, setAll] = useState(false);
+  const reserve = transitBoardingReserve(slot.id);
+  const selected = transitPlan(meta)[slot.id],
+    choices = availableTransit(slot.id, meta),
+    suggested = suggestedTransit(slot.id, meta, now);
+  const late =
+    now !== null && selected && timeMinutes(selected.departure) < now + reserve;
+  const relevant =
     now === null
-      ? null
-      : buses.find((b) => minutes(b.leave) >= now + walk + margin);
-  const remaining = now === null ? null : minutes(selected) - now;
+      ? choices.filter((x) => !selected || x.departure >= selected.departure)
+      : choices.filter(
+          (x) =>
+            x.id === selected?.id || timeMinutes(x.departure) >= now + reserve
+        );
+  const visible = all ? choices : relevant.slice(0, 4);
+  const tight =
+    selected &&
+    ((slot.id === "d1-02" &&
+      timeMinutes(selected.departure) - timeMinutes("13:21") < 15) ||
+      (slot.id === "v4-d3-return" &&
+        timeMinutes(selected.departure) - timeMinutes("19:53") < 10));
+  const transferFromBus =
+    slot.id === "v4-d2-return" && meta.trip_v4_skip_beipu !== "1"
+      ? transitPlan(meta)["v4-d2-to-zhudong"]
+      : undefined;
+  const transferGap =
+    transferFromBus && selected
+      ? timeMinutes(selected.departure) - timeMinutes(transferFromBus.arrival)
+      : null;
+  const viaHsr =
+    slot.id === "v4-d2-to-zhudong"
+      ? fallback.viaHsr.find((x) => x.bus === selected?.departure)
+      : null;
   return (
-    <section className="tv2-transit" aria-label={slot.title + "交通選擇"}>
-      <strong>{returning ? "北埔老街 → 竹東火車站" : "竹東 → 北埔老街"}</strong>
-      {now !== null && (
-        <p className="tv2-transit-next">
-          {next
-            ? "從 " +
-              clockLabel(now) +
-              " 起，假設步行 10 分鐘、候車預留 5 分鐘，下一班約 " +
-              next.leave +
-              "。"
-            : "依目前時間與 15 分鐘預留，所列班次已無合適選項。"}
+    <section className="tv2-transit" aria-label="交通班次選擇">
+      <div className="tv2-transit-title">
+        <strong>已排定的班次</strong>
+        <small>{slot.day === 1 ? "1/1" : slot.day === 2 ? "1/2" : "1/3"}</small>
+      </div>
+      {selected ? (
+        <JourneyLegs option={selected} />
+      ) : (
+        <p>前段抵達時間已無可銜接班次。請調整前段或改走備用路線。</p>
+      )}
+      {transferGap !== null && transferGap < 20 && (
+        <p className="tv2-transit-warning">
+          公車表定約 {transferFromBus?.arrival} 抵達竹東，至所選台鐵只有{" "}
+          {transferGap} 分鐘。若公車延誤，改搭後續班次。
         </p>
       )}
-      <div className="tv2-transit-options">
-        <strong>選擇上車時間</strong>
-        {buses.map((b) => (
+      {tight && (
+        <p className="tv2-transit-warning">
+          此班與前段銜接時間偏短，建議改搭下一班。
+        </p>
+      )}
+      {late && (
+        <p className="tv2-transit-warning">
+          依 {clockLabel(now!)} 現在時間，距發車不足 {reserve} 分鐘。
+          {suggested
+            ? "若尚未出發，可改搭下列班次。"
+            : "所列班次已無可預留時間的班次。"}
+        </p>
+      )}
+      {now !== null &&
+        (late || !selected) &&
+        suggested &&
+        suggested.id !== selected?.id && (
           <button
-            key={b.leave}
+            className="tv2-transit-recommend"
             disabled={busy}
-            aria-pressed={selected === b.leave}
-            onClick={() => onTarget(b.leave)}
+            onClick={() => onTarget(suggested.id)}
           >
-            {b.leave} → {b.arrive}
-            {"alternate" in b && b.alternate ? " · 5627" : " · 5700"}
-            {now !== null && minutes(b.leave) < now + walk + margin
-              ? " · 可能來不及"
-              : ""}
+            改搭 {suggested.departure} → {suggested.estimated ? "約 " : ""}
+            {suggested.arrival}（{suggested.legs.map((x) => x.line).join("、")}
+            ）
+          </button>
+        )}
+      <div className="tv2-transit-options">
+        {visible.map((x) => (
+          <button
+            key={x.id}
+            disabled={busy}
+            aria-pressed={selected?.id === x.id}
+            onClick={() => onTarget(x.id)}
+          >
+            <b>
+              {x.departure} → {x.estimated ? "約 " : ""}
+              {x.arrival}
+            </b>
+            <small>{x.legs.map((l) => l.line).join(" → ")}</small>
+            {now !== null && timeMinutes(x.departure) < now + reserve && (
+              <small>可能來不及</small>
+            )}
           </button>
         ))}
       </div>
-      {remaining !== null && (
-        <small>
-          {remaining < walk + margin
-            ? "所選班次距現在不足 15 分鐘預留。"
-            : "距所選班次約 " + remaining + " 分鐘，已含步行與候車預留。"}
-        </small>
+      {choices.length > visible.length && (
+        <button onClick={() => setAll(true)}>
+          顯示所有可接班次（{choices.length} 班）
+        </button>
+      )}
+      {all && <button onClick={() => setAll(false)}>收起班次</button>}
+      {slot.id === "v4-d2-outbound" && (
+        <details>
+          <summary>備用公車 5608</summary>
+          <p>新竹站 → 竹東高中／東寧市場，非竹東火車站。實際下車時間依路況。</p>
+          <p>
+            {fallback.fromHsinchu
+              .filter((x) => now === null || timeMinutes(x) >= now + 15)
+              .slice(0, 10)
+              .join("、")}
+          </p>
+          <a
+            href="https://www.taiwanbus.tw/eBUSPage/json/TimeTableAPIByWeek.aspx?RouteId=5608&SearchDate=2027%2F01%2F02"
+            target="_blank"
+            rel="noreferrer"
+          >
+            5608 官方班次 ↗
+          </a>
+        </details>
+      )}
+      {viaHsr && viaHsr.train && (
+        <details>
+          <summary>備用回市區路線 · 不經竹東轉車</summary>
+          <p>
+            同班 5700 北埔老街 {viaHsr.bus} → 高鐵新竹站約 {viaHsr.hsr}
+            ，步行通廊轉六家站。
+          </p>
+          <p>
+            台鐵 {viaHsr.train.train} 次　{viaHsr.train.departure} →{" "}
+            {viaHsr.train.arrival} 新竹。
+          </p>
+          <small>
+            這是備用路線，主行程仍沿竹東返回；請依公車實際到站時間選擇。
+          </small>
+        </details>
       )}
       <small>
-        站點時間為表定估計，假日北埔易塞車。步行時間為假設，請依位置調整並查看動態。
-      </small>
-      <small>
-        5627 11:20 週末班次由竹東站發車，預估車程 25
-        分鐘，請確認上車點與連假公告。
+        列車為旅遊日期官方班次。公車到站時間為估算，5627 另以約 25
+        分鐘估計；連假異動與延誤請留意。
       </small>
       <a
-        href="https://www.taiwanbus.tw/eBUSPage/json/TimeTableAPIByWeek.aspx?RouteId=5627"
+        href={selected?.source ?? schedules[slot.id]?.[0]?.source}
         target="_blank"
         rel="noreferrer"
       >
-        5627 班表 ↗
-      </a>
-      <a href={timetable} target="_blank" rel="noreferrer">
-        官方班表與公車動態 ↗
+        班表來源 ↗
       </a>
     </section>
   );

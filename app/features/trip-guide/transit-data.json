@@ -1,0 +1,1285 @@
+{
+  "v4-d2-outbound": [
+    {
+      "id": "05:02",
+      "departure": "05:02",
+      "arrival": "05:34",
+      "legs": [
+        {
+          "line": "1802 次",
+          "from": "新竹",
+          "to": "竹東",
+          "departure": "05:02",
+          "arrival": "05:34"
+        }
+      ],
+      "source": "https://tip.railway.gov.tw/tra-tip-web/tip/tip001/tip112/querybystationblank?rideDate=2027/01/02&station=1210-新竹",
+      "kind": "rail"
+    },
+    {
+      "id": "06:29",
+      "departure": "06:29",
+      "arrival": "07:06",
+      "legs": [
+        {
+          "line": "1704 次",
+          "from": "新竹",
+          "to": "竹中",
+          "departure": "06:29",
+          "arrival": "06:42"
+        },
+        {
+          "line": "1804 次",
+          "from": "竹中",
+          "to": "竹東",
+          "departure": "06:51",
+          "arrival": "07:06"
+        }
+      ],
+      "source": "https://tip.railway.gov.tw/tra-tip-web/tip/tip001/tip112/querybystationblank?rideDate=2027/01/02&station=1210-新竹",
+      "kind": "rail"
+    },
+    {
+      "id": "06:34",
+      "departure": "06:34",
+      "arrival": "07:06",
+      "legs": [
+        {
+          "line": "1804 次",
+          "from": "新竹",
+          "to": "竹東",
+          "departure": "06:34",
+          "arrival": "07:06"
+        }
+      ],
+      "source": "https://tip.railway.gov.tw/tra-tip-web/tip/tip001/tip112/querybystationblank?rideDate=2027/01/02&station=1210-新竹",
+      "kind": "rail"
+    },
+    {
+      "id": "07:34",
+      "departure": "07:34",
+      "arrival": "08:13",
+      "legs": [
+        {
+          "line": "1708 次",
+          "from": "新竹",
+          "to": "竹中",
+          "departure": "07:34",
+          "arrival": "07:47"
+        },
+        {
+          "line": "1806 次",
+          "from": "竹中",
+          "to": "竹東",
+          "departure": "07:58",
+          "arrival": "08:13"
+        }
+      ],
+      "source": "https://tip.railway.gov.tw/tra-tip-web/tip/tip001/tip112/querybystationblank?rideDate=2027/01/02&station=1210-新竹",
+      "kind": "rail"
+    },
+    {
+      "id": "07:41",
+      "departure": "07:41",
+      "arrival": "08:13",
+      "legs": [
+        {
+          "line": "1806 次",
+          "from": "新竹",
+          "to": "竹東",
+          "departure": "07:41",
+          "arrival": "08:13"
+        }
+      ],
+      "source": "https://tip.railway.gov.tw/tra-tip-web/tip/tip001/tip112/querybystationblank?rideDate=2027/01/02&station=1210-新竹",
+      "kind": "rail"
+    },
+    {
+      "id": "08:08",
+      "departure": "08:08",
+      "arrival": "09:02",
+      "legs": [
+        {
+          "line": "1790 次",
+          "from": "新竹",
+          "to": "竹中",
+          "departure": "08:08",
+          "arrival": "08:21"
+        },
+        {
+          "line": "1808 次",
+          "from": "竹中",
+          "to": "竹東",
+          "departure": "08:47",
+          "arrival": "09:02"
+        }
+      ],
+      "source": "https://tip.railway.gov.tw/tra-tip-web/tip/tip001/tip112/querybystationblank?rideDate=2027/01/02&station=1210-新竹",
+      "kind": "rail"
+    },
+    {
+      "id": "08:30",
+      "departure": "08:30",
+      "arrival": "09:02",
+      "legs": [
+        {
+          "line": "1714 次",
+          "from": "新竹",
+          "to": "竹中",
+          "departure": "08:30",
+          "arrival": "08:43"
+        },
+        {
+          "line": "1808 次",
+          "from": "竹中",
+          "to": "竹東",
+          "departure": "08:47",
+          "arrival": "09:02"
+        }
+      ],
+      "source": "https://tip.railway.gov.tw/tra-tip-web/tip/tip001/tip112/querybystationblank?rideDate=2027/01/02&station=1210-新竹",
+      "kind": "rail"
+    },
+    {
+      "id": "09:09",
+      "departure": "09:09",
+      "arrival": "10:07",
+      "legs": [
+        {
+          "line": "1792 次",
+          "from": "新竹",
+          "to": "竹中",
+          "departure": "09:09",
+          "arrival": "09:22"
+        },
+        {
+          "line": "1812 次",
+          "from": "竹中",
+          "to": "竹東",
+          "departure": "09:52",
+          "arrival": "10:07"
+        }
+      ],
+      "source": "https://tip.railway.gov.tw/tra-tip-web/tip/tip001/tip112/querybystationblank?rideDate=2027/01/02&station=1210-新竹",
+      "kind": "rail"
+    },
+    {
+      "id": "09:29",
+      "departure": "09:29",
+      "arrival": "10:07",
+      "legs": [
+        {
+          "line": "1718 次",
+          "from": "新竹",
+          "to": "竹中",
+          "departure": "09:29",
+          "arrival": "09:42"
+        },
+        {
+          "line": "1812 次",
+          "from": "竹中",
+          "to": "竹東",
+          "departure": "09:52",
+          "arrival": "10:07"
+        }
+      ],
+      "source": "https://tip.railway.gov.tw/tra-tip-web/tip/tip001/tip112/querybystationblank?rideDate=2027/01/02&station=1210-新竹",
+      "kind": "rail"
+    },
+    {
+      "id": "10:29",
+      "departure": "10:29",
+      "arrival": "11:07",
+      "legs": [
+        {
+          "line": "1724 次",
+          "from": "新竹",
+          "to": "竹中",
+          "departure": "10:29",
+          "arrival": "10:42"
+        },
+        {
+          "line": "1814 次",
+          "from": "竹中",
+          "to": "竹東",
+          "departure": "10:52",
+          "arrival": "11:07"
+        }
+      ],
+      "source": "https://tip.railway.gov.tw/tra-tip-web/tip/tip001/tip112/querybystationblank?rideDate=2027/01/02&station=1210-新竹",
+      "kind": "rail"
+    },
+    {
+      "id": "11:29",
+      "departure": "11:29",
+      "arrival": "12:07",
+      "legs": [
+        {
+          "line": "1728 次",
+          "from": "新竹",
+          "to": "竹中",
+          "departure": "11:29",
+          "arrival": "11:42"
+        },
+        {
+          "line": "1816 次",
+          "from": "竹中",
+          "to": "竹東",
+          "departure": "11:52",
+          "arrival": "12:07"
+        }
+      ],
+      "source": "https://tip.railway.gov.tw/tra-tip-web/tip/tip001/tip112/querybystationblank?rideDate=2027/01/02&station=1210-新竹",
+      "kind": "rail"
+    },
+    {
+      "id": "12:29",
+      "departure": "12:29",
+      "arrival": "13:07",
+      "legs": [
+        {
+          "line": "1734 次",
+          "from": "新竹",
+          "to": "竹中",
+          "departure": "12:29",
+          "arrival": "12:42"
+        },
+        {
+          "line": "1818 次",
+          "from": "竹中",
+          "to": "竹東",
+          "departure": "12:52",
+          "arrival": "13:07"
+        }
+      ],
+      "source": "https://tip.railway.gov.tw/tra-tip-web/tip/tip001/tip112/querybystationblank?rideDate=2027/01/02&station=1210-新竹",
+      "kind": "rail"
+    },
+    {
+      "id": "13:29",
+      "departure": "13:29",
+      "arrival": "14:07",
+      "legs": [
+        {
+          "line": "1738 次",
+          "from": "新竹",
+          "to": "竹中",
+          "departure": "13:29",
+          "arrival": "13:42"
+        },
+        {
+          "line": "1822 次",
+          "from": "竹中",
+          "to": "竹東",
+          "departure": "13:52",
+          "arrival": "14:07"
+        }
+      ],
+      "source": "https://tip.railway.gov.tw/tra-tip-web/tip/tip001/tip112/querybystationblank?rideDate=2027/01/02&station=1210-新竹",
+      "kind": "rail"
+    },
+    {
+      "id": "14:29",
+      "departure": "14:29",
+      "arrival": "15:07",
+      "legs": [
+        {
+          "line": "1744 次",
+          "from": "新竹",
+          "to": "竹中",
+          "departure": "14:29",
+          "arrival": "14:42"
+        },
+        {
+          "line": "1824 次",
+          "from": "竹中",
+          "to": "竹東",
+          "departure": "14:52",
+          "arrival": "15:07"
+        }
+      ],
+      "source": "https://tip.railway.gov.tw/tra-tip-web/tip/tip001/tip112/querybystationblank?rideDate=2027/01/02&station=1210-新竹",
+      "kind": "rail"
+    },
+    {
+      "id": "15:29",
+      "departure": "15:29",
+      "arrival": "16:07",
+      "legs": [
+        {
+          "line": "1748 次",
+          "from": "新竹",
+          "to": "竹中",
+          "departure": "15:29",
+          "arrival": "15:42"
+        },
+        {
+          "line": "1826 次",
+          "from": "竹中",
+          "to": "竹東",
+          "departure": "15:52",
+          "arrival": "16:07"
+        }
+      ],
+      "source": "https://tip.railway.gov.tw/tra-tip-web/tip/tip001/tip112/querybystationblank?rideDate=2027/01/02&station=1210-新竹",
+      "kind": "rail"
+    },
+    {
+      "id": "16:29",
+      "departure": "16:29",
+      "arrival": "17:07",
+      "legs": [
+        {
+          "line": "1754 次",
+          "from": "新竹",
+          "to": "竹中",
+          "departure": "16:29",
+          "arrival": "16:42"
+        },
+        {
+          "line": "1828 次",
+          "from": "竹中",
+          "to": "竹東",
+          "departure": "16:52",
+          "arrival": "17:07"
+        }
+      ],
+      "source": "https://tip.railway.gov.tw/tra-tip-web/tip/tip001/tip112/querybystationblank?rideDate=2027/01/02&station=1210-新竹",
+      "kind": "rail"
+    },
+    {
+      "id": "17:14",
+      "departure": "17:14",
+      "arrival": "18:08",
+      "legs": [
+        {
+          "line": "1794 次",
+          "from": "新竹",
+          "to": "竹中",
+          "departure": "17:14",
+          "arrival": "17:28"
+        },
+        {
+          "line": "1832 次",
+          "from": "竹中",
+          "to": "竹東",
+          "departure": "17:53",
+          "arrival": "18:08"
+        }
+      ],
+      "source": "https://tip.railway.gov.tw/tra-tip-web/tip/tip001/tip112/querybystationblank?rideDate=2027/01/02&station=1210-新竹",
+      "kind": "rail"
+    },
+    {
+      "id": "17:29",
+      "departure": "17:29",
+      "arrival": "18:08",
+      "legs": [
+        {
+          "line": "1758 次",
+          "from": "新竹",
+          "to": "竹中",
+          "departure": "17:29",
+          "arrival": "17:42"
+        },
+        {
+          "line": "1832 次",
+          "from": "竹中",
+          "to": "竹東",
+          "departure": "17:53",
+          "arrival": "18:08"
+        }
+      ],
+      "source": "https://tip.railway.gov.tw/tra-tip-web/tip/tip001/tip112/querybystationblank?rideDate=2027/01/02&station=1210-新竹",
+      "kind": "rail"
+    },
+    {
+      "id": "18:14",
+      "departure": "18:14",
+      "arrival": "19:07",
+      "legs": [
+        {
+          "line": "1796 次",
+          "from": "新竹",
+          "to": "竹中",
+          "departure": "18:14",
+          "arrival": "18:28"
+        },
+        {
+          "line": "1836 次",
+          "from": "竹中",
+          "to": "竹東",
+          "departure": "18:52",
+          "arrival": "19:07"
+        }
+      ],
+      "source": "https://tip.railway.gov.tw/tra-tip-web/tip/tip001/tip112/querybystationblank?rideDate=2027/01/02&station=1210-新竹",
+      "kind": "rail"
+    },
+    {
+      "id": "18:29",
+      "departure": "18:29",
+      "arrival": "19:07",
+      "legs": [
+        {
+          "line": "1764 次",
+          "from": "新竹",
+          "to": "竹中",
+          "departure": "18:29",
+          "arrival": "18:42"
+        },
+        {
+          "line": "1836 次",
+          "from": "竹中",
+          "to": "竹東",
+          "departure": "18:52",
+          "arrival": "19:07"
+        }
+      ],
+      "source": "https://tip.railway.gov.tw/tra-tip-web/tip/tip001/tip112/querybystationblank?rideDate=2027/01/02&station=1210-新竹",
+      "kind": "rail"
+    },
+    {
+      "id": "19:14",
+      "departure": "19:14",
+      "arrival": "20:07",
+      "legs": [
+        {
+          "line": "1798 次",
+          "from": "新竹",
+          "to": "竹中",
+          "departure": "19:14",
+          "arrival": "19:28"
+        },
+        {
+          "line": "1838 次",
+          "from": "竹中",
+          "to": "竹東",
+          "departure": "19:52",
+          "arrival": "20:07"
+        }
+      ],
+      "source": "https://tip.railway.gov.tw/tra-tip-web/tip/tip001/tip112/querybystationblank?rideDate=2027/01/02&station=1210-新竹",
+      "kind": "rail"
+    },
+    {
+      "id": "19:29",
+      "departure": "19:29",
+      "arrival": "20:07",
+      "legs": [
+        {
+          "line": "1768 次",
+          "from": "新竹",
+          "to": "竹中",
+          "departure": "19:29",
+          "arrival": "19:42"
+        },
+        {
+          "line": "1838 次",
+          "from": "竹中",
+          "to": "竹東",
+          "departure": "19:52",
+          "arrival": "20:07"
+        }
+      ],
+      "source": "https://tip.railway.gov.tw/tra-tip-web/tip/tip001/tip112/querybystationblank?rideDate=2027/01/02&station=1210-新竹",
+      "kind": "rail"
+    },
+    {
+      "id": "21:29",
+      "departure": "21:29",
+      "arrival": "22:07",
+      "legs": [
+        {
+          "line": "1778 次",
+          "from": "新竹",
+          "to": "竹中",
+          "departure": "21:29",
+          "arrival": "21:42"
+        },
+        {
+          "line": "1842 次",
+          "from": "竹中",
+          "to": "竹東",
+          "departure": "21:52",
+          "arrival": "22:07"
+        }
+      ],
+      "source": "https://tip.railway.gov.tw/tra-tip-web/tip/tip001/tip112/querybystationblank?rideDate=2027/01/02&station=1210-新竹",
+      "kind": "rail"
+    },
+    {
+      "id": "21:35",
+      "departure": "21:35",
+      "arrival": "22:07",
+      "legs": [
+        {
+          "line": "1842 次",
+          "from": "新竹",
+          "to": "竹東",
+          "departure": "21:35",
+          "arrival": "22:07"
+        }
+      ],
+      "source": "https://tip.railway.gov.tw/tra-tip-web/tip/tip001/tip112/querybystationblank?rideDate=2027/01/02&station=1210-新竹",
+      "kind": "rail"
+    },
+    {
+      "id": "22:29",
+      "departure": "22:29",
+      "arrival": "23:07",
+      "legs": [
+        {
+          "line": "1784 次",
+          "from": "新竹",
+          "to": "竹中",
+          "departure": "22:29",
+          "arrival": "22:42"
+        },
+        {
+          "line": "1844 次",
+          "from": "竹中",
+          "to": "竹東",
+          "departure": "22:52",
+          "arrival": "23:07"
+        }
+      ],
+      "source": "https://tip.railway.gov.tw/tra-tip-web/tip/tip001/tip112/querybystationblank?rideDate=2027/01/02&station=1210-新竹",
+      "kind": "rail"
+    },
+    {
+      "id": "22:35",
+      "departure": "22:35",
+      "arrival": "23:07",
+      "legs": [
+        {
+          "line": "1844 次",
+          "from": "新竹",
+          "to": "竹東",
+          "departure": "22:35",
+          "arrival": "23:07"
+        }
+      ],
+      "source": "https://tip.railway.gov.tw/tra-tip-web/tip/tip001/tip112/querybystationblank?rideDate=2027/01/02&station=1210-新竹",
+      "kind": "rail"
+    }
+  ],
+  "v4-d2-return": [
+    {
+      "id": "05:45",
+      "departure": "05:45",
+      "arrival": "06:17",
+      "legs": [
+        {
+          "line": "1801 次",
+          "from": "竹東",
+          "to": "新竹",
+          "departure": "05:45",
+          "arrival": "06:17"
+        }
+      ],
+      "source": "https://tip.railway.gov.tw/tra-tip-web/tip/tip001/tip112/querybystationblank?rideDate=2027/01/02&station=1203-竹東",
+      "kind": "rail"
+    },
+    {
+      "id": "06:30",
+      "departure": "06:30",
+      "arrival": "07:02",
+      "legs": [
+        {
+          "line": "1803 次",
+          "from": "竹東",
+          "to": "新竹",
+          "departure": "06:30",
+          "arrival": "07:02"
+        }
+      ],
+      "source": "https://tip.railway.gov.tw/tra-tip-web/tip/tip001/tip112/querybystationblank?rideDate=2027/01/02&station=1203-竹東",
+      "kind": "rail"
+    },
+    {
+      "id": "08:16",
+      "departure": "08:16",
+      "arrival": "08:55",
+      "legs": [
+        {
+          "line": "1805 次",
+          "from": "竹東",
+          "to": "竹中",
+          "departure": "08:16",
+          "arrival": "08:31"
+        },
+        {
+          "line": "1789 次",
+          "from": "竹中",
+          "to": "新竹",
+          "departure": "08:41",
+          "arrival": "08:55"
+        }
+      ],
+      "source": "https://tip.railway.gov.tw/tra-tip-web/tip/tip001/tip112/querybystationblank?rideDate=2027/01/02&station=1203-竹東",
+      "kind": "rail"
+    },
+    {
+      "id": "09:12",
+      "departure": "09:12",
+      "arrival": "09:48",
+      "legs": [
+        {
+          "line": "1807 次",
+          "from": "竹東",
+          "to": "竹中",
+          "departure": "09:12",
+          "arrival": "09:27"
+        },
+        {
+          "line": "1715 次",
+          "from": "竹中",
+          "to": "新竹",
+          "departure": "09:34",
+          "arrival": "09:48"
+        }
+      ],
+      "source": "https://tip.railway.gov.tw/tra-tip-web/tip/tip001/tip112/querybystationblank?rideDate=2027/01/02&station=1203-竹東",
+      "kind": "rail"
+    },
+    {
+      "id": "10:12",
+      "departure": "10:12",
+      "arrival": "10:48",
+      "legs": [
+        {
+          "line": "1811 次",
+          "from": "竹東",
+          "to": "竹中",
+          "departure": "10:12",
+          "arrival": "10:27"
+        },
+        {
+          "line": "1721 次",
+          "from": "竹中",
+          "to": "新竹",
+          "departure": "10:34",
+          "arrival": "10:48"
+        }
+      ],
+      "source": "https://tip.railway.gov.tw/tra-tip-web/tip/tip001/tip112/querybystationblank?rideDate=2027/01/02&station=1203-竹東",
+      "kind": "rail"
+    },
+    {
+      "id": "11:12",
+      "departure": "11:12",
+      "arrival": "11:48",
+      "legs": [
+        {
+          "line": "1813 次",
+          "from": "竹東",
+          "to": "竹中",
+          "departure": "11:12",
+          "arrival": "11:27"
+        },
+        {
+          "line": "1725 次",
+          "from": "竹中",
+          "to": "新竹",
+          "departure": "11:34",
+          "arrival": "11:48"
+        }
+      ],
+      "source": "https://tip.railway.gov.tw/tra-tip-web/tip/tip001/tip112/querybystationblank?rideDate=2027/01/02&station=1203-竹東",
+      "kind": "rail"
+    },
+    {
+      "id": "12:12",
+      "departure": "12:12",
+      "arrival": "12:48",
+      "legs": [
+        {
+          "line": "1815 次",
+          "from": "竹東",
+          "to": "竹中",
+          "departure": "12:12",
+          "arrival": "12:27"
+        },
+        {
+          "line": "1731 次",
+          "from": "竹中",
+          "to": "新竹",
+          "departure": "12:34",
+          "arrival": "12:48"
+        }
+      ],
+      "source": "https://tip.railway.gov.tw/tra-tip-web/tip/tip001/tip112/querybystationblank?rideDate=2027/01/02&station=1203-竹東",
+      "kind": "rail"
+    },
+    {
+      "id": "13:12",
+      "departure": "13:12",
+      "arrival": "13:48",
+      "legs": [
+        {
+          "line": "1819 次",
+          "from": "竹東",
+          "to": "竹中",
+          "departure": "13:12",
+          "arrival": "13:27"
+        },
+        {
+          "line": "1735 次",
+          "from": "竹中",
+          "to": "新竹",
+          "departure": "13:34",
+          "arrival": "13:48"
+        }
+      ],
+      "source": "https://tip.railway.gov.tw/tra-tip-web/tip/tip001/tip112/querybystationblank?rideDate=2027/01/02&station=1203-竹東",
+      "kind": "rail"
+    },
+    {
+      "id": "14:12",
+      "departure": "14:12",
+      "arrival": "14:48",
+      "legs": [
+        {
+          "line": "1821 次",
+          "from": "竹東",
+          "to": "竹中",
+          "departure": "14:12",
+          "arrival": "14:27"
+        },
+        {
+          "line": "1741 次",
+          "from": "竹中",
+          "to": "新竹",
+          "departure": "14:34",
+          "arrival": "14:48"
+        }
+      ],
+      "source": "https://tip.railway.gov.tw/tra-tip-web/tip/tip001/tip112/querybystationblank?rideDate=2027/01/02&station=1203-竹東",
+      "kind": "rail"
+    },
+    {
+      "id": "15:12",
+      "departure": "15:12",
+      "arrival": "15:48",
+      "legs": [
+        {
+          "line": "1823 次",
+          "from": "竹東",
+          "to": "竹中",
+          "departure": "15:12",
+          "arrival": "15:27"
+        },
+        {
+          "line": "1745 次",
+          "from": "竹中",
+          "to": "新竹",
+          "departure": "15:34",
+          "arrival": "15:48"
+        }
+      ],
+      "source": "https://tip.railway.gov.tw/tra-tip-web/tip/tip001/tip112/querybystationblank?rideDate=2027/01/02&station=1203-竹東",
+      "kind": "rail"
+    },
+    {
+      "id": "16:12",
+      "departure": "16:12",
+      "arrival": "16:48",
+      "legs": [
+        {
+          "line": "1825 次",
+          "from": "竹東",
+          "to": "竹中",
+          "departure": "16:12",
+          "arrival": "16:27"
+        },
+        {
+          "line": "1751 次",
+          "from": "竹中",
+          "to": "新竹",
+          "departure": "16:34",
+          "arrival": "16:48"
+        }
+      ],
+      "source": "https://tip.railway.gov.tw/tra-tip-web/tip/tip001/tip112/querybystationblank?rideDate=2027/01/02&station=1203-竹東",
+      "kind": "rail"
+    },
+    {
+      "id": "17:12",
+      "departure": "17:12",
+      "arrival": "17:48",
+      "legs": [
+        {
+          "line": "1827 次",
+          "from": "竹東",
+          "to": "竹中",
+          "departure": "17:12",
+          "arrival": "17:27"
+        },
+        {
+          "line": "1755 次",
+          "from": "竹中",
+          "to": "新竹",
+          "departure": "17:34",
+          "arrival": "17:48"
+        }
+      ],
+      "source": "https://tip.railway.gov.tw/tra-tip-web/tip/tip001/tip112/querybystationblank?rideDate=2027/01/02&station=1203-竹東",
+      "kind": "rail"
+    },
+    {
+      "id": "18:12",
+      "departure": "18:12",
+      "arrival": "18:48",
+      "legs": [
+        {
+          "line": "1833 次",
+          "from": "竹東",
+          "to": "竹中",
+          "departure": "18:12",
+          "arrival": "18:27"
+        },
+        {
+          "line": "1761 次",
+          "from": "竹中",
+          "to": "新竹",
+          "departure": "18:34",
+          "arrival": "18:48"
+        }
+      ],
+      "source": "https://tip.railway.gov.tw/tra-tip-web/tip/tip001/tip112/querybystationblank?rideDate=2027/01/02&station=1203-竹東",
+      "kind": "rail"
+    },
+    {
+      "id": "19:12",
+      "departure": "19:12",
+      "arrival": "19:48",
+      "legs": [
+        {
+          "line": "1835 次",
+          "from": "竹東",
+          "to": "竹中",
+          "departure": "19:12",
+          "arrival": "19:27"
+        },
+        {
+          "line": "1765 次",
+          "from": "竹中",
+          "to": "新竹",
+          "departure": "19:34",
+          "arrival": "19:48"
+        }
+      ],
+      "source": "https://tip.railway.gov.tw/tra-tip-web/tip/tip001/tip112/querybystationblank?rideDate=2027/01/02&station=1203-竹東",
+      "kind": "rail"
+    },
+    {
+      "id": "20:12",
+      "departure": "20:12",
+      "arrival": "20:43",
+      "legs": [
+        {
+          "line": "1839 次",
+          "from": "竹東",
+          "to": "新竹",
+          "departure": "20:12",
+          "arrival": "20:43"
+        }
+      ],
+      "source": "https://tip.railway.gov.tw/tra-tip-web/tip/tip001/tip112/querybystationblank?rideDate=2027/01/02&station=1203-竹東",
+      "kind": "rail"
+    },
+    {
+      "id": "21:12",
+      "departure": "21:12",
+      "arrival": "21:43",
+      "legs": [
+        {
+          "line": "1841 次",
+          "from": "竹東",
+          "to": "新竹",
+          "departure": "21:12",
+          "arrival": "21:43"
+        }
+      ],
+      "source": "https://tip.railway.gov.tw/tra-tip-web/tip/tip001/tip112/querybystationblank?rideDate=2027/01/02&station=1203-竹東",
+      "kind": "rail"
+    },
+    {
+      "id": "23:12",
+      "departure": "23:12",
+      "arrival": "23:43",
+      "legs": [
+        {
+          "line": "1843 次",
+          "from": "竹東",
+          "to": "新竹",
+          "departure": "23:12",
+          "arrival": "23:43"
+        }
+      ],
+      "source": "https://tip.railway.gov.tw/tra-tip-web/tip/tip001/tip112/querybystationblank?rideDate=2027/01/02&station=1203-竹東",
+      "kind": "rail"
+    }
+  ],
+  "v4-d2-to-beipu": [
+    {
+      "id": "08:52",
+      "departure": "08:52",
+      "arrival": "09:06",
+      "kind": "bus",
+      "estimated": true,
+      "legs": [
+        {
+          "line": "5700 獅山線",
+          "from": "竹東火車站",
+          "to": "北埔老街",
+          "departure": "08:52",
+          "arrival": "09:06"
+        }
+      ],
+      "source": "https://www.taiwantrip.com.tw/Frontend/Route/Schedule?routeId=R0003"
+    },
+    {
+      "id": "09:50",
+      "departure": "09:50",
+      "arrival": "10:04",
+      "kind": "bus",
+      "estimated": true,
+      "legs": [
+        {
+          "line": "5700 獅山線",
+          "from": "竹東火車站",
+          "to": "北埔老街",
+          "departure": "09:50",
+          "arrival": "10:04"
+        }
+      ],
+      "source": "https://www.taiwantrip.com.tw/Frontend/Route/Schedule?routeId=R0003"
+    },
+    {
+      "id": "10:50",
+      "departure": "10:50",
+      "arrival": "11:04",
+      "kind": "bus",
+      "estimated": true,
+      "legs": [
+        {
+          "line": "5700 獅山線",
+          "from": "竹東火車站",
+          "to": "北埔老街",
+          "departure": "10:50",
+          "arrival": "11:04"
+        }
+      ],
+      "source": "https://www.taiwantrip.com.tw/Frontend/Route/Schedule?routeId=R0003"
+    },
+    {
+      "id": "11:20",
+      "departure": "11:20",
+      "arrival": "11:45",
+      "kind": "bus",
+      "estimated": true,
+      "legs": [
+        {
+          "line": "5627 客運",
+          "from": "竹東客運站",
+          "to": "北埔站",
+          "departure": "11:20",
+          "arrival": "11:45"
+        }
+      ],
+      "source": "https://www.taiwanbus.tw/eBUSPage/json/TimeTableAPIByWeek.aspx?RouteId=5627&SearchDate=2027%2F01%2F02"
+    },
+    {
+      "id": "12:50",
+      "departure": "12:50",
+      "arrival": "13:04",
+      "kind": "bus",
+      "estimated": true,
+      "legs": [
+        {
+          "line": "5700 獅山線",
+          "from": "竹東火車站",
+          "to": "北埔老街",
+          "departure": "12:50",
+          "arrival": "13:04"
+        }
+      ],
+      "source": "https://www.taiwantrip.com.tw/Frontend/Route/Schedule?routeId=R0003"
+    },
+    {
+      "id": "13:00",
+      "departure": "13:00",
+      "arrival": "13:25",
+      "kind": "bus",
+      "estimated": true,
+      "legs": [
+        {
+          "line": "5627 客運",
+          "from": "竹東客運站",
+          "to": "北埔站",
+          "departure": "13:00",
+          "arrival": "13:25"
+        }
+      ],
+      "source": "https://www.taiwanbus.tw/eBUSPage/json/TimeTableAPIByWeek.aspx?RouteId=5627&SearchDate=2027%2F01%2F02"
+    },
+    {
+      "id": "13:50",
+      "departure": "13:50",
+      "arrival": "14:04",
+      "kind": "bus",
+      "estimated": true,
+      "legs": [
+        {
+          "line": "5700 獅山線",
+          "from": "竹東火車站",
+          "to": "北埔老街",
+          "departure": "13:50",
+          "arrival": "14:04"
+        }
+      ],
+      "source": "https://www.taiwantrip.com.tw/Frontend/Route/Schedule?routeId=R0003"
+    },
+    {
+      "id": "14:50",
+      "departure": "14:50",
+      "arrival": "15:04",
+      "kind": "bus",
+      "estimated": true,
+      "legs": [
+        {
+          "line": "5700 獅山線",
+          "from": "竹東火車站",
+          "to": "北埔老街",
+          "departure": "14:50",
+          "arrival": "15:04"
+        }
+      ],
+      "source": "https://www.taiwantrip.com.tw/Frontend/Route/Schedule?routeId=R0003"
+    },
+    {
+      "id": "15:50",
+      "departure": "15:50",
+      "arrival": "16:04",
+      "kind": "bus",
+      "estimated": true,
+      "legs": [
+        {
+          "line": "5700 獅山線",
+          "from": "竹東火車站",
+          "to": "北埔老街",
+          "departure": "15:50",
+          "arrival": "16:04"
+        }
+      ],
+      "source": "https://www.taiwantrip.com.tw/Frontend/Route/Schedule?routeId=R0003"
+    }
+  ],
+  "v4-d2-to-zhudong": [
+    {
+      "id": "09:45",
+      "departure": "09:45",
+      "arrival": "10:02",
+      "kind": "bus",
+      "estimated": true,
+      "legs": [
+        {
+          "line": "5700 獅山線",
+          "from": "北埔老街",
+          "to": "竹東火車站",
+          "departure": "09:45",
+          "arrival": "10:02"
+        }
+      ],
+      "source": "https://www.taiwantrip.com.tw/Frontend/Route/Schedule?routeId=R0003"
+    },
+    {
+      "id": "10:45",
+      "departure": "10:45",
+      "arrival": "11:02",
+      "kind": "bus",
+      "estimated": true,
+      "legs": [
+        {
+          "line": "5700 獅山線",
+          "from": "北埔老街",
+          "to": "竹東火車站",
+          "departure": "10:45",
+          "arrival": "11:02"
+        }
+      ],
+      "source": "https://www.taiwantrip.com.tw/Frontend/Route/Schedule?routeId=R0003"
+    },
+    {
+      "id": "11:45",
+      "departure": "11:45",
+      "arrival": "12:02",
+      "kind": "bus",
+      "estimated": true,
+      "legs": [
+        {
+          "line": "5700 獅山線",
+          "from": "北埔老街",
+          "to": "竹東火車站",
+          "departure": "11:45",
+          "arrival": "12:02"
+        }
+      ],
+      "source": "https://www.taiwantrip.com.tw/Frontend/Route/Schedule?routeId=R0003"
+    },
+    {
+      "id": "13:45",
+      "departure": "13:45",
+      "arrival": "14:02",
+      "kind": "bus",
+      "estimated": true,
+      "legs": [
+        {
+          "line": "5700 獅山線",
+          "from": "北埔老街",
+          "to": "竹東火車站",
+          "departure": "13:45",
+          "arrival": "14:02"
+        }
+      ],
+      "source": "https://www.taiwantrip.com.tw/Frontend/Route/Schedule?routeId=R0003"
+    },
+    {
+      "id": "14:45",
+      "departure": "14:45",
+      "arrival": "15:02",
+      "kind": "bus",
+      "estimated": true,
+      "legs": [
+        {
+          "line": "5700 獅山線",
+          "from": "北埔老街",
+          "to": "竹東火車站",
+          "departure": "14:45",
+          "arrival": "15:02"
+        }
+      ],
+      "source": "https://www.taiwantrip.com.tw/Frontend/Route/Schedule?routeId=R0003"
+    },
+    {
+      "id": "15:45",
+      "departure": "15:45",
+      "arrival": "16:02",
+      "kind": "bus",
+      "estimated": true,
+      "legs": [
+        {
+          "line": "5700 獅山線",
+          "from": "北埔老街",
+          "to": "竹東火車站",
+          "departure": "15:45",
+          "arrival": "16:02"
+        }
+      ],
+      "source": "https://www.taiwantrip.com.tw/Frontend/Route/Schedule?routeId=R0003"
+    },
+    {
+      "id": "17:15",
+      "departure": "17:15",
+      "arrival": "17:32",
+      "kind": "bus",
+      "estimated": true,
+      "legs": [
+        {
+          "line": "5700 獅山線",
+          "from": "北埔老街",
+          "to": "竹東火車站",
+          "departure": "17:15",
+          "arrival": "17:32"
+        }
+      ],
+      "source": "https://www.taiwantrip.com.tw/Frontend/Route/Schedule?routeId=R0003"
+    }
+  ],
+  "d1-02": [
+    {
+      "id": "13:29",
+      "departure": "13:29",
+      "arrival": "13:48",
+      "kind": "rail",
+      "legs": [
+        {
+          "line": "1735 次",
+          "from": "六家",
+          "to": "新竹",
+          "departure": "13:29",
+          "arrival": "13:48"
+        }
+      ],
+      "source": "https://tip.railway.gov.tw/tra-tip-web/tip/tip001/tip112/querybytrainno?rideDate=2027/01/01&trainNo=1735"
+    },
+    {
+      "id": "14:02",
+      "departure": "14:02",
+      "arrival": "14:21",
+      "kind": "rail",
+      "legs": [
+        {
+          "line": "1737 次",
+          "from": "六家",
+          "to": "新竹",
+          "departure": "14:02",
+          "arrival": "14:21"
+        }
+      ],
+      "source": "https://tip.railway.gov.tw/tra-tip-web/tip/tip001/tip112/querybytrainno?rideDate=2027/01/01&trainNo=1737"
+    },
+    {
+      "id": "14:29",
+      "departure": "14:29",
+      "arrival": "14:48",
+      "kind": "rail",
+      "legs": [
+        {
+          "line": "1741 次",
+          "from": "六家",
+          "to": "新竹",
+          "departure": "14:29",
+          "arrival": "14:48"
+        }
+      ],
+      "source": "https://tip.railway.gov.tw/tra-tip-web/tip/tip001/tip112/querybytrainno?rideDate=2027/01/01&trainNo=1741"
+    }
+  ],
+  "v4-d3-return": [
+    {
+      "id": "19:56",
+      "departure": "19:56",
+      "arrival": "20:15",
+      "kind": "rail",
+      "legs": [
+        {
+          "line": "1772 次",
+          "from": "新竹",
+          "to": "六家",
+          "departure": "19:56",
+          "arrival": "20:15"
+        }
+      ],
+      "source": "https://tip.railway.gov.tw/tra-tip-web/tip/tip001/tip112/querybytrainno?rideDate=2027/01/03&trainNo=1772"
+    },
+    {
+      "id": "20:29",
+      "departure": "20:29",
+      "arrival": "20:48",
+      "kind": "rail",
+      "legs": [
+        {
+          "line": "1774 次",
+          "from": "新竹",
+          "to": "六家",
+          "departure": "20:29",
+          "arrival": "20:48"
+        }
+      ],
+      "source": "https://tip.railway.gov.tw/tra-tip-web/tip/tip001/tip112/querybytrainno?rideDate=2027/01/03&trainNo=1774"
+    }
+  ]
+}

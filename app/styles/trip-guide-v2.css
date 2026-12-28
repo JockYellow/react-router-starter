@@ -717,3 +717,207 @@
 .tv2-explore-groups button strong {
   font-size: 16px;
 }
+.tv2-preview-time {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  background: #f1f2e8;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 6px 10px;
+  margin: 8px 0;
+}
+.tv2-preview-time label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+}
+.tv2-preview-time input {
+  min-width: 90px;
+  color: var(--green);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: #fffefa;
+  min-height: 44px;
+  padding: 6px;
+  font-size: 16px;
+}
+.tv2-journey-clock {
+  background: #e9eee2;
+  border: 1px solid #c8d7c4;
+  border-radius: 12px;
+  padding: 7px 9px;
+  margin: 6px 0 0;
+}
+.tv2-clock-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 4px;
+  font-size: 13px;
+}
+.tv2-clock-head span {
+  display: flex;
+  gap: 5px;
+  align-items: center;
+}
+.tv2-clock-head button {
+  min-height: 30px;
+  font-size: 12px;
+  padding: 3px;
+}
+.tv2 .tv2-clock-target {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  text-align: left;
+  gap: 8px;
+  background: #fffcf4;
+  border-radius: 9px;
+  padding: 7px 9px;
+  margin-top: 4px;
+}
+.tv2-clock-target span {
+  min-width: 0;
+  flex: 1;
+  display: grid;
+  gap: 2px;
+}
+.tv2-clock-target span > b {
+  font-size: 13px;
+  line-height: 1.35;
+}
+.tv2-clock-target strong {
+  font-size: 19px;
+  white-space: nowrap;
+}
+.tv2-clock-target small {
+  font-size: 11px;
+  color: #4e655a;
+}
+.tv2 .tv2-clock-target.urgent {
+  background: #fae6d9;
+  color: #8b3d1d;
+}
+.tv2 .tv2-clock-current,
+.tv2 .tv2-clock-missed {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px;
+  width: 100%;
+  text-align: left;
+  font-size: 12px;
+  min-height: 33px;
+  padding: 5px 2px;
+  margin-top: 3px;
+}
+.tv2-clock-current b {
+  white-space: nowrap;
+}
+.tv2 .tv2-clock-missed {
+  background: #fae6d9;
+  color: #8b3d1d;
+  padding: 4px 6px;
+}
+.tv2-clock-active .tv2-slot,
+.tv2-clock-active .tv2-picker {
+  scroll-margin-top: calc(284px + env(safe-area-inset-top));
+}
+.tv2-transit-overview {
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: #fffefa;
+  padding: 11px;
+  margin: 10px 0;
+}
+.tv2-transit-overview > small {
+  display: block;
+  color: #53695e;
+  margin: 4px 0;
+}
+.tv2 .tv2-transit-overview button {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  text-align: left;
+  width: 100%;
+  border-top: 1px solid var(--line);
+  gap: 8px;
+  border-radius: 0;
+}
+.tv2-transit-overview button span:first-child {
+  display: grid;
+  gap: 3px;
+}
+.tv2-transit-overview button span:last-child {
+  font-size: 12px;
+  text-align: right;
+  max-width: 45%;
+}
+.tv2-transit-title {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.tv2-leg-list > div {
+  margin: 6px 0;
+  padding: 8px;
+  background: #fffefa;
+  border-radius: 8px;
+}
+.tv2-leg-list small {
+  display: block;
+}
+.tv2-transit-warning {
+  color: #914018 !important;
+  background: #fae7d9;
+  padding: 5px;
+  border-radius: 6px;
+}
+.tv2 .tv2-transit-recommend {
+  width: 100%;
+  background: var(--green);
+  color: white;
+  margin: 6px 0;
+  font-weight: bold;
+}
+.tv2-transit-options button {
+  display: grid;
+  align-content: center;
+  justify-content: center;
+  gap: 3px;
+}
+.tv2-transit-options button[aria-pressed="true"] small {
+  color: white;
+}
+.tv2-transit details {
+  margin: 6px 0;
+  padding: 5px;
+  background: #fffefa;
+  border-radius: 8px;
+}
+.tv2-transit summary {
+  cursor: pointer;
+}
+@media (max-width: 355px) {
+  .tv2-clock-target strong {
+    font-size: 16px;
+  }
+  .tv2-clock-target span > b {
+    font-size: 12px;
+  }
+  .tv2-preview-time label {
+    gap: 4px;
+  }
+  .tv2-preview-time input {
+    min-width: 78px;
+  }
+}
+.tv2 .tv2-slot,
+.tv2 .tv2-picker {
+  scroll-margin-top: calc(var(--tv2-header-height, 156px) + 8px);
+}
