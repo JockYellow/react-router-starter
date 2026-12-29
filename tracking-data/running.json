@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "category": "running",
-  "updatedAt": "2026-12-28T01:05:00Z",
+  "updatedAt": "2026-12-29T01:04:44Z",
   "items": [
     {
       "id": "pintung-sunrise-2027",
@@ -1660,6 +1660,40 @@
           "feeTwd": 380
         }
       ]
+    },
+    {
+      "id": "elle-run-with-style-2027",
+      "title": "2027 ELLE RUN With Style 風格路跑",
+      "eventDate": "2027-04-17",
+      "location": "臺北市大佳河濱公園8號水門圓形廣場",
+      "summary": "河濱風格路跑，21K及10K採晶片計時，亦有三棒混合接力。",
+      "sourceUrl": "https://event.elle.com.tw/2027/ellerun/info.php",
+      "sourceKind": "official",
+      "groups": [
+        {
+          "distanceKm": 21,
+          "startTime": "05:30",
+          "feeTwd": 1250
+        },
+        {
+          "distanceKm": 10,
+          "startTime": "06:20",
+          "feeTwd": 1050
+        },
+        {
+          "distanceKm": 5,
+          "startTime": "06:30",
+          "feeTwd": 850
+        }
+      ],
+      "fields": {
+        "registrationOpens": "2026-11-24T04:00:00Z",
+        "registrationCloses": "2027-02-19T15:59:59Z",
+        "entryKit": "21K聯名跑衣、運動襪；10K聯名跑衣、衣保運動包。",
+        "finisherGift": "官方跑者好禮頁尚未公布具體完賽禮。",
+        "offer": "單人郵寄另180元；10K跑包、21K襪子為各組報名禮；運動襪另可加購150元，跑包490元。",
+        "verification": "官方簡章與跑者好禮頁已核；10K第二波06:23；伊貝特報名頁未讀，庫存未核。"
+      }
     }
   ]
 }
