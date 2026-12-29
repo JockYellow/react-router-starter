@@ -1,149 +1,220 @@
+import type { ReactNode } from "react";
 import type { DuoCard } from "./duo-types";
 
-const wine = "#713348";
-const cream = "#fff9ec";
-const gold = "#ac7539";
+const ink = "#79344a";
+const gold = "#b57b37";
+const ivory = "#fff9eb";
+const blush = "#f3c6bf";
+const rose = "#cc7881";
+const honey = "#f4d192";
 
-function Portrait({ x, y, long, angle = 0, left = false }: {
-  x: number; y: number; long: boolean; angle?: number; left?: boolean;
-}) {
-  return <g transform={`translate(${x} ${y}) rotate(${angle}) scale(${left ? -1 : 1} 1)`}>
-    {long && <path fill={wine} d="M-9 -4 Q-14 1 -16 12 Q-18 14 -19 15 Q-12 20 -4 12 L0 1Z"/>}
-    <path fill={cream} d="M-6 10 L-5 4 C-15 -10 6 -16 9 -5 L9 -2 L11 1 L9 2 Q9 10 3 8 L2 12"/>
-    <path fill={wine} d={long
-      ? "M9 -6 Q4 -3 -1 -1 Q-5 -3 -3 3 L-5 9 C-17 5 -15 -10 -5 -12 Q5 -15 9 -6Z"
-      : "M-6 7 Q-15 1 -11 -8 L-13 -10 L-7 -10 Q-4 -15 3 -12 Q9 -10 11 -12 Q13 -5 6 -5 L0 -6 L-2 0 Q-6 -3 -4 3Z"}/>
-    <path d="M4 0 q1.6 1.5 3 0 M6 5 l2 -.5" fill="none" strokeWidth="1"/>
-    <path d="M-8 -6 Q-5 -10 1 -9" stroke="#db9c91" strokeWidth=".9" fill="none"/>
-    {long && <circle cx="-3" cy="4" r="1.5" stroke="none" fill={gold}/>}
-  </g>;
+function Star({ x = 0, y = 0, r = 8 }: { x?: number; y?: number; r?: number }) {
+  return <path transform={`translate(${x} ${y}) scale(${r / 10})`} fill={honey} stroke={gold}
+    d="M0 -12 Q1 -2 8 0 Q1 2 0 12 Q-1 2 -8 0 Q-1 -2 0 -12Z"/>;
 }
 
-type Figure = {
-  head: [number, number, number, boolean];
-  suit: string;
-  arm: string;
-  long: boolean;
-};
-function Person({ head: [x,y,angle,left], suit, arm, long }: Figure) {
-  const color = long ? "#edb1b0" : "#ab6474";
-  const shoulder = arm.slice(1).split(" ", 2).join(" ");
+function Pair({ children }: { children: ReactNode }) {
+  return <>{children}<g transform="scale(-1 1)">{children}</g></>;
+}
+
+function Crescent() {
   return <g>
-    <path d={suit} fill={color}/>
-    <path d={`M${x} ${y} L${shoulder}`} stroke={color} strokeWidth="8"/>
-    <Portrait {...{x,y,angle,left,long}}/>
-    <path d={arm} fill="none" strokeWidth="9"/>
-    <path d={arm} fill="none" stroke={color} strokeWidth="6.4"/>
-    <path d={arm} fill="none" stroke={cream} strokeWidth="5.6" pathLength="100" strokeDasharray="6 100" strokeDashoffset="-94"/>
+    <path fill={honey} d="M8 -41 A42 42 0 1 0 42 15 A37 37 0 0 1 8 -41Z"/>
+    <path stroke={gold} strokeWidth="1" d="M-8 -35 A37 37 0 0 0 29 28 M-18 -23 Q-31 0 -11 22"/>
+    <path stroke={ivory} strokeWidth="2" d="M-30 -4 Q-29 10 -20 19"/>
+    <Star x={19} y={-12} r={12}/><Star x={34} y={-29} r={5}/>
   </g>;
 }
 
-const reclined: Figure = {
-  long:true, head:[47,94,-60,false],
-  suit:"M55 94 Q64 84 83 89 L121 90 L148 71 Q156 65 162 73 L189 106 Q192 112 184 112 L154 87 L131 111 H68 Q52 110 55 94Z",
-  arm:"M68 99 Q86 106 109 99",
-};
-const above: Figure = {
-  long:false, head:[78,53,30,false],
-  suit:"M77 65 Q88 51 105 59 L146 79 Q157 84 171 97 L202 104 Q208 110 201 112 H167 L140 96 L92 80Z",
-  arm:"M92 69 L80 89 L63 109",
-};
-const seated: Figure = {
-  long:false, head:[91,39,0,false],
-  suit:"M82 50 Q95 42 100 54 L109 89 L153 92 Q164 93 168 104 L171 112 H95 Q79 110 79 95Z",
-  arm:"M92 59 Q100 86 136 79",
-};
-const lying: Figure = {
-  long:false, head:[46,96,-65,false],
-  suit:"M56 98 Q62 83 90 91 L139 93 L197 102 Q204 103 203 111 H65 Q55 110 56 98Z",
-  arm:"M71 98 Q96 99 127 86",
-};
-const rider: Figure = {
-  long:true, head:[125,37,-12,true],
-  suit:"M116 48 Q126 43 135 51 L140 83 Q147 96 132 99 L106 97 L150 106 Q156 112 147 112 H100 Q82 109 92 95 L115 82Z",
-  arm:"M125 57 L105 75 L77 87",
-};
-const side: Figure = {
-  long:true, head:[126,61,12,false],
-  suit:"M116 70 Q131 64 143 79 L155 91 L176 89 Q186 88 190 97 L198 111 H174 L169 103 Q146 119 128 105 L109 85Z",
-  arm:"M130 79 Q147 95 165 95",
-};
-const behind: Figure = {
-  long:false, head:[91,59,10,false],
-  suit:"M80 69 Q97 62 108 77 L126 92 L157 101 L169 112 H99 Q76 109 72 94Z",
-  arm:"M89 79 Q110 101 144 90",
-};
-const poses: [string, Figure, Figure][] = [
-  ["面對面，一人平躺，一人在上方", reclined, above],
-  ["仰躺，雙腿往上抬", above, {...reclined,
-    suit:"M55 94 Q66 85 95 92 L125 90 L144 41 L133 22 Q130 15 139 17 L155 36 Q159 42 156 51 L141 100 Q138 112 125 112 H65 Q52 109 55 94Z"}],
-  ["下方側身，上方向前俯身", above, {...side,head:[65,87,-10,false],
-    suit:"M71 95 Q85 82 105 96 L135 94 L157 83 Q166 79 171 90 L182 111 H165 L159 99 L139 112 H75Z",arm:"M84 97 L99 107 L121 108"}],
-  ["坐在上方，面向對方", lying, rider],
-  ["坐在上方，背向對方", lying, {...rider,head:[129,37,9,false],arm:"M128 56 L149 76 L166 90",
-    suit:"M118 49 Q128 43 138 51 L140 81 L166 94 Q177 108 158 112 H107 Q99 108 109 105 L151 98 L122 96 Q108 93 113 79Z"}],
-  ["前方雙手雙膝支撐，後方跪坐", {...seated,head:[73,40,12,false],
-    suit:"M64 51 Q81 44 86 58 L95 87 L99 104 L91 112 H44 Q39 106 51 103 L74 99 L62 77Z",arm:"M76 59 L95 77 L115 77"},
-    {...side,head:[171,70,32,false],suit:"M164 79 Q150 72 116 67 Q98 62 97 78 L116 101 L89 106 Q83 112 92 112 H129 Q137 110 131 98 L125 87 L163 93Z",arm:"M158 84 L174 107 L185 109"}],
-  ["前方俯臥，後方靠近", {...above,head:[112,54,10,false],arm:"M122 69 L132 89 L156 107",
-    suit:"M114 65 Q123 55 138 65 L169 81 L201 105 Q207 112 198 112 H170 L145 94 L112 80Z"},
-    {...reclined,head:[53,94,-42,true],suit:"M64 94 Q80 86 99 94 Q121 86 140 97 L182 106 L181 112 H64Z",arm:"M83 99 L62 109 L36 108"}],
-  ["同向側躺，從背後環抱", behind, side],
-  ["相向側躺", {...behind,head:[96,68,18,false],suit:"M85 76 Q103 76 99 93 L86 111 H34 Q30 104 42 101 L70 94Z",arm:"M87 89 L106 99 L121 94"},
-    {...side,head:[130,68,-18,true],arm:"M134 86 L122 96 L108 98"}],
-  ["兩人坐著面對面相擁", seated, {...rider,head:[120,39,-6,true],arm:"M125 57 Q108 66 89 56"}],
-  ["兩人坐著朝同一方向", seated, {...side,head:[123,42,4,false],
-    suit:"M113 52 Q130 46 135 58 L140 83 L170 89 Q179 90 180 100 L182 112 H171 L164 100 H118 Q105 99 110 78Z",arm:"M126 60 L144 85 L161 91"}],
-  ["一人躺在床緣，另一人在床邊", {...reclined,suit:"M56 87 Q64 77 84 82 L126 83 L148 72 L173 98 L167 104 L144 87 L130 98 H57Z",head:[47,85,-68,false],arm:"M70 89 L104 90"},
-    {...seated,head:[171,39,-9,true],suit:"M162 49 Q180 43 184 60 L182 112 H159 L158 84Z",arm:"M169 59 L154 77 L136 81"}],
+function Shell() {
+  return <g>
+    <path fill={blush} d="M0 28 C-12 24 -44 0 -37 -11 Q-36 -17 -30 -17 Q-31 -27 -20 -26 Q-15 -35 -6 -31 Q0 -39 6 -31 Q15 -35 20 -26 Q31 -27 30 -17 Q36 -17 37 -11 C44 0 12 24 0 28Z"/>
+    <Pair>
+      <path fill={ivory} d="M0 25 Q-22 -17 -6 -31 Q0 -39 6 -31 Q9 -7 0 25Z"/>
+      <path strokeWidth="1.1" d="M-20 -26 Q-23 -8 0 25 M-30 -17 Q-29 0 0 25 M-34 -9 Q-29 5 -8 21"/>
+    </Pair>
+    <path fill={honey} d="M-10 30 Q0 14 10 30 Q0 34 -10 30Z"/>
+  </g>;
+}
+
+function Feather() {
+  return <g>
+    <path fill={blush} d="M-31 27 Q-40 3 -19 -17 L-18 -8 L-12 -23 Q5 -38 39 -38 Q35 -18 19 -4 L8 -3 L14 0 Q-7 21 -31 27Z"/>
+    <path fill={ivory} d="M-31 27 Q-2 -14 39 -38 Q35 -18 19 -4 L8 -3 L14 0 Q-7 21 -31 27Z"/>
+    <path d="M-45 42 Q-9 -9 33 -34"/>
+    <path strokeWidth="1" d="M-27 20 Q-14 17 1 7 M-18 8 Q-3 6 6 0 M-7 -4 L14 -8 M5 -14 L24 -20 M-25 17 L-26 -3 M-12 0 L-8 -18 M1 -12 L6 -26 M12 -20 L18 -30"/>
+  </g>;
+}
+
+function Wing() {
+  return <g>
+    <path fill={ivory} d="M-3 30 Q-42 36 -42 17 Q-60 12 -56 -3 Q-70 -12 -65 -36 Q-51 -22 -24 -19 Q2 -15 -3 30Z"/>
+    <path fill={blush} d="M-3 30 Q-19 8 -42 17 Q-26 14 -19 22 Q-38 11 -56 -3 Q-27 3 -14 16 Q-19 -1 -52 -21 Q-24 -11 -13 -6 Q-2 0 -3 30Z"/>
+    <path strokeWidth="1" d="M-57 -23 Q-46 -14 -36 -12 M-39 22 Q-29 28 -21 27"/>
+  </g>;
+}
+
+function Petal() {
+  return <g>
+    <path fill={blush} d="M0 25 Q-30 3 0 -36 Q30 3 0 25Z"/>
+    <path fill={ivory} d="M0 25 Q-15 0 0 -24 Q15 0 0 25Z"/>
+    <path d="M0 17V-10" strokeWidth="1"/>
+  </g>;
+}
+
+function Leaf() {
+  return <g>
+    <path fill={blush} d="M0 0 Q-33 5 -42 -27 Q-6 -28 0 0Z"/>
+    <path strokeWidth="1.1" d="M0 0 L-35 -23 M-12 -8 L-15 -20 M-21 -14 L-32 -13"/>
+  </g>;
+}
+
+function Pearl({ x = 0, y = 0, r = 10 }: {x?: number; y?: number; r?: number}) {
+  return <g transform={`translate(${x} ${y}) scale(${r / 10})`}>
+    <circle r="10" fill={ivory}/><path d="M-7 3 Q0 11 7 1" stroke={rose} strokeWidth="2.5"/>
+    <circle cx="-3" cy="-4" r="2" fill={honey} stroke="none"/>
+  </g>;
+}
+
+function Ripples() {
+  return <g stroke={gold} strokeWidth="1.2">
+    <ellipse cy="31" rx="49" ry="8"/><ellipse cy="30" rx="33" ry="5"/>
+    <path d="M-65 28h10 M54 34h12 M-27 43h54"/>
+  </g>;
+}
+
+function Blossom() {
+  return <g>
+    {[0,72,144,216,288].map(a => <path key={a} transform={`rotate(${a})`} fill={blush}
+      d="M0 0 C-34 -19 -14 -44 0 -32 C14 -44 34 -19 0 0Z"/>)}
+    {Array.from({length:10}, (_,i) => <path key={i} transform={`rotate(${i*36})`} strokeWidth="1" d="M0 0 L0 -20 M-1 -21h2"/>)}
+    <Pearl r={7}/>
+  </g>;
+}
+
+function Ribbon({ path, color }: {path: string; color: string}) {
+  return <g>
+    <path d={path} strokeWidth="12"/><path d={path} stroke={color} strokeWidth="9"/>
+    <path d={path} stroke={ivory} strokeWidth="1" strokeDasharray="2 3"/>
+  </g>;
+}
+
+// Each drawing is centred on the same 232 × 132 card, in the deck's authored order.
+const emblems: [string, ReactNode][] = [
+  ["相扣的兩枚戒指", <>
+    <circle cx="-19" cy="4" r="29" strokeWidth="9"/><circle cx="-19" cy="4" r="29" stroke={honey} strokeWidth="6"/>
+    <circle cx="19" cy="4" r="29" strokeWidth="9"/><circle cx="19" cy="4" r="29" stroke={blush} strokeWidth="6"/>
+    <path d="M-10 -24 Q1 -21 7 -9" strokeWidth="9"/><path d="M-11 -24 Q1 -21 7 -9" stroke={honey} strokeWidth="6"/>
+    <path fill={ivory} d="M-33 -36 L-26 -43 H-14 L-7 -36 L-20 -24Z M-33 -36 H-7 M-26 -36 L-20 -24 L-14 -36 L-20 -43Z"/>
+    <Star x={47} y={-24}/>
+  </>],
+  ["緞帶托起弦月", <>
+    <g transform="translate(0 -8) scale(.84)"><Crescent/></g>
+    <Ribbon path="M-58 31 Q-33 5 2 25 T58 13" color={blush}/>
+    <Ribbon path="M-48 15 Q-18 42 8 28 T55 33" color={honey}/>
+  </>],
+  ["斜倚的雙貝", <>
+    <g transform="translate(-21 -5) rotate(-37) scale(1.03)"><Shell/></g>
+    <g transform="translate(23 11) rotate(26) scale(.85)"><Shell/></g><Pearl x={-4} y={31} r={8}/>
+  </>],
+  ["向上舒展的羽翼", <><Pair><Wing/></Pair><Star y={-22} r={14}/><Pearl y={23} r={8}/></>],
+  ["背向展開的蝶翼", <>
+    <Pair>
+      <path fill={blush} d="M0 4 C-21 -44 -69 -53 -53 -11 Q-50 3 -32 6 C-61 24 -29 55 -9 27Z"/>
+      <path fill={ivory} d="M-6 0 Q-55 -6 -46 -29 Q-24 -26 -6 0Z M-8 9 Q-35 6 -33 26 Q-18 31 -8 9Z"/>
+      <path d="M-8 -2 L-38 -20 M-9 10 L-25 21 M0 -7 Q-4 -27 -14 -29"/>
+      <circle cx="-14" cy="-29" r="2" fill={honey}/>
+    </Pair>
+    <ellipse rx="4" ry="20" fill={honey}/>
+  </>],
+  ["前後相疊的山峰", <>
+    <circle cx="27" cy="-20" r="16" fill={honey} stroke={gold}/>
+    <path fill={blush} d="M-65 29 L-18 -37 L31 29Z"/>
+    <path fill={ivory} d="M-39 -8 L-18 -37 L5 -6 L-12 -14 L-19 -6 L-25 -16Z"/>
+    <path fill={rose} d="M-17 29 L22 -15 L65 29Z"/>
+    <path fill={ivory} d="M5 4 L22 -15 L39 3 L23 -2 L18 5 L14 0Z"/>
+    <path strokeWidth="1" d="M-50 24 L-31 0 M-40 24 L-27 8 M-30 24 L-25 16 M-39 35H41 M-19 41H21"/>
+  </>],
+  ["平浮在水面的羽毛", <><Ripples/><g transform="translate(1 -3) rotate(32) scale(1.15)"><Feather/></g></>],
+  ["弦月環抱珍珠", <><Crescent/><Pearl x={13} y={6} r={13}/></>],
+  ["相向的兩朵花苞", <>
+    <Pair>
+      <path d="M-52 36 Q-18 31 -24 -9"/>
+      <g transform="translate(-29 23) rotate(15) scale(.75)"><Leaf/></g>
+      <g transform="translate(-25 -9) rotate(32) scale(.73)"><Petal/></g>
+    </Pair><Star y={-9} r={7}/>
+  </>],
+  ["水面盛開的蓮花", <>
+    <Ripples/><Pair>
+      <g transform="translate(-22 13) rotate(-64)"><Petal/></g>
+      <g transform="translate(-14 2) rotate(-33)"><Petal/></g>
+    </Pair><Petal/><Pearl y={19} r={6}/>
+  </>],
+  ["同向依靠的雙羽", <>
+    <g transform="translate(-16 -6) rotate(-13) scale(.86)"><Feather/></g>
+    <g transform="translate(19 5) rotate(-13) scale(.77)"><Feather/></g>
+    <Ribbon path="M-40 23 Q-20 39 1 29" color={honey}/>
+  </>],
+  ["窗台邊的月光", <>
+    <path fill={blush} d="M-44 30 V-2 A44 44 0 0 1 44 -2 V30Z"/>
+    <path fill={ivory} d="M-38 28 V-2 A38 38 0 0 1 38 -2 V28Z"/>
+    <g transform="translate(16 -12) scale(.4)"><Crescent/></g>
+    <path d="M0 -40V29 M-38 8H38 M-33 2 Q-22 -4 -8 2"/>
+    <path fill={honey} d="M-55 29 H55 V36 H-55Z M-46 36 H46 V41 H-46Z"/>
+    <path fill={rose} d="M-41 -16 Q-16 21 -43 27 L-43 29 H-22 Q-22 16 -32 10 Q-12 6 -11 -38 Q-32 -33 -41 -16Z"/>
+    <path d="M-22 -26 Q-23 -2 -33 7 M-40 9 L-29 11" stroke={ivory}/>
+  </>],
+  ["羽尖輕觸珍珠", <><g transform="translate(9 -5)"><Feather/></g><Pearl x={-44} y={30} r={10}/><Star x={-41} y={-16}/></>],
+  ["葉尖托住晨露", <>
+    <g transform="translate(42 30) scale(1.9 1.45)"><Leaf/></g>
+    <path fill={honey} d="M-3 -42 C-8 -23 -29 -11 -14 2 Q-2 12 8 1 C20 -12 1 -23 -3 -42Z"/>
+    <path d="M-11 -13 Q-16 -4 -7 0" stroke={ivory} strokeWidth="3"/><Star x={24} y={-17}/>
+  </>],
+  ["交織的雙色緞帶", <>
+    <Ribbon path="M-57 26 C-33 -4 -41 -40 -13 -30 S12 41 54 14" color={honey}/>
+    <Ribbon path="M57 27 C31 -5 44 -38 15 -30 S-15 40 -54 14" color={blush}/>
+    <Pearl y={-11} r={7}/><Star y={-39} r={6}/>
+  </>],
+  ["貼近花蕊的露珠", <><g transform="translate(-10 1) rotate(-16) scale(1.12)"><Blossom/></g><Pearl x={29} y={-9} r={12}/><Star x={44} y={-28}/></>],
+  ["微風吹拂花瓣", <>
+    <path d="M-64 -10 H-13 C13 -10 2 -39 -12 -27 Q-16 -23 -11 -20 M-55 0 H23 C46 0 42 25 26 19 Q19 16 25 10 M-40 10 H0 Q13 11 9 22" strokeWidth="2.2"/>
+    <g transform="translate(35 -20) rotate(53) scale(.6)"><Petal/></g>
+    <g transform="translate(-23 29) rotate(-65) scale(.45)"><Petal/></g>
+  </>],
+  ["雙星交會的軌道", <>
+    <Pair><ellipse rx="61" ry="22" transform="rotate(29)" stroke={gold}/></Pair>
+    <g transform="translate(-28 -14)"><Star r={19}/></g>
+    <g transform="translate(28 14)"><Star r={19}/></g>
+    <Pearl x={-43} y={27} r={5}/><Pearl x={43} y={-27} r={5}/>
+  </>],
+  ["點落水面的星光", <>
+    <Ripples/><Star y={-5} r={21}/><Star x={30} y={-30} r={7}/>
+    <path d="M-27 -39 L-18 -23 M-39 -31 L-27 -14 M-50 -20 L-33 -5" stroke={gold}/>
+    <path fill={blush} d="M0 31 Q-16 12 -30 13 Q-16 24 0 31 Q14 9 30 11 Q20 25 0 31Z"/>
+  </>],
+  ["花環圍繞滿月", <>
+    <circle r="29" cy="-7" fill={honey}/><circle r="24" cy="-7" stroke={ivory} strokeDasharray="1 3"/>
+    <Pair>
+      <path d="M0 40 Q-65 25 -37 -31"/>
+      {[0,1,2,3].map(i => <g key={i} transform={`rotate(${i*23} 0 -3) translate(-13 35) rotate(-5) scale(.46)`}><Leaf/></g>)}
+      <g transform="translate(-18 33) scale(.32)"><Blossom/></g>
+    </Pair><Star y={-7} r={11}/><Pearl y={38} r={6}/>
+  </>],
 ];
 
-function Exchange({ order }: { order: number }) {
-  const both = order === 15 || order === 18;
-  const reverse = [14,17,20].includes(order);
-  const labels = ["手部愛撫", "手部愛撫", "相互愛撫", "唇部接觸", "舌部接觸", "雙向口愛", "舌部接觸", "口腔包覆"];
-  return <>
-    <path d="M21 96 Q23 70 51 70 Q77 70 81 96" fill="#ab6474"/>
-    <Portrait x={52} y={56} long={false}/>
-    <path d="M151 96 Q155 70 180 70 Q207 70 211 96" fill="#edb1b0"/>
-    <Portrait x={180} y={56} long left/>
-    <g transform="translate(116 34)" strokeWidth="1.4" fill="#f3c2bb">
-      {order <= 15 ? <path d="M-6 10 L-12 0 Q-13 -5 -9 -3 L-6 0 V-9 Q-4 -13 -2 -9 V-3 V-12 Q0 -15 2 -12 V-3 V-10 Q4 -13 6 -10 V-2 V-7 Q10 -10 10 -6 L10 2 Q10 7 6 11Z"/> :
-        <><path d="M-15 0 Q-5 -10 0 -5 Q5 -10 15 0 Q0 16 -15 0Z"/><path d="M-14 0 Q-5 -2 0 0 Q5 -2 14 0" fill="none"/></>}
-    </g>
-    <g transform={reverse ? "translate(232 0) scale(-1 1)" : undefined} fill="none">
-      <path d="M82 60 Q116 43 150 60 L140 50 M150 60 L136 61"/>
-      {both && <path d="M150 72 Q116 89 82 72 L92 82 M82 72 L96 71"/>}
-    </g>
-    <g textAnchor="middle" stroke="none" fill={wine} fontSize="12" fontWeight="600">
-      <text x="51" y="115">男方</text><text x="181" y="115">女方</text>
-      <text x="116" y="105">{labels[order-13]}</text>
-    </g>
-  </>;
-}
-
 export function DuoMoonArt({ card }: { card: DuoCard }) {
-  const pose = poses[card.order - 1];
+  const [description, drawing] = emblems[card.order - 1] ?? ["弦月", <Crescent/>];
   return <svg className="duo-moon-art" viewBox="0 0 232 132" role="img"
-    aria-label={card.title + "・" + (pose?.[0] ?? card.subtitle ?? "")}
-    style={{ width: "100%", maxWidth: 320, height: "auto" }}>
-    <g stroke={wine} strokeWidth="1.55" strokeLinecap="round" strokeLinejoin="round" fill="none">
-      <path d="M22 112 V91 A94 81 0 0 1 210 91 V112Z" fill={cream} stroke="none"/>
-      <path d="M30 88 A86 72 0 0 1 202 88" stroke={gold} strokeWidth=".8" opacity=".65"/>
-      <g stroke={gold} strokeWidth="1.1" transform="translate(-11 -6)">
-        <path fill="#f4cf8f" d="M55 20 A12 12 0 1 0 70 35 Q53 37 55 20Z"/>
-        <path d="M202 24 v10 M197 29 h10 M216 40 v6 M213 43 h6 M27 55 v6 M24 58 h6"/>
-      </g>
-      {pose ? <>
-        <path d="M15 112 H217" stroke={gold} strokeWidth=".9"/>
-        {card.order === 12 && <path d="M30 112 V98 H129 V112" fill="#f4cf8f"/>}
-        <Person {...pose[1]}/><Person {...pose[2]}/>
-        {card.order === 8 && <g fill="none">
-          <path d="M89 79 Q110 102 143 88" strokeWidth="9"/>
-          <path d="M89 79 Q110 102 143 88" stroke="#ab6474" strokeWidth="6"/>
-          <path d="M139 90 L143 88" stroke={cream} strokeWidth="5"/>
-        </g>}
-      </> : <Exchange order={card.order}/>}
+    aria-label={card.title + "・" + description} style={{width:"100%", maxWidth:320, height:"auto"}}>
+    <g transform="translate(116 66)" fill="none" strokeLinecap="round" strokeLinejoin="round">
+      <ellipse rx="94" ry="58" fill={ivory} stroke="#dcb496" strokeWidth=".8"/>
+      <ellipse rx="89" ry="54" stroke={gold} strokeWidth=".9" strokeDasharray=".5 4"/>
+      <Pair>
+        <Star x={-94} r={9}/><Star x={-71} y={-22} r={4}/>
+        <path d="M-104 0h-6 M-87 0h9" stroke={gold}/>
+        <circle cx="-71" cy="22" r="1.6" fill={gold}/>
+      </Pair>
+      <g stroke={ink} strokeWidth="1.65">{drawing}</g>
     </g>
   </svg>;
 }
