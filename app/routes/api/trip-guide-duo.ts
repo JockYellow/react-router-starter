@@ -18,12 +18,14 @@ export async function action({ request, context }: ActionFunctionArgs) {
   if (request.method !== "POST" ||
     (request.headers.get("origin") !== new URL(request.url).origin && request.headers.get("sec-fetch-site") !== "same-origin"))
     return reply({ error: "來源驗證失敗。" }, 403);
-  if (!await roleFromCookie(request, context)) return reply({ error: "請重新開啟專屬連結。" }, 403);
+  const role = await roleFromCookie(request, context);
+  if (!role) return reply({ error: "請重新開啟專屬連結。" }, 403);
   if (Number(request.headers.get("content-length") || 0) > 24000) return reply({ error: "內容過長。" }, 413);
   let form: FormData;
   try { form = await request.formData(); } catch { return reply({ error: "資料格式不正確。" }, 400); }
   const op = String(form.get("op") ?? "");
   if (!(duoOperations as readonly string[]).includes(op)) return reply({ error: "不支援此操作。" }, 400);
+  if (op === "duoReset" && role !== "owner") return reply({ error: "僅管理旅人可重置卡片進度。" }, 403);
   const db = requireBlogDb(context);
   const result = await updateDuo(db, op, form);
   const duo = await loadDuo(db);

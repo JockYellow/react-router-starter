@@ -234,3 +234,26 @@ test("restoring the last removed card after exhaustion makes it drawable without
     assert.equal((await loadDuo(db)).finished.photo, true);
   } finally {sqlite.close();}
 });
+test("reset clears progress while preserving removed cards and rejects stale revisions", async () => {
+  const { sqlite, db } = database();
+  try {
+    const insert = sqlite.prepare("INSERT INTO trip_guide_duo_cards(id,deck,kind,sort_order,title,text) VALUES (?,?,?,?,?,?)");
+    for (let i = 0; i < 3; i++) insert.run("p" + i, "photo", "photo", i, "test", "test");
+    const call = (op: string, fields: Record<string,string>) => updateDuo(db, op, form({deck: "photo", ...fields}));
+    await call("duoDraw", {revision: "0"});
+    let state = await loadDuo(db);
+    await call("duoRemove", {id: state.current.photo!.id, revision: String(state.revisions.photo)});
+    state = await loadDuo(db);
+    await call("duoComplete", {id: state.current.photo!.id, revision: String(state.revisions.photo)});
+    state = await loadDuo(db);
+    const removed = state.removed.photo[0].id;
+    const revision = String(state.revisions.photo);
+    assert.equal((await call("duoReset", {revision})).status, 200);
+    assert.equal((await call("duoReset", {revision})).status, 409);
+    state = await loadDuo(db);
+    assert.equal(state.progress.photo, 0);
+    assert.equal(state.current.photo, null);
+    assert.equal(state.removed.photo[0].id, removed);
+    assert.equal(state.allCards.photo.length, 3);
+  } finally { sqlite.close(); }
+});

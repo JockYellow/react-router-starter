@@ -74,6 +74,7 @@ export async function updateGuide({request,context}:ActionFunctionArgs):Promise<
  let f:FormData;try{f=await request.formData();}catch{return reply({error:"資料格式不正確。"},400);}
  const op=read(f,"op",30),id=read(f,"id",100),db=requireBlogDb(context);
  if((duoOperations as readonly string[]).includes(op)){
+  if(op==="duoReset"&&role!=="owner")return reply({error:"僅管理旅人可重置卡片進度。"},403);
   const result=await updateDuo(db,op,f);
   return result.error?reply({error:result.error},result.status):reply({ok:true});
  }

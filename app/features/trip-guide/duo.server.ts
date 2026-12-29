@@ -54,6 +54,7 @@ export async function loadDuo(db: D1Database): Promise<DuoState> {
     const items = (cards.results ?? []).filter(c => c.deck === deck);
     const row = states.results?.find(s => s.deck === deck);
     const state = parseState(row?.state_json);
+    result.allCards[deck] = items.map(cardFromRow);
     const current = items.find(c => c.id === state.active);
     result.current[deck] = current ? cardFromRow(current) : null;
     result.revisions[deck] = row?.revision ?? 0;
@@ -67,7 +68,7 @@ export async function loadDuo(db: D1Database): Promise<DuoState> {
   return result;
 }
 type OperationResult = { error?: string; status: number };
-export const duoOperations = ["duoDraw", "duoComplete", "duoSkip", "duoDefer", "duoRemove", "duoRestore", "duoSetStage", "duoTodoAdd", "duoTodoToggle", "duoTodoDelete", "duoTodoRename"] as const;
+export const duoOperations = ["duoDraw", "duoComplete", "duoSkip", "duoDefer", "duoRemove", "duoRestore", "duoSetStage", "duoReset", "duoTodoAdd", "duoTodoToggle", "duoTodoDelete", "duoTodoRename"] as const;
 const field = (form: FormData, key: string): string => typeof form.get(key) === "string" ? String(form.get(key)).trim() : "";
 const fail = (error: string, status = 400): OperationResult => ({ error, status });
 /** D1 compare-and-swap prevents simultaneous visitors from losing deck updates. */
@@ -101,7 +102,7 @@ export async function updateDuo(db: D1Database, op: string, form: FormData): Pro
     return fail("不支援此操作。");
   }
   const deck = field(form, "deck") as DuoDeck;
-  const actions = ["duoDraw", "duoComplete", "duoSkip", "duoDefer", "duoRemove", "duoRestore", "duoSetStage"];
+  const actions = ["duoDraw", "duoComplete", "duoSkip", "duoDefer", "duoRemove", "duoRestore", "duoSetStage", "duoReset"];
   if (!duoDecks.includes(deck) || !actions.includes(op)) return fail("卡牌操作無效。");
   const revisionText = field(form, "revision");
   const revision = Number(revisionText);
@@ -118,6 +119,12 @@ export async function updateDuo(db: D1Database, op: string, form: FormData): Pro
     .bind(deck).first<{ state_json: string; revision: number }>();
   if (!row || row.revision !== revision) return fail("卡牌已由另一位旅人更新，請重新整理。", 409);
   const state = parseState(row.state_json);
+  if (op === "duoReset") {
+    const reset = { ...initialDeck(), removed: [...state.removed] };
+    const updated = await db.prepare("UPDATE trip_guide_duo_decks SET state_json=?,revision=revision+1 WHERE deck=? AND revision=?")
+      .bind(JSON.stringify(reset), deck, revision).run();
+    return updated.meta.changes ? { status: 200 } : fail("卡牌狀態剛被更新，請重新整理。", 409);
+  }
   if (op === "duoRestore" && !state.removed.includes(id)) return fail("找不到已移除的卡牌。", 404);
   if (!["duoDraw", "duoRestore", "duoSetStage"].includes(op) && (!id || state.active !== id))
     return fail("卡牌已由另一位旅人更新，請重新整理。", 409);

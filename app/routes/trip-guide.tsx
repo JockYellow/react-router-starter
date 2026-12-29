@@ -8,6 +8,7 @@ import { navigation, safeUrl, type GuideData, type Place, type Slot } from "../f
 import { useNearby, distanceMetres, distanceLabel } from "../features/trip-guide/nearby";
 import Itinerary from "../features/trip-guide/ItineraryView";
 import TripGuideV2 from "../features/trip-guide/TripGuideV2";
+import DuoManagement from "../features/trip-guide/DuoManagement";
 import "../styles/trip-guide.css";
 export function loader(args:LoaderFunctionArgs):Promise<Response>{return loadGuide(args);}
 export function action(args:ActionFunctionArgs):Promise<Response>{return updateGuide(args);}
@@ -101,6 +102,7 @@ export default function TripGuide(){
  return <main className="tg"><header className="tg-header"><div className="tg-eyebrow">OUR LITTLE JOURNEY · 旅の手帖</div><div className="tg-heading"><button onClick={()=>setManage(false)}>返回旅行手冊</button><h1>{data.meta.title||"冬日小旅行"}</h1><span className="tg-role">{data.role==="owner"?"管理旅人":"同行旅人"}</span></div><p>{data.meta.dates||""}</p><p className="tg-intro">把時間留給喜歡的地方。一起走，一起決定。</p></header>
  <nav className="tg-days" aria-label="旅行日別">{[1,2,3].map(d=><button key={d} aria-pressed={day===d} onClick={()=>{pickDay(d);setPlanOverview(false);}}><span>DAY 0{d}</span><strong>{titles[d]}</strong></button>)}</nav>
  <div className="tg-main"><div className="tg-section-title"><h2>{tabLabels[tab]}</h2>{data.role==="owner"&&tab!=="plan"&&<button className="tg-outline" onClick={()=>setEditing(null)}><Plus size={16}/>新增景點</button>}</div>
+ <details className="tg-card"><summary>卡片總覽與進度管理</summary><DuoManagement owner={data.role === "owner"}/></details>
  {fetcher.data?.error&&<p role="alert" className="tg-error">{fetcher.data.error}</p>}
  {editing!==false&&<Editor key={editing?.id||"new"} p={editing} day={day} slots={data.slots} submit={submit} busy={busy} close={()=>setEditing(false)}/>}
  {tab==="map"&&<>

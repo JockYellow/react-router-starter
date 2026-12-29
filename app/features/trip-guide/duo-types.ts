@@ -13,6 +13,7 @@ export type DuoCard = {
 export type DuoTodo = { id: string; text: string; done: number; created_at: string };
 export type DuoState = {
   available: boolean;
+  allCards: Record<DuoDeck, DuoCard[]>;
   current: Record<DuoDeck, DuoCard | null>;
   todos: DuoTodo[];
   progress: Record<DuoDeck, number>;

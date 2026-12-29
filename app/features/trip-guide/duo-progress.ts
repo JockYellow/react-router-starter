@@ -16,6 +16,7 @@ export const initialDeck = (): DeckState => ({
 export function emptyDuo(): DuoState {
   return {
     available: false, stage: 1,
+    allCards: { photo: [], talk: [], flirt: [], intimacy: [] },
     finished: { photo: false, talk: false, flirt: false, intimacy: false },
     revisions: { photo: 0, talk: 0, flirt: 0, intimacy: 0 },
     removed: { photo: [], talk: [], flirt: [], intimacy: [] },
