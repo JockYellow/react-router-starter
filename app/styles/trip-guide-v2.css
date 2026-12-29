@@ -1098,3 +1098,15 @@
 .tv2 .tv2-place-tabs button[aria-pressed="true"] small { color: #ecf4e9; }
 .tv2-place-tabs small { font-size: 12px; }
 .tv2-place-section h4 { margin: 8px 0 6px; font-size: 14px; color: var(--muted); }
+.tv2-place-search {width:100%;min-height:44px;padding:8px 12px;border:1px solid var(--line);border-radius:10px;background:#fffefa;color:var(--ink);font:inherit;font-size:14px;margin:5px 0 10px;}
+.tv2-topic {border-bottom:1px solid var(--line);padding:6px 0;}
+.tv2-topic summary {display:flex;justify-content:space-between;align-items:center;cursor:pointer;min-height:44px;font-weight:650;}
+.tv2-topic summary::after {content:'›';color:var(--muted);margin-left:6px;}
+.tv2-topic[open] summary::after {transform:rotate(90deg);}
+.tv2-topic summary small {margin-left:auto;}
+.tv2-facets {display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:8px 0;}
+.tv2-facets label {display:flex;gap:4px;align-items:center;flex-wrap:wrap;font-size:12px;}
+.tv2-facets select {max-width:100%;min-height:42px;border:1px solid var(--line);border-radius:8px;padding:5px;background:#fffefa;color:var(--ink);font:inherit;font-size:13px;}
+.tv2-detail-info {padding:10px 0;border-top:1px solid var(--line);}
+.tv2-detail-info h3 {font-size:18px;margin:5px 0;}
+.tv2-detail-info p {white-space:pre-line;line-height:1.7;}

@@ -1,4 +1,5 @@
 import { safeUrl } from "./types";
+import photoCache from "./photo-cache.json";
 // Only map known Commons files. Changing a place's URL must replace its image.
 const copies = new Map(
   Object.entries({
@@ -31,6 +32,8 @@ const copies = new Map(
 export function photoSrc(value: string): string {
   const original = safeUrl(value);
   if (!original) return "";
+  const cached = (photoCache as Record<string, string>)[original];
+  if (cached) return "/trip-photos/" + cached;
   const url = new URL(original);
   if (
     url.hostname === "thumb.wikimedia.org" &&

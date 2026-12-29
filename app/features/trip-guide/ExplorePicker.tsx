@@ -1,5 +1,6 @@
 import { ChevronRight, Check, Navigation, X, MapPin, Map } from "lucide-react";
 import { useState } from "react";
+import { topicGroups } from "./place-topics";
 import { placeMapUrl } from "./map-links";
 import { picture } from "./breakfast-previews";
 import { photoSrc } from "./photos";
@@ -29,6 +30,7 @@ export function CityVisitChecklist({ slotId, places, visits, busy, readOnly=fals
   submit: (v: Record<string,string>) => void; open: (p: Place) => void;
 }) {
   const [filter, setFilter] = useState<PlaceGroup>("sightseeing");
+  const [query, setQuery] = useState("");
   const counts = { sightseeing: 0, dining: 0, essentials: 0 };
   for (const place of places) counts[placeGroup(place)]++;
   const active = counts[filter] > 0 ? filter : placeGroupOrder.find(group => counts[group] > 0) ?? "sightseeing";
@@ -36,12 +38,14 @@ export function CityVisitChecklist({ slotId, places, visits, busy, readOnly=fals
     <strong>城市探索清單</strong>
     <small>去過後勾選。點地圖圖示可在 Google Maps 查看地點。</small>
     <PlaceTypeTabs counts={counts} active={active} choose={setFilter}/>
+    <input className="tv2-place-search" type="search" placeholder="找景點、餐廳或關鍵字" aria-label="搜尋候選地點" value={query} onChange={e=>setQuery(e.target.value)}/>
     {placeGroupOrder.filter(group => active === group).map(group => {
-      const members = places.filter(p => placeGroup(p) === group);
+      const members = places.filter(p => placeGroup(p) === group && (!query.trim() || (p.name + p.category + p.description).toLowerCase().includes(query.trim().toLowerCase())));
       if (!members.length) return null;
       return <div key={group} className="tv2-place-section">
-      <h4>{placeGroupLabels[group]}</h4>
-      {members.map(p => {
+      {topicGroups(members).map(topic => <details className="tv2-topic" key={topic.label} open={query.trim() ? true : undefined}>
+      <summary>{topic.label}<small>{topic.members.length} 個</small></summary>
+      {topic.members.map(p => {
       const checked = !!visits.find(v => v.slot_id === slotId && v.place_id === p.id)?.completed_at;
       return <div className="tv2-city-row" key={p.id}>
         <label><input type="checkbox" checked={checked} disabled={busy || readOnly} onChange={() =>
@@ -51,6 +55,7 @@ export function CityVisitChecklist({ slotId, places, visits, busy, readOnly=fals
         <a href={placeMapUrl(p)} target="_blank" rel="noreferrer" aria-label={p.name+" Google 地圖"}><MapPin size={17}/></a>
       </div>;
       })}
+      </details>)}
       </div>;
     })}
     {!places.length && <small>目前沒有候選地點。</small>}

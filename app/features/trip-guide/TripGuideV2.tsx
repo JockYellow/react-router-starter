@@ -1,3 +1,4 @@
+import { placeTopic, placeRegion, openingLines } from "./place-topics";
 import TransitOptions, { TransitOverview } from "./TransitOptions";
 import { adjustTransitSlots } from "./transit-plan";
 import JourneyClock from "./JourneyClock";
@@ -265,6 +266,7 @@ export default function TripGuideV2({ data, busy, submit, onManage }: Props) {
   } | null>(null);
   const [list, setList] = useState(false);
   const [favorites, setFavorites] = useState(false);
+  const [facets, setFacets] = useState<Record<string, { topic: string; region: string }>>({});
   const [detail, setDetail] = useState<Place | null>(null);
   const [photoOnly, setPhotoOnly] = useState(false);
   const [more, setMore] = useState(false);
@@ -389,12 +391,14 @@ export default function TripGuideV2({ data, busy, submit, onManage }: Props) {
     : group
     ? (full ? group.members : group.fits).map((m) => m.place)
     : all;
-  const places = favorites ? pool.filter((p) => favorite(p.id)) : pool;
-  const cursor = exploration
-    ? [expanded, exploreDeck ?? "all", exploreFull, favorites].join("/")
-    : group && deck
-    ? [expanded, group.id, deck.at ?? "any", full, favorites].join("/")
-    : expanded;
+  const facetKey = [expanded, activity?.id ?? "", group?.id ?? ""].join("/");
+  const topics = [...new Set(pool.map(placeTopic))];
+  const regions = [...new Set(pool.map(placeRegion))];
+  const savedFacet = facets[facetKey];
+  const facet = { topic: topics.includes(savedFacet?.topic ?? "") ? savedFacet!.topic : "", region: regions.includes(savedFacet?.region ?? "") ? savedFacet!.region : "" };
+  const filtered = pool.filter(p => (!facet.topic || placeTopic(p) === facet.topic) && (!facet.region || placeRegion(p) === facet.region));
+  const places = favorites ? filtered.filter((p) => favorite(p.id)) : filtered;
+  const cursor = [facetKey, deck?.at ?? "any", exploreFull, full, favorites, facet.topic, facet.region].join("/");
   const index = Math.min(indices[cursor] ?? 0, Math.max(0, places.length - 1));
   const place = places[index];
   const estimate = place && group && deck ? mealWindow(place, deck.at) : null;
@@ -1084,6 +1088,15 @@ export default function TripGuideV2({ data, busy, submit, onManage }: Props) {
                           <button onClick={() => setChanging("")}>返回</button>
                         )}
                       </div>
+                      {pool.length > 3 && (topics.length > 1 || regions.length > 1) && <div className="tv2-facets">
+                        {topics.length > 1 && <label>類型 <select value={facet.topic} onChange={e=>setFacets(old=>({...old,[facetKey]:{...facet,topic:e.target.value}}))}>
+                          <option value="">全部類型</option>{topics.map(t=><option key={t} value={t}>{t}</option>)}
+                        </select></label>}
+                        {regions.length > 1 && <label>區域 <select value={facet.region} onChange={e=>setFacets(old=>({...old,[facetKey]:{...facet,region:e.target.value}}))}>
+                          <option value="">全部區域</option>{regions.map(t=><option key={t} value={t}>{t}</option>)}
+                        </select></label>}
+                        <small>{places.length} 個選項</small>
+                      </div>}
                       {list ? (
                         <div className="tv2-list">
                           {places.map((p, i) => (
@@ -1408,7 +1421,7 @@ export default function TripGuideV2({ data, busy, submit, onManage }: Props) {
             ) : (
               <>
                 <h2>{detail.name}</h2>
-                {safeUrl(picture(detail)) && (
+                {(safeUrl(picture(detail)) || safeUrl(detail.source_url)) && (
                   <Photo
                     key={picture(detail)}
                     place={detail}
@@ -1419,12 +1432,11 @@ export default function TripGuideV2({ data, busy, submit, onManage }: Props) {
                 <a href={searchPhotos(detail)} target="_blank" rel="noreferrer">
                   搜尋實景照片
                 </a>
-                <p>{detail.description}</p>
-                <p>{detail.address}</p>
-                <p>{detail.notes}</p>
-                <p>
-                  {[detail.price, detail.duration].filter(Boolean).join(" · ")}
-                </p>
+                <section className="tv2-detail-info"><small>{placeRegion(detail)} · {placeTopic(detail)}</small><h3>背景與特色</h3><p>{detail.description}</p></section>
+                <section className="tv2-detail-info"><h3>實用資訊</h3><p>{detail.address}</p><p>{[detail.price, detail.duration].filter(Boolean).join(" · ")}</p>
+                  {openingLines(detail).length > 0 && <details><summary>常態開放／營業時間（連假依公告）</summary>{openingLines(detail).map(h=><small key={h}>{h}</small>)}</details>}
+                  {detail.notes && <p>{detail.notes}</p>}
+                </section>
                 <a href={placeMapUrl(detail)} target="_blank" rel="noreferrer">Google 地圖 ↗</a>
                 <a
                   href={navigation(detail, day === 1)}
