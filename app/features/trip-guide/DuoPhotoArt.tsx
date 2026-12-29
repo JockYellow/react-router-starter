@@ -10,7 +10,7 @@ const poses: Pose[] = [
   { people: [f([40,25],[39,57],[[28,47],[61,42]],[[31,88],[47,88]]), f([83,28],[76,59],[[61,42],[90,50]],[[71,88],[84,88]])] },
   { crop:"knees", people:[f([43,22],[40,60],[[32,49],[66,24]],[[32,92],[49,92]]),f([72,30],[77,63],[[64,54],[87,52]],[[69,94],[86,94]])] },
   { crop:"waist", people:[f([40,26],[35,86],[[71,35],[73,43]],[[31,99],[40,99]],[[50,44],[54,50]]),f([77,25],[81,86],[[73,64],[92,62]],[[77,99],[87,99]])] },
-  { crop:"close", people:[f([36,28],[29,91],[[64,33],[47,65]],[[23,99],[34,99]]),f([76,27],[83,91],[[70,67],[95,65]],[[77,99],[91,99]])] },
+  { crop:"close", people:[f([36,28],[29,91],[[70,28],[47,65]],[[23,99],[34,99]]),f([76,27],[83,91],[[70,67],[95,65]],[[77,99],[91,99]])] },
   { detail:"hands", people:[] },
   { people:[f([24,25],[25,58],[[17,49],[83,31]],[[17,88],[32,88]]),f([49,26],[50,59],[[40,49],[64,35]],[[43,88],[57,88]])] },
   { crop:"waist", people:[f([73,23],[78,87],[[57,51],[89,53]],[[74,99],[85,99]]),f([100,29],[104,88],[[57,51],[108,65]],[[98,99],[110,99]])] },
@@ -18,46 +18,69 @@ const poses: Pose[] = [
   { crop:"close", people:[f([16,32],[10,94],[[5,64],[27,66]],[[8,99],[18,99]]),f([35,25],[28,88],[[21,53],[43,54]],[[22,99],[35,99]])] },
   { people:[f([29,25],[34,58],[[17,45],[60,46]],[[22,88],[39,88]]),f([91,25],[86,58],[[60,46],[103,45]],[[81,88],[98,88]])] },
   { crop:"waist", people:[f([53,28],[54,87],[[43,60],[66,60]],[[48,99],[61,99]]),f([76,18],[79,79],[[47,41],[92,52]],[[72,98],[86,98]])] },
-  { crop:"waist", people:[f([32,27],[30,86],[[61,28],[64,40]],[[24,99],[37,99]]),f([77,27],[83,86],[[72,63],[94,63]],[[77,99],[91,99]])] },
-  { crop:"close", people:[f([48,30],[35,94],[[30,65],[52,66]],[[28,99],[40,99]]),f([73,28],[83,94],[[69,64],[95,64]],[[77,99],[90,99]])] },
-  { crop:"waist", people:[f([49,28],[41,86],[[33,58],[57,54]],[[35,99],[47,99]]),f([73,25],[82,86],[[72,40],[94,57]],[[75,99],[88,99]])] },
+  { crop:"waist", people:[f([32,27],[30,86],[[71,25],[74,33]],[[24,99],[37,99]]),f([77,27],[83,86],[[72,63],[94,63]],[[77,99],[91,99]])] },
+  { crop:"close", people:[f([61,28],[46,94],[[30,65],[52,66]],[[28,99],[40,99]]),f([74,27],[80,94],[[69,64],[95,64]],[[77,99],[90,99]])] },
+  { crop:"waist", people:[f([60,25],[43,86],[[33,58],[57,54]],[[35,99],[47,99]]),f([74,26],[82,86],[[72,40],[94,57]],[[75,99],[88,99]])] },
   { crop:"waist", people:[f([35,25],[33,85],[[60,22],[60,71]],[[27,99],[40,99]]),f([85,25],[87,85],[[60,22],[60,71]],[[80,99],[94,99]])],accent:"spark" },
   { crop:"close", people:[f([33,29],[26,91],[[60,35],[38,68]],[[20,99],[33,99]]),f([87,29],[94,91],[[60,35],[82,68]],[[87,99],[100,99]])] },
   { crop:"waist", people:[f([37,26],[34,86],[[60,63],[28,57]],[[28,99],[41,99]]),f([81,26],[85,86],[[60,63],[62,58]],[[78,99],[92,99]])] },
   { crop:"close", people:[f([42,28],[34,91],[[22,62],[51,64]],[[27,99],[40,99]]),f([69,27],[76,91],[[45,20],[89,65]],[[70,99],[83,99]])] },
   { crop:"waist", people:[f([58,29],[58,86],[[58,63],[68,65]],[[51,99],[65,99]]),f([73,19],[73,77],[[56,64],[67,65]],[[66,98],[80,98]])] },
   { people:[f([48,25],[49,57],[[34,47],[60,62]],[[42,88],[54,88]]),f([72,25],[71,57],[[60,62],[86,47]],[[66,88],[79,88]])] },
-  { crop:"close", people:[f([49,29],[34,92],[[50,75],[59,74]],[[26,99],[40,99]]),f([70,29],[85,92],[[59,74],[68,75]],[[78,99],[92,99]])] },
+  { crop:"close", people:[f([53.5,29],[34,92],[[50,75],[59,74]],[[26,99],[40,99]]),f([66.5,29],[85,92],[[59,74],[68,75]],[[78,99],[92,99]])] },
   { people:[f([44,25],[43,57],[[39,47],[63,39]],[[35,88],[50,88]]),f([77,25],[77,57],[[56,37],[88,48]],[[70,88],[85,88]])] },
-  { people:[f([36,24],[38,55],[[28,42],[58,25]],[[29,88],[46,88]]),f([78,53],[83,70],[[64,49],[91,68]],[[68,87],[94,88]])] },
+  { people:[f([36,24],[38,55],[[28,42],[76,46]],[[29,88],[46,88]]),f([78,53],[83,70],[[64,49],[91,68]],[[68,87],[94,88]])] },
   { people:[f([42,20],[43,52],[[30,34],[60,61]],[[35,83],[50,83]]),f([76,20],[76,52],[[60,61],[91,34]],[[69,83],[84,83]])],accent:"low" },
 ];
 function drawFigure(person: Figure, color: string, index: number) {
   const { head: [x,y], hip: [hx,hy], hands, feet, bends } = person;
-  const shoulderY = y + (hy - y) * .35;
-  const shoulderX = x + (hx - x) * .35;
-  const shoulders: [Point,Point] = [[shoulderX-5,shoulderY],[shoulderX+5,shoulderY]];
-  return <g stroke={color} strokeLinecap="round" strokeLinejoin="round">
-    <circle cx={x} cy={y} r="6.5" fill={index ? "#e1b89e" : "#b7c6a5"} strokeWidth="1.6" />
-    <path d={`M${x} ${y+7} L${shoulderX} ${shoulderY} L${hx} ${hy}`} strokeWidth="7" fill="none" />
+  const shoulderY = y + 11;
+  const shoulderX = x + (hx - x) * .23;
+  const shoulders: [Point,Point] = [[shoulderX-6,shoulderY],[shoulderX+6,shoulderY]];
+  const clothing = index ? "#ead1be" : "#dce7d8";
+  return <g stroke={color} strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.5">
+    {feet.map(([fx,fy], i) => {
+      const kx = (hx+fx)/2, ky = (hy+fy)/2+1;
+      return <g key={i}>
+        <path d={`M${hx+(i?3:-3)} ${hy-1} L${kx} ${ky} L${fx} ${fy-2}`} strokeWidth="7" stroke="#fffdf5" fill="none"/>
+        <path d={`M${hx+(i?3:-3)} ${hy-1} L${kx} ${ky} L${fx} ${fy-2}`} strokeWidth="4.6" fill="none"/>
+        <path d={`M${fx-3} ${fy} h7`} strokeWidth="2.8"/>
+      </g>;
+    })}
+    <path d={`M${x-2.4} ${y+5} L${shoulderX-2} ${shoulderY+1} H${shoulderX+2} L${x+2.4} ${y+5}`} fill="#fffdf5"/>
+    <path d={`M${shoulderX-6} ${shoulderY} Q${shoulderX} ${shoulderY-3} ${shoulderX+6} ${shoulderY} L${hx+5.5} ${hy} Q${hx} ${hy+2} ${hx-5.5} ${hy}Z`} fill={clothing}/>
+    <circle cx={x} cy={y} r="6.5" fill="#fffdf5"/>
+    <path d={index ? `M${x-6} ${y+1} Q${x-10} ${y-8} ${x} ${y-8} Q${x+9} ${y-8} ${x+7} ${y+4} M${x-6} ${y+1} l-1 6` : `M${x-6} ${y-1} Q${x-7} ${y-8} ${x} ${y-7} Q${x+6} ${y-8} ${x+6} ${y-1} M${x-5} ${y-2} Q${x-1} ${y-2} ${x+2} ${y-5}`} fill="none" strokeWidth="1.2"/>
+    <path d={`M${x-2.3} ${y+.5} h.1 M${x+2.3} ${y+.5} h.1 M${x-1.5} ${y+3} q1.5 1.4 3 0`} strokeWidth="1.05" fill="none"/>
     {hands.map(([wx,wy], i) => {
       const [sx,sy] = shoulders[i], bend = bends?.[i] ?? [(sx+wx)/2 + (i ? 3 : -3),(sy+wy)/2 + 4];
-      return <g key={i}><path d={`M${sx} ${sy} L${bend[0]} ${bend[1]} L${wx} ${wy}`} strokeWidth="3.4" fill="none"/><circle cx={wx} cy={wy} r="2.4" fill={color}/></g>;
+      const arm = `M${sx} ${sy} L${bend[0]} ${bend[1]} L${wx} ${wy}`;
+      return <g key={i}>
+        <path d={arm} stroke="#fffdf5" strokeWidth="5.5" fill="none"/>
+        <path d={arm} strokeWidth="2.8" fill="none"/>
+        <circle cx={wx} cy={wy} r="2" fill="#fffdf5" strokeWidth="1.4"/>
+      </g>;
     })}
-    {feet.map(([fx,fy], i) => <path key={i} d={`M${hx+(i?2:-2)} ${hy} L${(hx+fx)/2} ${(hy+fy)/2+1} L${fx} ${fy}`} strokeWidth="4.5" fill="none"/>)}
+  </g>;
+}
+function FramingGuides() {
+  return <g stroke="#bbae93" strokeWidth=".6" fill="none" opacity=".65">
+    <path d="M41 7 V93 M79 7 V93 M7 35 H113 M7 65 H113" strokeDasharray="1.5 2.5"/>
+    <path d="M9 19V9H19 M101 9H111V19 M9 81V91H19 M101 91H111V81" strokeWidth="1.3"/>
   </g>;
 }
 function Frame({ index }: { index: number }) {
   const pose = poses[index];
   if (!pose) return null;
-  const viewBox = pose.crop === "close" ? "16 12 88 66" : pose.crop === "waist" ? "10 9 100 80" : pose.crop === "knees" ? "10 8 100 87" : "0 0 120 100";
+  const viewBox = index === 9 ? "0 10 104 78" : pose.crop === "close" ? "10 9 100 75" : pose.crop === "waist" ? "10 9 100 80" : pose.crop === "knees" ? "10 8 100 87" : "0 0 120 100";
   return <>
-    <rect x="3" y="3" width="114" height="94" rx="7" fill="#fff9e9" stroke="#a88b60" strokeWidth="1.2"/>
+    <rect x="3" y="3" width="114" height="94" rx="7" fill="#fffdf5" stroke="#bbae93" strokeWidth=".8"/><FramingGuides/>
     <svg x="5" y="5" width="110" height="90" viewBox={viewBox} overflow="hidden">
-    {pose.detail === "hands" ? <g fill="none" strokeLinecap="round" strokeWidth="5">
-      <path d="M18 77 Q27 58 43 56 L53 50 Q62 43 60 37 Q58 31 54 36 L48 43" stroke="#536e58"/>
-      <path d="M102 77 Q93 58 77 56 L67 50 Q58 43 60 37 Q62 31 66 36 L72 43" stroke="#ae6655"/>
-    </g> : pose.people.map((p,i) => <g key={i}>{drawFigure(p, i ? "#a5624f" : "#4d7058", i)}</g>)}
+    {pose.detail === "hands" ? <g strokeLinecap="round" strokeLinejoin="round">
+      <path d="M12 87L33 54Q40 44 49 49L58 59Q61 65 66 62L70 56Q74 53 76 57Q79 61 71 70Q65 77 58 72L45 65L29 94Z" fill="#dce7d8" stroke="#3c6359" strokeWidth="1.8"/>
+      <path d="M108 87L87 54Q80 44 72 49L65 58Q62 63 57 60L53 56Q48 54 46 58Q44 62 51 69Q57 75 64 70L75 65L91 94Z" fill="#ead1be" stroke="#97503f" strokeWidth="1.8"/>
+      <path d="M52 51Q54 45 60 45Q66 45 68 51" stroke="#ad763b" fill="none" strokeDasharray="2 2"/>
+    </g> : pose.people.map((p,i) => <g key={i}>{drawFigure(p, i ? "#97503f" : "#3c6359", i)}</g>)}
     {pose.accent === "heart" && <path d="M60 14 C46 6 55 3 60 8 C65 3 74 6 60 14Z" fill="#b86251"/>}
     {pose.accent === "spark" && <path d="M60 12 V19 M56 16 H64" stroke="#ad763b" strokeWidth="1.6"/>}
     {pose.accent === "low" && <path d="M13 92 L23 83 M13 92 L14 86 M13 92 L19 91" fill="none" stroke="#ad763b" strokeWidth="1.6"/>}
@@ -95,8 +118,8 @@ const boards: Pose[][] = [
 ];
 function BoardFrame({ pose, index, board }: { pose: Pose; index: number; board: number }) {
   return <>
-    <rect x="3" y="3" width="114" height="94" rx="7" fill="#fff9e9" stroke="#a88b60" strokeWidth="1.2"/>
-    {pose.people.map((p,i) => <g key={i}>{drawFigure(p, i ? "#a5624f" : "#4d7058", i)}</g>)}
+    <rect x="3" y="3" width="114" height="94" rx="7" fill="#fffdf5" stroke="#bbae93" strokeWidth=".8"/><FramingGuides/>
+    {pose.people.map((p,i) => <g key={i}>{drawFigure(p, i ? "#97503f" : "#3c6359", i)}</g>)}
     {index === 1 && <g fill="none" stroke="#ad763b" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
       {board === 0 && <path d="M18 82 L28 69 M22 70 L28 69 L27 75"/>}
       {board === 1 && <path d="M27 19 Q37 9 47 18 M41 17 L47 18 L46 12"/>}

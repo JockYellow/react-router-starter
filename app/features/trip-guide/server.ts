@@ -22,7 +22,7 @@ async function hash(value:string):Promise<string>{
  const bytes=await crypto.subtle.digest("SHA-256",new TextEncoder().encode("trip-guide/v1/"+value));
  return Array.from(new Uint8Array(bytes),b=>b.toString(16).padStart(2,"0")).join("");
 }
-async function roleFromCookie(request:Request,context:Context):Promise<Role|null>{
+export async function roleFromCookie(request:Request,context:Context):Promise<Role|null>{
  const k=keys(context); if(!configured(k))return null;
  const cookie=request.headers.get("cookie")?.split(";").map(x=>x.trim()).find(x=>x.startsWith(cookieName+"="))?.slice(cookieName.length+1);
  if(!cookie)return null;

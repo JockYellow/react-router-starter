@@ -95,31 +95,55 @@ test("intimacy cycles and deferred cards return after unseen cards", () => {
   assert.ok(state.active);
 });
 
-test("D1 operations share state, reject stale cards, and manage todos", async () => {
+test("D1 actions auto-advance, reject stale revisions, remove and restore cards", async () => {
   const { sqlite, db } = database();
   try {
-    sqlite.prepare("INSERT INTO trip_guide_duo_cards(id,deck,kind,sort_order,title,text) VALUES (?,?,?,?,?,?)")
-      .run("p1", "photo", "photo", 1, "test", "test");
-    const results = await Promise.all([1, 2].map(() => updateDuo(db, "duoDraw", form({ deck: "photo" }))));
-    assert.ok(results.every(r => r.status === 200));
-    const state = await loadDuo(db);
-    assert.equal(state.current.photo?.id, "p1");
+    const insert = sqlite.prepare("INSERT INTO trip_guide_duo_cards(id,deck,kind,sort_order,title,text) VALUES (?,?,?,?,?,?)");
+    for (let i = 0; i < 3; i++) insert.run("p" + i, "photo", "photo", i, "test", "test");
+    const call = (op: string, fields: Record<string,string>) => updateDuo(db, op, form({deck: "photo", ...fields}));
+    assert.equal((await call("duoDraw", {revision: "0"})).status, 200);
+    let state = await loadDuo(db);
+    const first = state.current.photo!.id;
     assert.equal(state.progress.photo, 0);
-    assert.equal((await updateDuo(db, "duoComplete", form({ deck: "photo", id: "wrong" }))).status, 409);
-    assert.equal((await updateDuo(db, "duoComplete", form({ deck: "photo", id: "p1" }))).status, 200);
-    assert.equal((await updateDuo(db, "duoDraw", form({ deck: "photo" }))).status, 409);
-    assert.equal((await updateDuo(db, "duoTodoAdd", form({ text: " " }))).status, 400);
-    const todoId = "123e4567-e89b-12d3-a456-426614174000";
-    await updateDuo(db, "duoTodoAdd", form({ id: todoId, text: "Pack" }));
-    await updateDuo(db, "duoTodoAdd", form({ id: todoId, text: "Pack" }));
-    const id = todoId;
-    await updateDuo(db, "duoTodoRename", form({ id, text: "Pack bags" }));
-    await updateDuo(db, "duoTodoToggle", form({ id, done: "1" }));
-    const todo = (await loadDuo(db)).todos.find(item => item.id === id)!;
+    assert.equal((await call("duoComplete", {id: first, revision: String(state.revisions.photo)})).status, 200);
+    const staleRevision = state.revisions.photo;
+    state = await loadDuo(db);
+    assert.notEqual(state.current.photo?.id, first);
+    assert.equal(state.progress.photo, 1);
+    assert.equal((await call("duoComplete", {id: first, revision: String(staleRevision)})).status, 409);
+    const removed = state.current.photo!.id;
+    assert.equal((await call("duoRemove", {id: removed, revision: String(state.revisions.photo)})).status, 200);
+    state = await loadDuo(db);
+    assert.equal(state.removed.photo[0].id, removed);
+    assert.equal(state.totals.photo, 2);
+    assert.ok(state.current.photo);
+    assert.equal((await call("duoComplete", {id: state.current.photo!.id, revision: String(state.revisions.photo)})).status, 200);
+    state = await loadDuo(db);
+    assert.equal(state.finished.photo, true);
+    assert.equal(state.current.photo, null);
+    assert.equal((await call("duoRestore", {id: removed, revision: String(state.revisions.photo)})).status, 200);
+    state = await loadDuo(db);
+    assert.equal(state.finished.photo, false);
+    assert.equal((await call("duoDraw", {revision: String(state.revisions.photo)})).status, 200);
+    assert.equal((await loadDuo(db)).current.photo?.id, removed);
+  } finally { sqlite.close(); }
+});
+
+test("todos are idempotent and editable", async () => {
+  const { sqlite, db } = database();
+  try {
+    const id = "123e4567-e89b-12d3-a456-426614174000";
+    assert.equal((await updateDuo(db, "duoTodoAdd", form({id, text: " "}))).status, 400);
+    for (let i = 0; i < 2; i++) assert.equal((await updateDuo(db, "duoTodoAdd", form({id, text: "Pack"}))).status, 200);
+    assert.equal((await loadDuo(db)).todos.filter(t => t.id === id).length, 1);
+    assert.equal((await updateDuo(db, "duoTodoAdd", form({id, text: "Other"}))).status, 409);
+    await updateDuo(db, "duoTodoRename", form({id, text: "Pack bags"}));
+    await updateDuo(db, "duoTodoToggle", form({id, done: "1"}));
+    const todo = (await loadDuo(db)).todos.find(t => t.id === id)!;
     assert.equal(todo.text, "Pack bags");
     assert.equal(todo.done, 1);
-    await updateDuo(db, "duoTodoDelete", form({ id }));
-    assert.equal((await loadDuo(db)).todos.length, 1);
+    await updateDuo(db, "duoTodoDelete", form({id}));
+    assert.equal((await loadDuo(db)).todos.filter(t => t.id === id).length, 0);
   } finally { sqlite.close(); }
 });
 
@@ -131,23 +155,82 @@ test("legacy databases remain usable before migration", async () => {
   } finally { sqlite.close(); }
 });
 
-test("stage changes are shared and stale requests cannot advance twice", async () => {
-  const { sqlite, db } = database();
+test("stage selection draws immediately and preserves per-stage cycles", async () => {
+  const {sqlite, db} = database();
   try {
     const insert = sqlite.prepare("INSERT INTO trip_guide_duo_cards(id,deck,kind,sort_order,title,text,subtitle) VALUES (?,?,?,?,?,?,?)");
     insert.run("d1", "flirt", "disclosure", 1, "test", "test", null);
     insert.run("a1", "flirt", "activity", 2, "test", "test", "L1");
     insert.run("a2", "flirt", "activity", 3, "test", "test", "L2");
-    await updateDuo(db, "duoDraw", form({ deck: "flirt" }));
-    await updateDuo(db, "duoComplete", form({ deck: "flirt", id: "d1" }));
-    await updateDuo(db, "duoDraw", form({ deck: "flirt" }));
+    const call = async (op: string, fields: Record<string,string>) => {
+      const state = await loadDuo(db);
+      return updateDuo(db, op, form({deck: "flirt", revision: String(state.revisions.flirt), ...fields}));
+    };
+    await call("duoDraw", {});
+    await call("duoComplete", {id: "d1"});
     assert.equal((await loadDuo(db)).current.flirt?.id, "a1");
-    const results = await Promise.all([1, 2].map(() => updateDuo(db, "duoNextStage", form({ deck: "flirt", stage: "1" }))));
-    assert.deepEqual(results.map(r => r.status).sort(), [200, 409]);
-    assert.equal((await loadDuo(db)).stage, 2);
-    await updateDuo(db, "duoDraw", form({ deck: "flirt" }));
-    assert.equal((await loadDuo(db)).current.flirt?.id, "a2");
-    assert.equal((await updateDuo(db, "duoComplete", form({ deck: "flirt", id: "a1" }))).status, 409);
+    const oldRevision = (await loadDuo(db)).revisions.flirt;
+    assert.equal((await call("duoSetStage", {stage: "2"})).status, 200);
+    let state = await loadDuo(db);
+    assert.equal(state.stage, 2);
+    assert.equal(state.current.flirt?.id, "a2");
+    assert.equal((await call("duoSetStage", {stage: "3", revision: String(oldRevision)})).status, 409);
+    await call("duoComplete", {id: "a2"});
+    await call("duoSetStage", {stage: "1"});
+    state = await loadDuo(db);
+    assert.equal(state.stage, 1);
+    assert.equal(state.current.flirt?.id, "a1");
+    await call("duoComplete", {id: "a1"});
+    assert.notEqual((await loadDuo(db)).current.flirt?.id, "d1");
   } finally { sqlite.close(); }
 });
 
+test("flirt falls back to remaining disclosures when all current-stage activities are removed", async () => {
+  const { sqlite, db } = database();
+  try {
+    const insert = sqlite.prepare("INSERT INTO trip_guide_duo_cards(id,deck,kind,sort_order,title,text,subtitle) VALUES (?,?,?,?,?,?,?)");
+    insert.run("d1", "flirt", "disclosure", 1, "test", "test", null);
+    insert.run("a1", "flirt", "activity", 2, "test", "test", "L1");
+    insert.run("d2", "flirt", "disclosure", 3, "test", "test", null);
+    const call = async (op: string, id = "") => {
+      const state = await loadDuo(db);
+      return updateDuo(db, op, form({deck: "flirt", revision: String(state.revisions.flirt), id}));
+    };
+    await call("duoDraw");
+    await call("duoComplete", "d1");
+    assert.equal((await loadDuo(db)).current.flirt?.id, "a1");
+    await call("duoRemove", "a1");
+    assert.equal((await loadDuo(db)).current.flirt?.id, "d2");
+    await call("duoComplete", "d2");
+    const finished = await loadDuo(db);
+    assert.equal(finished.current.flirt, null);
+    assert.equal(finished.finished.flirt, true);
+    await call("duoRestore", "a1");
+    assert.equal((await loadDuo(db)).finished.flirt, false);
+    await call("duoDraw");
+    assert.equal((await loadDuo(db)).current.flirt?.id, "a1");
+  } finally { sqlite.close(); }
+});
+
+test("restoring the last removed card after exhaustion makes it drawable without repeating completed cards", async () => {
+  const {sqlite, db} = database();
+  try {
+    const insert = sqlite.prepare("INSERT INTO trip_guide_duo_cards(id,deck,kind,sort_order,title,text) VALUES (?,?,?,?,?,?)");
+    insert.run("p1", "photo", "photo", 1, "test", "test");
+    insert.run("p2", "photo", "photo", 2, "test", "test");
+    const call = async (op: string, id = "") => {
+      const state = await loadDuo(db);
+      return updateDuo(db, op, form({deck: "photo", revision: String(state.revisions.photo), id}));
+    };
+    await call("duoDraw");
+    await call("duoComplete", (await loadDuo(db)).current.photo!.id);
+    const last = (await loadDuo(db)).current.photo!.id;
+    await call("duoRemove", last);
+    assert.equal((await loadDuo(db)).finished.photo, true);
+    await call("duoRestore", last);
+    await call("duoDraw");
+    assert.equal((await loadDuo(db)).current.photo?.id, last);
+    await call("duoComplete", last);
+    assert.equal((await loadDuo(db)).finished.photo, true);
+  } finally {sqlite.close();}
+});

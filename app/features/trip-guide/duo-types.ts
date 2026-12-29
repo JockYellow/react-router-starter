@@ -20,4 +20,6 @@ export type DuoState = {
   cycles: Record<DuoDeck, number>;
   finished: Record<DuoDeck, boolean>;
   stage: number;
+  revisions: Record<DuoDeck, number>;
+  removed: Record<DuoDeck, DuoCard[]>;
 };

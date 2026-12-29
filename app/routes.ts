@@ -7,6 +7,7 @@ export default [
   route("jock_space", "routes/home.tsx"),
   route("trip-map", "routes/trip-map.tsx"),
   route("trip-guide", "routes/trip-guide.tsx"),
+  route("api/trip-guide/duo", "routes/api/trip-guide-duo.ts"),
   route("api/trip-map", "routes/api/trip-map.tsx"),
   route("about", "routes/about.tsx"),
   route("blog", "routes/blog/index.tsx"),

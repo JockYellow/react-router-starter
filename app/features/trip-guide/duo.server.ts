@@ -1,5 +1,5 @@
 import type { DuoCard, DuoDeck, DuoState, DuoTodo } from "./duo-types";
-import { advanceDeck, deckFinished, duoDecks, emptyDuo, initialDeck, type DeckAction, type DeckState } from "./duo-progress";
+import { deckFinished, duoDecks, emptyDuo, initialDeck, transitionDeck, type DuoCardAction, type DeckState } from "./duo-progress";
 
 type CardRow = {
   id: string; deck: DuoDeck; kind: DuoCard["kind"]; sort_order: number;
@@ -27,7 +27,13 @@ function parseState(json: string | undefined): DeckState {
       !(s.active === null || typeof s.active === "string") ||
       !Array.isArray(s.deferred) || !s.deferred.every(x => typeof x === "string")) return initialDeck();
     const strings = (value: unknown): string[] => Array.isArray(value) && value.every(x => typeof x === "string") ? value : [];
-    return { ...initialDeck(), ...s, order: strings(s.order), resolved: strings(s.resolved),
+    const levels: DeckState["levels"] = {};
+    for (const level of ["1", "2", "3"]) {
+      const saved = s.levels?.[level];
+      if (saved && Number.isSafeInteger(saved.cursor) && saved.cursor >= 0 && Number.isSafeInteger(saved.cycle) && saved.cycle >= 1)
+        levels[level] = { order: strings(saved.order), cursor: saved.cursor, cycle: saved.cycle };
+    }
+    return { ...initialDeck(), ...s, order: strings(s.order), resolved: strings(s.resolved), removed: strings(s.removed), levels,
       stage: [1, 2, 3].includes(s.stage ?? 0) ? s.stage! : 1,
       nextKind: s.nextKind === "activity" ? "activity" : "disclosure",
       last: typeof s.last === "string" ? s.last : null } as DeckState;
@@ -39,18 +45,21 @@ export async function loadDuo(db: D1Database): Promise<DuoState> {
   if (!await hasSchema(db)) return result;
   const [cards, states, todos] = await Promise.all([
     db.prepare("SELECT * FROM trip_guide_duo_cards ORDER BY deck,sort_order").all<CardRow>(),
-    db.prepare("SELECT deck,state_json FROM trip_guide_duo_decks").all<{ deck: DuoDeck; state_json: string }>(),
+    db.prepare("SELECT deck,state_json,revision FROM trip_guide_duo_decks").all<{ deck: DuoDeck; state_json: string; revision: number }>(),
     db.prepare("SELECT * FROM trip_guide_duo_todos ORDER BY created_at,id").all<DuoTodo>(),
   ]);
   result.available = true;
   result.todos = todos.results ?? [];
   for (const deck of duoDecks) {
     const items = (cards.results ?? []).filter(c => c.deck === deck);
-    const state = parseState(states.results?.find(s => s.deck === deck)?.state_json);
+    const row = states.results?.find(s => s.deck === deck);
+    const state = parseState(row?.state_json);
     const current = items.find(c => c.id === state.active);
     result.current[deck] = current ? cardFromRow(current) : null;
-    result.totals[deck] = items.length;
-    result.progress[deck] = Math.min(state.resolved.filter(id => items.some(c => c.id === id)).length, items.length);
+    result.revisions[deck] = row?.revision ?? 0;
+    result.removed[deck] = items.filter(c => state.removed.includes(c.id)).map(cardFromRow);
+    result.totals[deck] = items.length - result.removed[deck].length;
+    result.progress[deck] = items.filter(c => state.resolved.includes(c.id) && !state.removed.includes(c.id)).length;
     result.finished[deck] = deckFinished(state, items.map(c => ({ ...c, subtitle: c.subtitle ?? undefined })), deck);
     if (deck === "flirt") result.stage = state.stage;
     result.cycles[deck] = state.cycle;
@@ -58,7 +67,7 @@ export async function loadDuo(db: D1Database): Promise<DuoState> {
   return result;
 }
 type OperationResult = { error?: string; status: number };
-export const duoOperations = ["duoDraw", "duoComplete", "duoSkip", "duoDefer", "duoNextStage", "duoTodoAdd", "duoTodoToggle", "duoTodoDelete", "duoTodoRename"] as const;
+export const duoOperations = ["duoDraw", "duoComplete", "duoSkip", "duoDefer", "duoRemove", "duoRestore", "duoSetStage", "duoTodoAdd", "duoTodoToggle", "duoTodoDelete", "duoTodoRename"] as const;
 const field = (form: FormData, key: string): string => typeof form.get(key) === "string" ? String(form.get(key)).trim() : "";
 const fail = (error: string, status = 400): OperationResult => ({ error, status });
 /** D1 compare-and-swap prevents simultaneous visitors from losing deck updates. */
@@ -92,27 +101,31 @@ export async function updateDuo(db: D1Database, op: string, form: FormData): Pro
     return fail("不支援此操作。");
   }
   const deck = field(form, "deck") as DuoDeck;
-  if (!duoDecks.includes(deck) || !["duoDraw", "duoComplete", "duoSkip", "duoDefer", "duoNextStage"].includes(op)) return fail("卡牌操作無效。");
-  const cards = (await db.prepare("SELECT id,kind,subtitle FROM trip_guide_duo_cards WHERE deck=? ORDER BY sort_order").bind(deck).all<{ id: string; kind: DuoCard["kind"]; subtitle: string | null }>()).results ?? [];
+  const actions = ["duoDraw", "duoComplete", "duoSkip", "duoDefer", "duoRemove", "duoRestore", "duoSetStage"];
+  if (!duoDecks.includes(deck) || !actions.includes(op)) return fail("卡牌操作無效。");
+  const revisionText = field(form, "revision");
+  const revision = Number(revisionText);
+  if (!/^\d+$/.test(revisionText) || !Number.isSafeInteger(revision)) return fail("卡牌版本無效。");
+  const stageText = field(form, "stage");
+  const stage = Number(stageText);
+  if (op === "duoSetStage" && (deck !== "flirt" || !["1", "2", "3"].includes(stageText))) return fail("階段無效。");
+  const cards = (await db.prepare("SELECT id,kind,subtitle FROM trip_guide_duo_cards WHERE deck=? ORDER BY sort_order")
+    .bind(deck).all<{ id: string; kind: DuoCard["kind"]; subtitle: string | null }>()).results ?? [];
   if (!cards.length) return fail("這副卡牌尚未載入。", 503);
-  await db.prepare("INSERT OR IGNORE INTO trip_guide_duo_decks(deck,state_json,revision) VALUES (?,?,0)").bind(deck, JSON.stringify(initialDeck())).run();
-  for (let attempt = 0; attempt < 4; attempt++) {
-    const row = await db.prepare("SELECT state_json,revision FROM trip_guide_duo_decks WHERE deck=?").bind(deck).first<{ state_json: string; revision: number }>();
-    if (!row) return fail("卡牌狀態無法讀取。", 503);
-    const state = parseState(row.state_json);
-    if (op === "duoNextStage" && (deck !== "flirt" || field(form, "stage") !== String(state.stage) || state.stage >= 3))
-      return fail("階段已更新或無法繼續。", 409);
-    if (!["duoDraw", "duoNextStage"].includes(op) && (!id || state.active !== id)) return fail("卡牌已由另一位旅人更新，請重新整理。", 409);
-    const next = advanceDeck(state, cards.map(c => ({ ...c, subtitle: c.subtitle ?? undefined })), op as DeckAction, deck);
-    if (op === "duoDraw" && !next.active) return fail("這副卡牌已完成。", 409);
-    const updated = await db.prepare("UPDATE trip_guide_duo_decks SET state_json=?,revision=revision+1 WHERE deck=? AND revision=?")
-      .bind(JSON.stringify(next), deck, row.revision).run();
-    if (updated.meta.changes) return { status: 200 };
-    if (op === "duoDraw") {
-      const latest = await db.prepare("SELECT state_json FROM trip_guide_duo_decks WHERE deck=?").bind(deck).first<{ state_json: string }>();
-      if (parseState(latest?.state_json).active) return { status: 200 };
-      return fail("卡牌狀態剛被更新，請重新整理。", 409);
-    }
-  }
-  return fail("卡牌狀態剛被更新，請再試一次。", 409);
+  await db.prepare("INSERT OR IGNORE INTO trip_guide_duo_decks(deck,state_json,revision) VALUES (?,?,0)")
+    .bind(deck, JSON.stringify(initialDeck())).run();
+  const row = await db.prepare("SELECT state_json,revision FROM trip_guide_duo_decks WHERE deck=?")
+    .bind(deck).first<{ state_json: string; revision: number }>();
+  if (!row || row.revision !== revision) return fail("卡牌已由另一位旅人更新，請重新整理。", 409);
+  const state = parseState(row.state_json);
+  if (op === "duoRestore" && !state.removed.includes(id)) return fail("找不到已移除的卡牌。", 404);
+  if (!["duoDraw", "duoRestore", "duoSetStage"].includes(op) && (!id || state.active !== id))
+    return fail("卡牌已由另一位旅人更新，請重新整理。", 409);
+  if (op === "duoDraw" && state.active) return { status: 200 };
+  const next = transitionDeck(state, cards.map(c => ({ ...c, subtitle: c.subtitle ?? undefined })),
+    deck, op as DuoCardAction, id, stage);
+  if (op === "duoDraw" && !next.active) return fail("這副卡牌已完成。", 409);
+  const updated = await db.prepare("UPDATE trip_guide_duo_decks SET state_json=?,revision=revision+1 WHERE deck=? AND revision=?")
+    .bind(JSON.stringify(next), deck, revision).run();
+  return updated.meta.changes ? { status: 200 } : fail("卡牌狀態剛被更新，請重新整理。", 409);
 }
