@@ -1,9 +1,10 @@
-import type { DuoCard, DuoDeck, DuoState } from "./duo-types";
+import type { DuoCard, DuoDeck, DuoState, FlirtMode } from "./duo-types";
 
 export const duoDecks: DuoDeck[] = ["photo", "talk", "flirt", "intimacy"];
 export type DeckState = {
   cursor: number; active: string | null; deferred: string[]; cycle: number; order: string[];
   resolved: string[]; stage: number; nextKind: "disclosure" | "activity"; last: string | null;
+  mode: FlirtMode;
   removed: string[];
   levels: Record<string, { order: string[]; cursor: number; cycle: number }>;
 };
@@ -11,11 +12,11 @@ export type DeckAction = "duoDraw" | "duoComplete" | "duoSkip" | "duoDefer" | "d
 export type OrderedCard = Pick<DuoCard, "id" | "kind" | "subtitle">;
 export const initialDeck = (): DeckState => ({
   cursor: 0, active: null, deferred: [], cycle: 1, order: [], resolved: [],
-  stage: 1, nextKind: "disclosure", last: null, removed: [], levels: {},
+  stage: 1, mode: "mixed", nextKind: "disclosure", last: null, removed: [], levels: {},
 });
 export function emptyDuo(): DuoState {
   return {
-    available: false, stage: 1,
+    available: false, stage: 1, flirtMode: "mixed",
     allCards: { photo: [], talk: [], flirt: [], intimacy: [] },
     finished: { photo: false, talk: false, flirt: false, intimacy: false },
     revisions: { photo: 0, talk: 0, flirt: 0, intimacy: 0 },
@@ -41,8 +42,9 @@ function activityStage(card: OrderedCard): number {
 export function deckFinished(state: DeckState, cards: OrderedCard[], deck: DuoDeck): boolean {
   if (deck === "flirt") {
     const available = cards.filter(c => !state.removed.includes(c.id));
-    return cards.length > 0 && !available.some(c => c.kind === "activity" && activityStage(c) === state.stage) &&
-      available.filter(c => c.kind === "disclosure").every(c => state.resolved.includes(c.id));
+    return !available.some(c => c.kind === "activity"
+      ? state.mode !== "disclosure" && activityStage(c) === state.stage
+      : state.mode !== "activity" && !state.resolved.includes(c.id));
   }
   if (deck === "intimacy") return cards.length > 0 && cards.every(c => state.removed.includes(c.id));
   return (deck === "photo" || deck === "talk") && cards.length > 0 &&
@@ -60,8 +62,8 @@ export function advanceDeck(state: DeckState, cards: OrderedCard[], action: Deck
     active: state.active && ids.has(state.active) ? state.active : null,
   };
   if (deck === "flirt") {
-    const disclosures = cards.filter(c => c.kind === "disclosure");
-    const activities = cards.filter(c => c.kind === "activity" && activityStage(c) === next.stage);
+    const disclosures = cards.filter(c => next.mode !== "activity" && c.kind === "disclosure" && !next.resolved.includes(c.id));
+    const activities = cards.filter(c => next.mode !== "disclosure" && c.kind === "activity" && activityStage(c) === next.stage);
     if (action === "duoNextStage") {
       if (next.stage < 3) {
         next.stage++;
@@ -74,7 +76,8 @@ export function advanceDeck(state: DeckState, cards: OrderedCard[], action: Deck
     }
     if (action === "duoDraw") {
       if (next.active) return next;
-      const disclosure = disclosures.find(c => !next.resolved.includes(c.id));
+      const disclosure = disclosures.find(c => !next.deferred.includes(c.id)) ??
+        disclosures.find(c => c.id === next.deferred[0]);
       if (next.nextKind === "disclosure" && disclosure) {
         next.active = disclosure.id;
       } else if (activities.length) {
@@ -95,9 +98,12 @@ export function advanceDeck(state: DeckState, cards: OrderedCard[], action: Deck
       if (!card) return next;
       if (action !== "duoDefer" && !next.resolved.includes(card.id)) next.resolved.push(card.id);
       if (card.kind === "activity") next.cursor++;
+      else {
+        next.deferred = next.deferred.filter(id => id !== card.id);
+        if (action === "duoDefer") next.deferred.push(card.id);
+      }
       next.last = card.id;
-      next.nextKind = card.kind === "disclosure" && action === "duoDefer" ? "activity" :
-        card.kind === "disclosure" ? "activity" : "disclosure";
+      next.nextKind = card.kind === "disclosure" ? "activity" : "disclosure";
       next.active = null;
     }
     return next;
@@ -132,11 +138,11 @@ export function advanceDeck(state: DeckState, cards: OrderedCard[], action: Deck
 }
 
 export type DuoCardAction = "duoDraw" | "duoComplete" | "duoSkip" | "duoDefer" |
-  "duoRemove" | "duoRestore" | "duoSetStage";
+  "duoRemove" | "duoRestore" | "duoSetStage" | "duoSetMode";
 
 /** Apply one user action and select its successor in the same persisted revision. */
 export function transitionDeck(state: DeckState, cards: OrderedCard[], deck: DuoDeck,
-  action: DuoCardAction, id = "", stage = 1, random = Math.random): DeckState {
+  action: DuoCardAction, id = "", stage = 1, random = Math.random, mode: FlirtMode = state.mode): DeckState {
   let next: DeckState = { ...state, removed: [...state.removed], levels: { ...state.levels } };
   if (action === "duoRestore") {
     next.removed = next.removed.filter(x => x !== id);
@@ -144,7 +150,12 @@ export function transitionDeck(state: DeckState, cards: OrderedCard[], deck: Duo
       next.order = [...next.order, id];
     return next;
   }
-  if (action === "duoRemove") {
+  if (action === "duoSetMode") {
+    next.mode = mode;
+    const current = cards.find(c => c.id === next.active);
+    if (current && (mode === "mixed" || current.kind === mode)) return next;
+    next.active = null;
+  } else if (action === "duoRemove") {
     next.removed = [...new Set([...next.removed, id])];
     next.active = null;
     next.last = id;

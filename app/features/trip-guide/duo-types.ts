@@ -11,7 +11,9 @@ export type DuoCard = {
   quote?: string;
 };
 export type DuoTodo = { id: string; text: string; done: number; created_at: string; author?: "owner" | "guest" | null };
+export type FlirtMode = "mixed" | "disclosure" | "activity";
 export type DuoState = {
+  flirtMode: FlirtMode;
   available: boolean;
   allCards: Record<DuoDeck, DuoCard[]>;
   current: Record<DuoDeck, DuoCard | null>;

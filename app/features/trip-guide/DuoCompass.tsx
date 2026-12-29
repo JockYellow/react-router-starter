@@ -13,6 +13,7 @@ const decks = [
   { id: "intimacy", label: "月夜", icon: Moon, color: "#dfbec4" },
 ] as const;
 const kinds = { photo: "照片", video: "影片", talk: "對話", disclosure: "心情分享", activity: "一起做", intimacy: "親密探索" };
+const modes = [["mixed", "混翻"], ["disclosure", "只聊天"], ["activity", "只互動"]] as const;
 const endpoint = "/api/trip-guide/duo";
 
 function polar(angle: number, radius: number) {
@@ -200,10 +201,18 @@ export default function DuoCompass({ duo: initial, role }: Props) {
         <button onClick={() => setPanel("card")}>返回卡片</button>
       </> : <>
         {deck === "flirt" && <div className="duo-stages">
+          <nav className="duo-mode-tabs" aria-label="悸動抽選模式">
+            {modes.map(([mode, label]) => <button key={mode} disabled={busy} aria-pressed={duo.flirtMode === mode}
+              onClick={() => { if (mode !== duo.flirtMode) void send({ op: "duoSetMode", deck, mode, revision: String(duo.revisions.flirt) }); }}>
+              {label}
+            </button>)}
+          </nav>
+          {duo.flirtMode !== "disclosure" && <div className="duo-stage-line">
           <nav className="duo-stage-tabs" aria-label="悸動階段">
-            {[1, 2, 3].map(n => <button key={n} disabled={busy} aria-pressed={duo.stage === n} onClick={() => { if (duo.stage !== n) stage(n); }}>{["暖身", "升溫", "進階"][n-1]} · {[8, 7, 5][n-1]} 張</button>)}
+            {[1, 2, 3].map(n => <button key={n} disabled={busy} aria-pressed={duo.stage === n} onClick={() => { if (duo.stage !== n) stage(n); }}>{["暖身", "升溫", "進階"][n-1]}</button>)}
           </nav>
           {duo.stage < 3 && <button disabled={busy} onClick={() => stage(duo.stage + 1)}>下一階段 <ChevronRight size={16}/></button>}
+          </div>}
         </div>}
         {current ? <div key={current.id} className={"duo-card duo-card-" + deck}
           onPointerDown={e => {
@@ -235,7 +244,7 @@ export default function DuoCompass({ duo: initial, role }: Props) {
             {step > 0 && <button onClick={() => setStep(step-1)}><RotateCcw size={15}/> 上一階段</button>}
           </div>}
         </div> : <div className="duo-empty">
-          <p>{duo.finished[deck] ? "這組卡片已完成。" : busy ? "翻牌中…" : "準備好就翻牌。"}</p>
+          <p>{duo.finished[deck] ? (deck !== "flirt" ? "這組卡片已完成。" : duo.flirtMode === "disclosure" ? "問題都聊完了，可以切換到只互動。" : "這個階段沒有可抽的卡片，試試其他階段。") : busy ? "翻牌中…" : "準備好就翻牌。"}</p>
           {!duo.finished[deck] && <button className="duo-primary" disabled={busy} onClick={() => void send({ op: "duoDraw", deck, revision: String(duo.revisions[deck]) })}>翻開卡片</button>}
         </div>}
         <footer className="duo-card-footer">

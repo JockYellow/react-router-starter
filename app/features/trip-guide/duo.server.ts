@@ -34,6 +34,7 @@ function parseState(json: string | undefined): DeckState {
         levels[level] = { order: strings(saved.order), cursor: saved.cursor, cycle: saved.cycle };
     }
     return { ...initialDeck(), ...s, order: strings(s.order), resolved: strings(s.resolved), removed: strings(s.removed), levels,
+      mode: s.mode === "activity" || s.mode === "disclosure" ? s.mode : "mixed",
       stage: [1, 2, 3].includes(s.stage ?? 0) ? s.stage! : 1,
       nextKind: s.nextKind === "activity" ? "activity" : "disclosure",
       last: typeof s.last === "string" ? s.last : null } as DeckState;
@@ -63,13 +64,13 @@ export async function loadDuo(db: D1Database, role: "owner" | "guest" = "owner")
     result.totals[deck] = items.length - result.removed[deck].length;
     result.progress[deck] = items.filter(c => state.resolved.includes(c.id) && !state.removed.includes(c.id)).length;
     result.finished[deck] = deckFinished(state, items.map(c => ({ ...c, subtitle: c.subtitle ?? undefined })), deck);
-    if (deck === "flirt") result.stage = state.stage;
+    if (deck === "flirt") { result.stage = state.stage; result.flirtMode = state.mode; }
     result.cycles[deck] = state.cycle;
   }
   return result;
 }
 type OperationResult = { error?: string; status: number };
-export const duoOperations = ["duoDraw", "duoComplete", "duoSkip", "duoDefer", "duoRemove", "duoRestore", "duoSetStage", "duoReset", "duoTodoAdd", "duoTodoToggle", "duoTodoDelete", "duoTodoRename"] as const;
+export const duoOperations = ["duoDraw", "duoComplete", "duoSkip", "duoDefer", "duoRemove", "duoRestore", "duoSetStage", "duoSetMode", "duoReset", "duoTodoAdd", "duoTodoToggle", "duoTodoDelete", "duoTodoRename"] as const;
 const field = (form: FormData, key: string): string => typeof form.get(key) === "string" ? String(form.get(key)).trim() : "";
 const fail = (error: string, status = 400): OperationResult => ({ error, status });
 /** D1 compare-and-swap prevents simultaneous visitors from losing deck updates. */
@@ -105,11 +106,14 @@ export async function updateDuo(db: D1Database, op: string, form: FormData, role
     return fail("不支援此操作。");
   }
   const deck = field(form, "deck") as DuoDeck;
-  const actions = ["duoDraw", "duoComplete", "duoSkip", "duoDefer", "duoRemove", "duoRestore", "duoSetStage", "duoReset"];
+  const actions = ["duoDraw", "duoComplete", "duoSkip", "duoDefer", "duoRemove", "duoRestore", "duoSetStage", "duoSetMode", "duoReset"];
   if (!duoDecks.includes(deck) || !actions.includes(op)) return fail("卡牌操作無效。");
   const revisionText = field(form, "revision");
   const revision = Number(revisionText);
   if (!/^\d+$/.test(revisionText) || !Number.isSafeInteger(revision)) return fail("卡牌版本無效。");
+  const mode = field(form, "mode");
+  if (op === "duoSetMode" && (deck !== "flirt" || !["mixed", "activity", "disclosure"].includes(mode)))
+    return fail("抽選模式無效。");
   const stageText = field(form, "stage");
   const stage = Number(stageText);
   if (op === "duoSetStage" && (deck !== "flirt" || !["1", "2", "3"].includes(stageText))) return fail("階段無效。");
@@ -129,11 +133,11 @@ export async function updateDuo(db: D1Database, op: string, form: FormData, role
     return updated.meta.changes ? { status: 200 } : fail("卡牌狀態剛被更新，請重新整理。", 409);
   }
   if (op === "duoRestore" && !state.removed.includes(id)) return fail("找不到已移除的卡牌。", 404);
-  if (!["duoDraw", "duoRestore", "duoSetStage"].includes(op) && (!id || state.active !== id))
+  if (!["duoDraw", "duoRestore", "duoSetStage", "duoSetMode"].includes(op) && (!id || state.active !== id))
     return fail("卡牌已由另一位旅人更新，請重新整理。", 409);
   if (op === "duoDraw" && state.active) return { status: 200 };
   const next = transitionDeck(state, cards.map(c => ({ ...c, subtitle: c.subtitle ?? undefined })),
-    deck, op as DuoCardAction, id, stage);
+    deck, op as DuoCardAction, id, stage, Math.random, mode === "activity" || mode === "disclosure" ? mode : "mixed");
   if (op === "duoDraw" && !next.active) return fail("這副卡牌已完成。", 409);
   const updated = await db.prepare("UPDATE trip_guide_duo_decks SET state_json=?,revision=revision+1 WHERE deck=? AND revision=?")
     .bind(JSON.stringify(next), deck, revision).run();

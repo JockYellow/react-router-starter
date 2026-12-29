@@ -282,3 +282,36 @@ test("guest cannot access or change private decks and shared todos retain their 
     assert.equal((await loadDuo(db, "guest")).todos.find(t => t.id === id)?.author, "guest");
   } finally { sqlite.close(); }
 });
+
+test("flirt mode changes preserve unfinished cards and respect one-shot questions, stage and removal", async () => {
+  const {sqlite, db} = database();
+  try {
+    const insert = sqlite.prepare("INSERT INTO trip_guide_duo_cards(id,deck,kind,sort_order,title,text,subtitle) VALUES (?,'flirt',?,?,'test','test',?)");
+    insert.run("d1","disclosure",1,null);
+    insert.run("d2","disclosure",2,null);
+    insert.run("a1","activity",3,"L1");
+    insert.run("a2","activity",4,"L2");
+    async function act(op: string, fields: Record<string,string> = {}) {
+      const before = await loadDuo(db);
+      const result = await updateDuo(db, op, form({deck:"flirt", revision:String(before.revisions.flirt), id:before.current.flirt?.id ?? "", ...fields}));
+      assert.equal(result.status, 200);
+      return loadDuo(db);
+    }
+    assert.equal((await act("duoDraw")).current.flirt?.id, "d1");
+    assert.equal((await act("duoSetMode",{mode:"activity"})).current.flirt?.id,"a1");
+    assert.equal((await act("duoComplete")).current.flirt?.id,"a1");
+    assert.equal((await act("duoSetStage",{stage:"2"})).current.flirt?.id,"a2");
+    assert.equal((await act("duoSetMode",{mode:"disclosure"})).current.flirt?.id,"d1");
+    assert.equal((await act("duoDefer")).current.flirt?.id,"d2");
+    assert.equal((await act("duoComplete")).current.flirt?.id,"d1");
+    const finished = await act("duoComplete");
+    assert.equal(finished.finished.flirt,true);
+    assert.equal(finished.current.flirt,null);
+    assert.equal(finished.flirtMode,"disclosure");
+    assert.equal((await act("duoSetMode",{mode:"mixed"})).current.flirt?.id,"a2");
+    assert.equal((await act("duoRemove")).finished.flirt,true);
+    assert.equal((await act("duoSetStage",{stage:"1"})).current.flirt?.id,"a1");
+    assert.equal((await updateDuo(db,"duoSetMode",form({deck:"flirt",mode:"mixed",revision:"0"}),"guest")).status,403);
+    assert.equal((await updateDuo(db,"duoSetMode",form({deck:"flirt",mode:"bad",revision:"0"}))).status,400);
+  } finally { sqlite.close(); }
+});

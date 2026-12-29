@@ -215,3 +215,40 @@
   .duo-card-dialog .duo-card { margin-inline: 12px; }
   .duo-card-footer { padding-inline: 12px; }
 }
+
+.duo-mode-tabs {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  padding: 4px;
+  background: #f1e5de;
+  border-radius: 15px;
+}
+.duo-page .duo-mode-tabs button {
+  border: none;
+  background: transparent;
+  color: #74434a;
+  font-weight: 600;
+  min-height: 41px;
+  padding-inline: 4px;
+}
+.duo-page .duo-mode-tabs button[aria-pressed="true"] {
+  color: #fffaf1;
+  background: #854354;
+  box-shadow: 0 2px 5px #71334922;
+}
+.duo-stage-line { display: flex; align-items: center; margin-top: 6px; gap: 4px; }
+.duo-stage-line .duo-stage-tabs { flex: 1; gap: 0; }
+.duo-page .duo-stage-line button {
+  border: none;
+  background: transparent;
+  color: #86515a;
+  padding: 4px;
+  font-size: 13px;
+  gap: 2px;
+}
+.duo-page .duo-stage-line button[aria-pressed=true] {
+  color: #78364a;
+  background: #f2ded9;
+  font-weight: 700;
+}
+.duo-page .duo-stage-line > button { padding-left: 8px; border-left: 1px solid #dbc8c1; border-radius: 0; }
