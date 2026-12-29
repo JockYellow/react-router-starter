@@ -42,6 +42,7 @@ import {
 import { distanceMetres, distanceLabel, useNearby } from "./nearby";
 import "../../styles/trip-guide-v2.css";
 import TimeImpact, { clockLabel, stayRange } from "./TimeImpact";
+import DuoCompass from "./DuoCompass";
 
 type Props = {
   data: GuideData;
@@ -611,6 +612,7 @@ export default function TripGuideV2({ data, busy, submit, onManage }: Props) {
           />
         )}
       </header>
+      <DuoCompass duo={data.duo} busy={busy} submit={submit} />
       {now === null && (
         <div className="tv2-summary tv2-day-cover">
           <Landscape day={day} />

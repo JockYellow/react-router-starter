@@ -5,6 +5,7 @@ import { redirect, type ActionFunctionArgs, type LoaderFunctionArgs } from "reac
 import { requireBlogDb } from "../../lib/d1.server";
 import { seedBreakfastCandidates } from "./breakfast-seed.server";
 import { handlePlanOperation, planOperations } from "./itinerary.server";
+import { duoOperations, loadDuo, updateDuo } from "./duo.server";
 import { safeUrl, type GuideData, type Role, type Place, type Slot, type Option, type Reaction, type Check, type Visit } from "./types";
 type Context=LoaderFunctionArgs["context"];
 const secureHeaders={"Cache-Control":"private, no-store","X-Robots-Tag":"noindex, nofollow, noarchive","Referrer-Policy":"no-referrer"};
@@ -56,7 +57,8 @@ export async function loadGuide({request,context}:LoaderFunctionArgs):Promise<Re
  ]);
  const hasVisits=await db.prepare("SELECT 1 FROM sqlite_master WHERE type='table' AND name='trip_guide_visits'").first();
  const visits=hasVisits?await all<Visit>(db,"SELECT * FROM trip_guide_visits ORDER BY position,place_id"):[];
- const data:GuideData={role,visits,meta:reservationTransitMeta(Object.fromEntries(meta.map(x=>[x.key,x.value])),slots),places,slots,options,reactions,checklist};
+ const duo=await loadDuo(db);
+ const data:GuideData={role,visits,meta:reservationTransitMeta(Object.fromEntries(meta.map(x=>[x.key,x.value])),slots),places,slots,options,reactions,checklist,duo};
  return reply(data);
 }
 const read=(f:FormData,k:string,max=1000):string=>String(f.get(k)??"").trim().slice(0,max);
@@ -71,6 +73,10 @@ export async function updateGuide({request,context}:ActionFunctionArgs):Promise<
  if(Number(request.headers.get("content-length")||0)>24000)return reply({error:"內容過長。"},413);
  let f:FormData;try{f=await request.formData();}catch{return reply({error:"資料格式不正確。"},400);}
  const op=read(f,"op",30),id=read(f,"id",100),db=requireBlogDb(context);
+ if((duoOperations as readonly string[]).includes(op)){
+  const result=await updateDuo(db,op,f);
+  return result.error?reply({error:result.error},result.status):reply({ok:true});
+ }
  if((v4Operations as readonly string[]).includes(op)){const result=await updateV4(db,role,f);return result.error?reply({error:result.error},result.status):reply({ok:true});}
  if(["complete","select","clearSelection"].includes(op)){const slot=await db.prepare("SELECT * FROM trip_guide_slots WHERE id=?").bind(id).first<Slot>();if(slot&&!isMine(slot,role))return reply({error:"此時段由對方操作。"},403);}
  if((planOperations as readonly string[]).includes(op)){

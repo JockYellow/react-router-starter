@@ -1,3 +1,4 @@
+import type { DuoState } from "./duo-types";
 export type Role = "owner" | "guest";
 export type Place = {
  id:string; day:number; name:string; category:string; area:string; description:string; duration:string;
@@ -16,7 +17,7 @@ export type Option={slot_id:string;place_id:string;position:number};
 export type Reaction={role:Role;place_id:string;favorite:number;vote:number};
 export type Check={id:string;title:string;notes:string;done:number;position:number};
 export type Visit={slot_id:string;place_id:string;position:number;completed_at:string|null};
-export type GuideData={role:Role;meta:Record<string,string>;places:Place[];slots:Slot[];options:Option[];reactions:Reaction[];checklist:Check[];visits?:Visit[]};
+export type GuideData={role:Role;meta:Record<string,string>;places:Place[];slots:Slot[];options:Option[];reactions:Reaction[];checklist:Check[];visits?:Visit[];duo:DuoState};
 export function safeUrl(value:string):string {
  try { const u=new URL(value);return u.protocol==="https:"&&!u.username&&!u.password?u.href:""; } catch { return ""; }
 }

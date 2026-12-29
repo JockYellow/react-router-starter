@@ -1,0 +1,23 @@
+export type DuoDeck = "photo" | "talk" | "flirt" | "intimacy";
+export type DuoCard = {
+  id: string;
+  deck: DuoDeck;
+  kind: "photo" | "video" | "talk" | "disclosure" | "activity" | "intimacy";
+  order: number;
+  title: string;
+  text: string;
+  depths?: string[];
+  subtitle?: string;
+  quote?: string;
+};
+export type DuoTodo = { id: string; text: string; done: number; created_at: string };
+export type DuoState = {
+  available: boolean;
+  current: Record<DuoDeck, DuoCard | null>;
+  todos: DuoTodo[];
+  progress: Record<DuoDeck, number>;
+  totals: Record<DuoDeck, number>;
+  cycles: Record<DuoDeck, number>;
+  finished: Record<DuoDeck, boolean>;
+  stage: number;
+};
