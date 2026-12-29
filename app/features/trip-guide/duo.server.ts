@@ -40,7 +40,7 @@ function parseState(json: string | undefined): DeckState {
   } catch { return initialDeck(); }
 }
 /** Missing migrations leave the existing guide usable. */
-export async function loadDuo(db: D1Database): Promise<DuoState> {
+export async function loadDuo(db: D1Database, role: "owner" | "guest" = "owner"): Promise<DuoState> {
   const result = emptyDuo();
   if (!await hasSchema(db)) return result;
   const [cards, states, todos] = await Promise.all([
@@ -51,10 +51,11 @@ export async function loadDuo(db: D1Database): Promise<DuoState> {
   result.available = true;
   result.todos = todos.results ?? [];
   for (const deck of duoDecks) {
+    if (role === "guest" && (deck === "flirt" || deck === "intimacy")) continue;
     const items = (cards.results ?? []).filter(c => c.deck === deck);
     const row = states.results?.find(s => s.deck === deck);
     const state = parseState(row?.state_json);
-    result.allCards[deck] = items.map(cardFromRow);
+    if (role === "owner") result.allCards[deck] = items.map(cardFromRow);
     const current = items.find(c => c.id === state.active);
     result.current[deck] = current ? cardFromRow(current) : null;
     result.revisions[deck] = row?.revision ?? 0;
@@ -72,7 +73,9 @@ export const duoOperations = ["duoDraw", "duoComplete", "duoSkip", "duoDefer", "
 const field = (form: FormData, key: string): string => typeof form.get(key) === "string" ? String(form.get(key)).trim() : "";
 const fail = (error: string, status = 400): OperationResult => ({ error, status });
 /** D1 compare-and-swap prevents simultaneous visitors from losing deck updates. */
-export async function updateDuo(db: D1Database, op: string, form: FormData): Promise<OperationResult> {
+export async function updateDuo(db: D1Database, op: string, form: FormData, role: "owner" | "guest" = "owner"): Promise<OperationResult> {
+  if (role !== "owner" && (op === "duoReset" || (!op.startsWith("duoTodo") && ["flirt", "intimacy"].includes(field(form, "deck")))))
+    return fail("此卡組僅供管理旅人操作。", 403);
   if (!await hasSchema(db)) return fail("雙人卡牌資料尚未啟用。", 503);
   const id = field(form, "id");
   if (op.startsWith("duoTodo")) {
@@ -81,7 +84,7 @@ export async function updateDuo(db: D1Database, op: string, form: FormData): Pro
       if (!text || text.length > 500) return fail("請輸入 1 至 500 字的待辦事項。");
       if (op === "duoTodoAdd") {
         if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(id)) return fail("待辦識別碼無效。");
-        await db.prepare("INSERT OR IGNORE INTO trip_guide_duo_todos(id,text) VALUES (?,?)").bind(id, text).run();
+        await db.prepare("INSERT OR IGNORE INTO trip_guide_duo_todos(id,text,author) VALUES (?,?,?)").bind(id, text, role).run();
         const existing = await db.prepare("SELECT text FROM trip_guide_duo_todos WHERE id=?").bind(id).first<{ text: string }>();
         if (existing?.text !== text) return fail("待辦識別碼已使用。", 409);
         return { status: 200 };

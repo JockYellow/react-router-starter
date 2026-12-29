@@ -11,8 +11,9 @@ const headers = {
 const reply = (body: unknown, status = 200) => Response.json(body, { status, headers });
 
 export async function loader({ request, context }: LoaderFunctionArgs) {
-  if (!await roleFromCookie(request, context)) return reply({ error: "請重新開啟專屬連結。" }, 403);
-  return reply({ duo: await loadDuo(requireBlogDb(context)) });
+  const role = await roleFromCookie(request, context);
+  if (!role) return reply({ error: "請重新開啟專屬連結。" }, 403);
+  return reply({ duo: await loadDuo(requireBlogDb(context), role) });
 }
 export async function action({ request, context }: ActionFunctionArgs) {
   if (request.method !== "POST" ||
@@ -27,7 +28,7 @@ export async function action({ request, context }: ActionFunctionArgs) {
   if (!(duoOperations as readonly string[]).includes(op)) return reply({ error: "不支援此操作。" }, 400);
   if (op === "duoReset" && role !== "owner") return reply({ error: "僅管理旅人可重置卡片進度。" }, 403);
   const db = requireBlogDb(context);
-  const result = await updateDuo(db, op, form);
-  const duo = await loadDuo(db);
+  const result = await updateDuo(db, op, form, role);
+  const duo = await loadDuo(db, role);
   return result.error ? reply({ error: result.error, duo }, result.status) : reply({ duo });
 }

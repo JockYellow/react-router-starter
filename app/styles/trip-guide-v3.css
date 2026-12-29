@@ -1,0 +1,59 @@
+.trip-v3-shell { min-height: 100dvh; background: #faf8ef; }
+.trip-v3-shell > div[hidden] { display: none; }
+.trip-v3-shell .tv2 { padding-bottom: calc(106px + env(safe-area-inset-bottom)); }
+.trip-v3-page-head { display: flex; align-items: center; justify-content: space-between; padding: max(14px, env(safe-area-inset-top)) 0 18px; }
+.trip-v3-page-head small { font-size: 11px; letter-spacing: .12em; margin-bottom: 3px; }
+.trip-v3-page-head h1 { font-size: 26px; }
+.trip-v3-nav {
+  position: fixed; z-index: 12; bottom: 0; left: 50%; transform: translateX(-50%);
+  display: grid; grid-template-columns: 1fr 1fr 1fr; align-items: end;
+  width: min(100%, 640px); padding: 6px 18px calc(8px + env(safe-area-inset-bottom));
+  background: #fffcf5f5; backdrop-filter: blur(14px); border-top: 1px solid #deded1;
+  box-shadow: 0 -5px 25px #253b2e0a; box-sizing: border-box;
+}
+.trip-v3-nav button { display: flex; flex-direction: column; gap: 4px; align-items: center; color: #718075; background: transparent; border: 0; min-height: 52px; font: 500 12px/1.3 system-ui, sans-serif; cursor: pointer; }
+.trip-v3-nav button span { display: grid; place-items: center; width: 40px; height: 32px; border-radius: 18px; }
+.trip-v3-nav button[aria-current="page"] { color: #245645; }
+.trip-v3-nav button[aria-current="page"] span { background: #e4eade; }
+.trip-v3-nav .trip-v3-nav-compass span { width: 53px; height: 53px; margin-top: -22px; border: 3px solid #f9f5e8; border-radius: 50%; color: #245645; background: #ece4ce; box-shadow: 0 2px 8px #263e2833; }
+.trip-v3-nav .trip-v3-nav-compass[aria-current="page"] span { color: #fffdf3; background: #285642; }
+.trip-v3-shell .tv2-error { bottom: calc(82px + env(safe-area-inset-bottom)); }
+.trip-v3-management .tg-header { padding-top: max(18px, env(safe-area-inset-top)); }
+.trip-v3-management .tg-heading button { color: #3c634e; background: transparent; border: 0; padding: 8px 0; font: inherit; cursor: pointer; }
+.trip-v3-management .tg-header h1 { margin: 10px 0 4px; }
+.trip-v3-manage-tabs { max-width: 1050px; margin: auto; display: flex; gap: 8px; padding: 16px 20px 10px; }
+.trip-v3-manage-tabs button { flex: 1; min-width: 0; min-height: 62px; border: 1px solid #dcd6c7; border-radius: 12px; background: #fffdf8; color: #496a55; display: grid; place-items: center; gap: 5px; padding: 8px 3px; font: 600 12px/1.3 system-ui, sans-serif; }
+.trip-v3-manage-tabs button[aria-pressed="true"] { background: #dfe9dc; border-color: #8dad97; color: #245645; }
+.wish-page { display: grid; gap: 16px; padding-bottom: 14px; }
+.wish-cover { position: relative; background: #e8ecdf; border: 1px solid #d6dfce; border-radius: 20px; padding: 22px 17px 20px; text-align: center; color: #527764; }
+.wish-cover svg { margin-bottom: 7px; }
+.wish-cover h2 { font-size: 22px; color: #294d3c; }
+.wish-cover p { margin: 8px 0 0; font-size: 13px; color: #5d7163; }
+.wish-tabs { display: flex; gap: 8px; padding: 4px; border-radius: 14px; background: #efede3; }
+.tv2 .wish-tabs button { flex: 1; white-space: nowrap; font-size: 14px; }
+.tv2 .wish-tabs button[aria-pressed="true"] { background: #fffdf7; color: #234f3b; box-shadow: 0 1px 5px #23432c12; font-weight: 700; }
+.wish-tabs button span { font-size: 11px; color: #758373; }
+.wish-progress { display: grid; grid-template-columns: 1fr auto; gap: 8px; align-items: center; color: #5e7262; font-size: 13px; }
+.wish-progress strong { color: #2d5641; font-size: 20px; }
+.wish-progress progress { grid-column: 1/-1; appearance: none; height: 7px; width: 100%; border: 0; border-radius: 7px; overflow: hidden; background: #e3e4d9; }
+.wish-progress progress::-webkit-progress-bar { background: #e3e4d9; }
+.wish-progress progress::-webkit-progress-value { background: #62826a; border-radius: 7px; transition: width .25s ease; }
+.wish-progress progress::-moz-progress-bar { background: #62826a; border-radius: 7px; }
+.wish-add, .wish-edit { display: flex; align-items: center; gap: 7px; min-width: 0; }
+.wish-add input, .wish-edit input { min-width: 0; flex: 1; border: 1px solid #d8d9c9; border-radius: 11px; padding: 11px; font: inherit; font-size: 16px; color: #214534; background: #fffdf8; }
+.tv2 .wish-add button { color: #fffdf7; background: #285642; min-height: 46px; padding-inline: 13px; }
+.wish-list { display: grid; gap: 0; }
+.wish-list h3 { font-size: 17px; margin: 6px 0 10px; }
+.wish-row { display: flex; align-items: center; gap: 4px; padding: 9px 0; border-bottom: 1px solid #e2e0d5; min-height: 58px; }
+.tv2 .wish-check { flex: 0 0 44px; padding: 0; color: #64836e; }
+.wish-check[aria-checked="true"] svg { color: white; background: #63846b; border-radius: 50%; padding: 3px; width: 25px; height: 25px; }
+.wish-text { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.wish-text strong { font-size: 15px; font-weight: 600; transition: opacity .2s ease, color .2s ease; }
+.wish-text small { font-size: 12px; margin-top: 3px; }
+.wish-row-done .wish-text strong { text-decoration: line-through; color: #7c877d; }
+.tv2 .wish-icon { color: #718075; min-width: 37px; padding: 4px; }
+.wish-edit { flex: 1; flex-wrap: wrap; }
+.wish-edit input { flex-basis: 100%; }
+.wish-empty { color: #7c8579; font-size: 14px; padding: 10px; }
+.wish-error { background: #ffe9e3; color: #8e3b2b; padding: 10px; border-radius: 10px; }
+@media (max-width: 360px) { .trip-v3-nav { padding-inline: 10px; } .tv2 .wish-icon { min-width: 32px; } .wish-add input { padding-inline: 8px; } }

@@ -1,23 +1,28 @@
 import {picture,breakfastPreview} from "../features/trip-guide/breakfast-previews";
 import {photoSrc,retryOriginal} from "../features/trip-guide/photos";
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { useFetcher, useLoaderData, useRevalidator, type ActionFunctionArgs, type LoaderFunctionArgs } from "react-router";
-import { Compass, LocateFixed, Map, CalendarDays, Heart, ListChecks, Navigation, ArrowUpRight, Search, Plus } from "lucide-react";
+import { Compass, LocateFixed, Map, CalendarDays, Heart, ListChecks, Navigation, ArrowUpRight, Search, Plus, Settings2, Layers } from "lucide-react";
 import { loadGuide, updateGuide } from "../features/trip-guide/server";
 import { navigation, safeUrl, type GuideData, type Place, type Slot } from "../features/trip-guide/types";
 import { useNearby, distanceMetres, distanceLabel } from "../features/trip-guide/nearby";
 import Itinerary from "../features/trip-guide/ItineraryView";
 import TripGuideV2 from "../features/trip-guide/TripGuideV2";
 import DuoManagement from "../features/trip-guide/DuoManagement";
+import DuoCompass from "../features/trip-guide/DuoCompass";
+import SharedWishes from "../features/trip-guide/SharedWishes";
 import "../styles/trip-guide.css";
+import "../styles/trip-guide-v3.css";
 export function loader(args:LoaderFunctionArgs):Promise<Response>{return loadGuide(args);}
 export function action(args:ActionFunctionArgs):Promise<Response>{return updateGuide(args);}
 export function headers():HeadersInit{return {"Cache-Control":"private, no-store","X-Robots-Tag":"noindex, nofollow, noarchive","Referrer-Policy":"no-referrer"};}
 export function meta(){return [{title:"冬日小旅行｜旅行手冊"},{name:"robots",content:"noindex,nofollow"}];}
-type Tab="map"|"plan"|"saved"|"check";
+type Tab="map"|"plan"|"saved"|"cards";
+type HomeTab="journey"|"compass"|"wishes";
 const titles=["","舊城初見","山城漫遊","悠閒收尾"];
-const tabLabels:Record<Tab,string>={map:"景點探索",plan:"每日行程",saved:"心願清單",check:"行前準備"};
-const TabIcons={map:Compass,plan:CalendarDays,saved:Heart,check:ListChecks};
+const tabLabels:Record<Tab,string>={map:"景點探索",plan:"行程管理",saved:"收藏景點",cards:"卡片管理"};
+const TabIcons={map:Compass,plan:CalendarDays,saved:Heart,cards:Layers};
+const homeTabs=[{id:"journey",label:"旅程",icon:Map},{id:"compass",label:"羅盤",icon:Compass},{id:"wishes",label:"心願",icon:Heart}] as const;
 const categories=["全部","景點","餐廳","交通"];
 function categoryMatch(p:Place,category:string):boolean{
  if(category==="全部")return true;
@@ -68,6 +73,8 @@ export default function TripGuide(){
  const fetcher=useFetcher<{ok?:boolean;error?:string}>();
  const revalidator=useRevalidator();
  const [manage,setManage]=useState(false);
+ const [homeTab,setHomeTab]=useState<HomeTab>("journey");
+ const journeyScroll=useRef(0);
  const [lastAction,setLastAction]=useState<Record<string,string>|null>(null);
  const [tab,setTab]=useState<Tab>("plan"),[day,setDay]=useState(1),[category,setCategory]=useState("全部"),[query,setQuery]=useState(""),[sort,setSort]=useState<"recommended"|"distance">("recommended");
  const [incoming,setIncoming]=useState<Place|null>(null);
@@ -84,7 +91,22 @@ export default function TripGuide(){
  useEffect(()=>{if(fetcher.state==="idle"&&fetcher.data?.ok)setEditing(false);},[fetcher.state,fetcher.data]);
  const submit=(v:Record<string,string>)=>{setLastAction(v);fetcher.submit(v,{method:"post",encType:v.op==="importPlan"?"multipart/form-data":"application/x-www-form-urlencoded"});};
  if("error" in data)return <main className="tg tg-denied"><h1>旅行手冊</h1><p>{data.error}</p></main>;
- if(!manage)return <><TripGuideV2 data={data} busy={busy} submit={submit} onManage={()=>setManage(true)}/>{fetcher.data?.error&&<div role="alert" className="tv2-error">儲存失敗：{fetcher.data.error} {lastAction&&<button disabled={busy} onClick={()=>submit(lastAction)}>重試</button>}</div>}</>;
+ function selectHome(next:HomeTab){
+  if(next===homeTab)return;
+  if(homeTab==="journey")journeyScroll.current=window.scrollY;
+  setHomeTab(next);
+  requestAnimationFrame(()=>window.scrollTo({top:next==="journey"?journeyScroll.current:0,behavior:"instant"}));
+ }
+ function openManagement(){setTab("plan");setManage(true);window.scrollTo({top:0,behavior:"instant"});}
+ if(!manage)return <div className="trip-v3-shell">
+  <div hidden={homeTab!=="journey"}><TripGuideV2 data={data} busy={busy} submit={submit} onManage={openManagement}/></div>
+  {homeTab!=="journey"&&<main className="tv2 trip-v3-page">
+   <header className="trip-v3-page-head"><div><small>新竹冬日小旅行</small><h1>{homeTab==="compass"?"旅途羅盤":"共同心願"}</h1></div><button onClick={openManagement} aria-label="設定"><Settings2 size={21}/></button></header>
+   {homeTab==="compass"?<DuoCompass duo={data.duo} role={data.role}/>:<SharedWishes data={data} busy={busy} submit={submit}/>}
+  </main>}
+  <nav className="trip-v3-nav" aria-label="旅行導覽">{homeTabs.map(item=><button key={item.id} aria-current={homeTab===item.id?"page":undefined} className={item.id==="compass"?"trip-v3-nav-compass":""} onClick={()=>selectHome(item.id)}><span><item.icon size={item.id==="compass"?25:22} strokeWidth={1.8}/></span><strong>{item.label}</strong></button>)}</nav>
+  {fetcher.data?.error&&<div role="alert" className="tv2-error">儲存失敗：{fetcher.data.error} {lastAction&&<button disabled={busy} onClick={()=>submit(lastAction)}>重試</button>}</div>}
+ </div>;
  const places=data.places.filter(p=>p.status!=="排除");
  const byId=new MapConstructor(places.map(p=>[p.id,p]));
  const dailySlots=data.slots.filter(s=>s.day===day);
@@ -97,12 +119,12 @@ export default function TripGuide(){
  const mapUrl=safeUrl(data.meta.google_map_url||"");
  const located=visible.filter(p=>distanceMetres(nearby.fix,p)!==null).length;
  const display=(p:Place)=><PlaceCard key={p.id} p={p} data={data} submit={submit} busy={busy} day={day} distance={sort==="distance"?distanceMetres(nearby.fix,p):null} add={()=>{setIncoming(p);setTab("plan");window.scrollTo({top:0,behavior:"smooth"});}} edit={()=>{setEditing(p);window.scrollTo({top:0,behavior:"smooth"});}}/>;
- const completed=data.checklist.filter(c=>c.done).length;
  function pickDay(d:number){setDay(d);setCategory("全部");setQuery("");}
- return <main className="tg"><header className="tg-header"><div className="tg-eyebrow">OUR LITTLE JOURNEY · 旅の手帖</div><div className="tg-heading"><button onClick={()=>setManage(false)}>返回旅行手冊</button><h1>{data.meta.title||"冬日小旅行"}</h1><span className="tg-role">{data.role==="owner"?"管理旅人":"同行旅人"}</span></div><p>{data.meta.dates||""}</p><p className="tg-intro">把時間留給喜歡的地方。一起走，一起決定。</p></header>
- <nav className="tg-days" aria-label="旅行日別">{[1,2,3].map(d=><button key={d} aria-pressed={day===d} onClick={()=>{pickDay(d);setPlanOverview(false);}}><span>DAY 0{d}</span><strong>{titles[d]}</strong></button>)}</nav>
- <div className="tg-main"><div className="tg-section-title"><h2>{tabLabels[tab]}</h2>{data.role==="owner"&&tab!=="plan"&&<button className="tg-outline" onClick={()=>setEditing(null)}><Plus size={16}/>新增景點</button>}</div>
- <details className="tg-card"><summary>卡片總覽與進度管理</summary><DuoManagement owner={data.role === "owner"}/></details>
+ return <main className="tg trip-v3-management"><header className="tg-header"><div className="tg-heading"><button onClick={()=>{setManage(false);window.scrollTo({top:0,behavior:"instant"});}}>← 返回旅行手冊</button><span className="tg-role">{data.role==="owner"?"管理旅人":"同行旅人"}</span></div><h1>{data.role==="owner"?"管理中心":"旅行工具"}</h1><p>{data.meta.title||"冬日小旅行"}</p></header>
+ <nav className="trip-v3-manage-tabs" aria-label="管理功能">{(["plan","map","saved",...(data.role==="owner"?["cards"]:[])] as Tab[]).map(t=>{const Icon=TabIcons[t];return <button key={t} aria-pressed={tab===t} onClick={()=>{setTab(t);setEditing(false);}}><Icon size={20}/><span>{t==="plan"&&data.role!=="owner"?"每日行程":tabLabels[t]}</span></button>;})}</nav>
+ {(tab==="plan"||tab==="map")&&<nav className="tg-days" aria-label="旅行日別">{[1,2,3].map(d=><button key={d} aria-pressed={day===d} onClick={()=>{pickDay(d);setPlanOverview(false);}}><span>DAY 0{d}</span><strong>{titles[d]}</strong></button>)}</nav>}
+ <div className="tg-main">{tab!=="cards"&&<div className="tg-section-title"><h2>{tab==="plan"&&data.role!=="owner"?"每日行程":tabLabels[tab]}</h2>{data.role==="owner"&&tab!=="plan"&&<button className="tg-outline" onClick={()=>setEditing(null)}><Plus size={16}/>新增景點</button>}</div>}
+ {tab==="cards"&&data.role==="owner"&&<DuoManagement owner/>}
  {fetcher.data?.error&&<p role="alert" className="tg-error">{fetcher.data.error}</p>}
  {editing!==false&&<Editor key={editing?.id||"new"} p={editing} day={day} slots={data.slots} submit={submit} busy={busy} close={()=>setEditing(false)}/>}
  {tab==="map"&&<>
@@ -121,10 +143,8 @@ export default function TripGuide(){
  </>}
  {tab==="plan"&&<Itinerary data={data} day={day} setDay={pickDay} overview={planOverview} setOverview={setPlanOverview} submit={submit} busy={busy} result={fetcher.data} incoming={incoming} consume={consume} explore={()=>setTab("map")}/>}
  {tab==="saved"&&<><p className="tg-caption">你與對方收藏或投票的地點都會顯示。投票及收藏可以隨時取消。</p><div className="tg-grid">{saved.map(display)}</div>{!saved.length&&<p className="tg-note">還沒有收藏。從探索頁選一個喜歡的地方吧。</p>}</>}
- {tab==="check"&&<><div className="tg-progress"><strong>{completed} / {data.checklist.length}</strong><progress value={completed} max={data.checklist.length||1}/></div>{data.checklist.map(c=><label className="tg-check" key={c.id}><input type="checkbox" checked={!!c.done} disabled={busy} onChange={e=>submit({op:"check",id:c.id,value:e.target.checked?"1":"0"})}/><span><strong>{c.title}</strong><small>{c.notes}</small></span></label>)}</>}
  {data.meta.notice&&<p className="tg-footer-note">{data.meta.notice}</p>}
  <p className="tg-footer-note">{busy?"同步中…":"共享行程 · 30 秒更新"}</p></div>
- <nav className="tg-bottom" aria-label="功能選單">{(["plan","map","saved","check"] as Tab[]).map(t=>{const Icon=TabIcons[t];return <button key={t} aria-pressed={tab===t} onClick={()=>{setTab(t);window.scrollTo({top:0,behavior:"smooth"});}}><Icon size={22}/><span>{tabLabels[t]}</span></button>;})}</nav>
  </main>;
 }
 // Avoid a local name collision with the map icon.

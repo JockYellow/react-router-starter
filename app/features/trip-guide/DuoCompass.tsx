@@ -1,11 +1,11 @@
-import { useEffect, useRef, useState, type FormEvent, type PointerEvent } from "react";
-import { ArrowLeft, Camera, Check, ChevronRight, Compass, Heart, ListChecks, MessageCircle, Moon, Pencil, RotateCcw, Trash2, X } from "lucide-react";
+import { useEffect, useId, useRef, useState, type PointerEvent } from "react";
+import { ArrowLeft, Camera, Check, ChevronRight, Heart, ListChecks, MessageCircle, Moon, RotateCcw, Trash2, X } from "lucide-react";
 import DuoPhotoArt from "./DuoPhotoArt";
 import { DuoMoonArt } from "./DuoMoonArt";
-import type { DuoDeck, DuoState, DuoTodo } from "./duo-types";
+import type { DuoDeck, DuoState } from "./duo-types";
 import "../../styles/duo-compass.css";
 
-type Props = { duo?: DuoState; busy: boolean; submit: (payload: Record<string, string>) => void };
+type Props = { duo?: DuoState; role: "owner" | "guest" };
 const decks = [
   { id: "photo", label: "拾光", icon: Camera, color: "#cbdce1" },
   { id: "talk", label: "心語", icon: MessageCircle, color: "#c5d3ba" },
@@ -15,9 +15,16 @@ const decks = [
 const kinds = { photo: "照片", video: "影片", talk: "對話", disclosure: "心情分享", activity: "一起做", intimacy: "親密探索" };
 const endpoint = "/api/trip-guide/duo";
 
-function CompassRose({ select, busy }: { select: (deck: DuoDeck) => void; busy: boolean }) {
+function polar(angle: number, radius: number) {
+  const rad = angle * Math.PI / 180;
+  return [160 + Math.sin(rad) * radius, 160 - Math.cos(rad) * radius];
+}
+function CompassRose({ select, busy, count }: { select: (deck: DuoDeck) => void; busy: boolean; count: number }) {
   const [angle, setAngle] = useState(0);
   const dragging = useRef(false);
+  const id = useId().replace(/:/g, "");
+  const visible = decks.slice(0, count);
+  const sector = 360 / count;
   function position(e: PointerEvent<SVGSVGElement>) {
     const box = e.currentTarget.getBoundingClientRect();
     const x = (e.clientX - box.left) * 320 / box.width - 160;
@@ -37,22 +44,36 @@ function CompassRose({ select, busy }: { select: (deck: DuoDeck) => void; busy: 
       if (!dragging.current) return;
       dragging.current = false;
       const p = position(e);
-      if (p.distance > 15 && p.distance <= 160) select(decks[Math.round(p.angle / 90) % 4].id);
+      if (p.distance > 15 && p.distance <= 160) select(visible[Math.round(p.angle / sector) % count].id);
     }}
     onPointerCancel={() => { dragging.current = false; }}>
-    <circle cx="160" cy="160" r="157" fill="#b99b68" stroke="#685334" strokeWidth="2"/>
+    <defs>
+      <linearGradient id={id + "rim"} x1="0" y1="0" x2="1" y2="1">
+        <stop offset="0" stopColor="#f2dfb3"/><stop offset=".45" stopColor="#9b7545"/><stop offset=".72" stopColor="#dfc591"/><stop offset="1" stopColor="#795732"/>
+      </linearGradient>
+      <radialGradient id={id + "face"}>
+        <stop offset="0" stopColor="#fff8e4" stopOpacity=".32"/><stop offset="1" stopColor="#715534" stopOpacity=".12"/>
+      </radialGradient>
+    </defs>
+    <circle cx="160" cy="160" r="157" fill={"url(#" + id + "rim)"} stroke="#685334" strokeWidth="2"/>
     <circle cx="160" cy="160" r="151" fill="#f5e9cd" stroke="#826b47" strokeWidth="2"/>
     {Array.from({ length: 72 }, (_, i) => <line key={i} x1="160" y1="12" x2="160" y2={i % 3 === 0 ? 21 : 16}
       transform={"rotate(" + i * 5 + " 160 160)"} stroke="#826b47" strokeWidth={i % 3 === 0 ? 1.6 : .8}/>)}
-    {decks.map((d, i) => <g key={d.id} role="button" tabIndex={busy ? -1 : 0} aria-label={d.label} aria-disabled={busy}
+    {visible.map((d, i) => {
+      const [x1, y1] = polar(i * sector - sector / 2, 133);
+      const [x2, y2] = polar(i * sector + sector / 2, 133);
+      const [tx, ty] = polar(i * sector, count === 2 ? 88 : 99);
+      return <g key={d.id} role="button" tabIndex={busy ? -1 : 0} aria-label={d.label} aria-disabled={busy}
       onKeyDown={e => { if (!busy && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); select(d.id); } }}
       onClick={e => { if (!busy && e.detail === 0) select(d.id); }}>
-      <path d="M160 160 L66 66 A133 133 0 0 1 254 66 Z" transform={"rotate(" + i * 90 + " 160 160)"} fill={d.color} stroke="#8c7555" strokeWidth="1.4"/>
-      <g transform={"translate(" + [160, 251, 160, 69][i] + " " + [57, 160, 263, 160][i] + ")"} pointerEvents="none">
+      <path d={"M160 160 L" + x1 + " " + y1 + " A133 133 0 0 1 " + x2 + " " + y2 + " Z"} fill={d.color} stroke="#8c7555" strokeWidth="1.4"/>
+      <g transform={"translate(" + tx + " " + ty + ")"} pointerEvents="none">
         <d.icon x="-13" y="-22" width="26" height="26" color="#594632" strokeWidth={1.6}/>
         <text y="20" textAnchor="middle" fontSize="17" fontWeight="700" fill="#473b2d">{d.label}</text>
       </g>
-    </g>)}
+    </g>})}
+    <circle cx="160" cy="160" r="132" fill={"url(#" + id + "face)"} stroke="#9a805a" strokeWidth=".8" pointerEvents="none"/>
+    <circle cx="160" cy="160" r="137" fill="none" stroke="#aa9065" strokeWidth="1" pointerEvents="none"/>
     <circle cx="160" cy="160" r="28" fill="#edddbc" stroke="#8c7555" strokeWidth="2" pointerEvents="none"/>
     <g transform={"rotate(" + angle + " 160 160)"} pointerEvents="none">
       <path d="M160 119 L171 160 L160 201 L149 160Z" fill="#e5d5b3" stroke="#65513c" strokeWidth="1.5"/>
@@ -62,32 +83,15 @@ function CompassRose({ select, busy }: { select: (deck: DuoDeck) => void; busy: 
   </svg>;
 }
 
-function TodoRow({ todo, busy, send }: { todo: DuoTodo; busy: boolean; send: (v: Record<string,string>) => Promise<boolean> }) {
-  const [editing, setEditing] = useState(false);
-  const [text, setText] = useState(todo.text);
-  async function save(e: FormEvent) {
-    e.preventDefault();
-    if (text.trim() && await send({ op: "duoTodoRename", id: todo.id, text: text.trim() })) setEditing(false);
-  }
-  return <li className="duo-todo-row">{editing ? <form className="duo-inline-form" onSubmit={save}>
-    <input aria-label="修改待辦" value={text} maxLength={500} onChange={e => setText(e.target.value)} required autoFocus/>
-    <button disabled={busy}>儲存</button><button type="button" onClick={() => setEditing(false)}>取消</button>
-  </form> : <>
-    <label><input type="checkbox" checked={!!todo.done} disabled={busy} onChange={e => void send({ op: "duoTodoToggle", id: todo.id, done: e.target.checked ? "1" : "0" })}/>
-      <span className={todo.done ? "duo-done" : ""}>{todo.text}</span></label>
-    <button aria-label={"修改 " + todo.text} disabled={busy} onClick={() => { setText(todo.text); setEditing(true); }}><Pencil size={17}/></button>
-    <button aria-label={"刪除 " + todo.text} disabled={busy} onClick={() => void send({ op: "duoTodoDelete", id: todo.id })}><Trash2 size={17}/></button>
-  </>}</li>;
-}
-
-export default function DuoCompass({ duo: initial }: Props) {
+export default function DuoCompass({ duo: initial, role }: Props) {
   const [duo, setDuo] = useState(initial);
-  const [panel, setPanel] = useState<"compass" | "card" | "todos" | "removed" | null>(null);
+  const [panel, setPanel] = useState<"card" | "removed" | null>(null);
+  const [sectorCount, setSectorCount] = useState(2);
+  const [settings, setSettings] = useState(false);
   const [deck, setDeck] = useState<DuoDeck>("photo");
   const [step, setStep] = useState(0);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
-  const [newTodo, setNewTodo] = useState("");
   const [undo, setUndo] = useState<{ deck: DuoDeck; id: string; title: string } | null>(null);
   const swipe = useRef<{ x: number; y: number } | null>(null);
   const dialog = useRef<HTMLDialogElement>(null);
@@ -95,6 +99,7 @@ export default function DuoCompass({ duo: initial }: Props) {
   const generation = useRef(0);
   const current = duo?.current[deck] ?? null;
   const depths = current?.depths ?? [];
+  useEffect(() => { setSectorCount(2); setSettings(false); setPanel(null); setDeck("photo"); setUndo(null); }, [role]);
   useEffect(() => {
     const el = dialog.current;
     if (!panel || !el) return;
@@ -108,7 +113,6 @@ export default function DuoCompass({ duo: initial }: Props) {
     return () => window.clearTimeout(timer);
   }, [undo]);
   useEffect(() => {
-    if (!panel) return;
     async function refresh() {
       if (document.visibilityState !== "visible" || pending.current) return;
       const version = generation.current;
@@ -123,7 +127,7 @@ export default function DuoCompass({ duo: initial }: Props) {
     window.addEventListener("focus", refresh);
     document.addEventListener("visibilitychange", refresh);
     return () => { window.clearInterval(timer); window.removeEventListener("focus", refresh); document.removeEventListener("visibilitychange", refresh); };
-  }, [!!panel]);
+  }, []);
   async function send(values: Record<string, string>) {
     if (pending.current) return false;
     pending.current = true;
@@ -161,46 +165,39 @@ export default function DuoCompass({ duo: initial }: Props) {
   function stage(level: number) {
     if (duo) void send({ op: "duoSetStage", deck: "flirt", stage: String(level), revision: String(duo.revisions.flirt) });
   }
-  async function addTodo(e: FormEvent) {
-    e.preventDefault();
-    if (newTodo.trim() && await send({ op: "duoTodoAdd", id: crypto.randomUUID(), text: newTodo.trim() })) setNewTodo("");
-  }
-  const done = duo?.todos.filter(t => t.done).length ?? 0;
   const selected = decks.find(d => d.id === deck)!;
-  return <>
-    <section className="duo-entry" aria-label="雙人旅途">
-      <div><h2>旅途指南針</h2></div>
-      <div className="duo-entry-actions">
-        <button onClick={() => setPanel("compass")}><Compass size={19}/> 抽卡</button>
-        <button onClick={() => setPanel("todos")}><ListChecks size={19}/> 待辦 {done}/{duo?.todos.length ?? 0}</button>
-      </div>
-    </section>
+  return <section className="duo-page" aria-label="旅途指南針">
+    {duo?.available ? <>
+      <CompassRose select={selectDeck} busy={busy} count={role === "owner" ? sectorCount : 2}/>
+      <p className="duo-hint">點選方向，或拖動指針選卡</p>
+      {role === "owner" && <div className="duo-surprise">
+        <button aria-label="驚喜設定" aria-expanded={settings} onClick={() => setSettings(!settings)}>⋯</button>
+        {settings && <div className="duo-surprise-options">
+          {[2, 3, 4].map(n => <button key={n} aria-pressed={sectorCount === n} onClick={() => {
+            setSectorCount(n); setSettings(false);
+            if (n === 2) { setDeck("photo"); setUndo(null); setError(""); }
+          }}>
+            {n === 2 ? "關閉驚喜" : n === 3 ? "開啟悸動" : "開啟悸動與月夜"}
+          </button>)}
+        </div>}
+      </div>}
+    </> : <p role="status">指南針尚未啟用。</p>}
+    {error && !panel && <p role="alert" className="duo-error">{error}</p>}
     {panel && <dialog className={"duo-dialog " + (panel === "card" ? "duo-card-dialog" : "")} ref={dialog}
       onCancel={() => setPanel(null)} aria-labelledby="duo-title">
       <header className="duo-dialog-head">
-        {(panel === "card" || panel === "removed") && <button aria-label="返回指南針" onClick={() => { setPanel("compass"); setError(""); }}><ArrowLeft size={20}/></button>}
-        <h2 id="duo-title">{panel === "compass" ? "旅途指南針" : panel === "todos" ? "共同待辦" : panel === "removed" ? "已除去 · " + selected.label : selected.label}</h2>
+        {panel === "removed" && <button aria-label="返回卡片" onClick={() => { setPanel("card"); setError(""); }}><ArrowLeft size={20}/></button>}
+        <h2 id="duo-title">{panel === "removed" ? "已除去 · " + selected.label : selected.label}</h2>
         {panel === "card" && <button aria-label="查看已除去卡片" onClick={() => setPanel("removed")}><ListChecks size={20}/></button>}
         <button onClick={() => { setPanel(null); setError(""); }} aria-label="關閉"><X size={22}/></button>
       </header>
-      {!duo?.available ? <p role="status">雙人卡片尚未啟用。</p> : panel === "compass" ? <>
-        <CompassRose select={selectDeck} busy={busy}/>
-        <p className="duo-hint">點選方向，或拖動指針選卡</p>
-      </> : panel === "removed" ? <>
+      {!duo?.available ? <p role="status">指南針尚未啟用。</p> : panel === "removed" ? <>
         <ul className="duo-todos">{duo.removed[deck].map(c => <li className="duo-todo-row" key={c.id}>
           <span className="duo-removed-title">{c.title}</span>
           <button disabled={busy} onClick={() => restore(deck, c.id)}><RotateCcw size={16}/> 還原</button>
         </li>)}</ul>
         {!duo.removed[deck].length && <p>沒有已除去的卡片。</p>}
         <button onClick={() => setPanel("card")}>返回卡片</button>
-      </> : panel === "todos" ? <>
-        <form className="duo-inline-form" onSubmit={addTodo}>
-          <input aria-label="新增待辦內容" placeholder="想一起做的事" value={newTodo} onChange={e => setNewTodo(e.target.value)} maxLength={500} required/>
-          <button className="duo-primary" disabled={busy || !newTodo.trim()}>新增</button>
-        </form>
-        <p className="duo-hint">{done} / {duo.todos.length} 已完成</p>
-        <ul className="duo-todos">{duo.todos.map(todo => <TodoRow key={todo.id} todo={todo} busy={busy} send={send}/>)}</ul>
-        {!duo.todos.length && <p>還沒有待辦。</p>}
       </> : <>
         {deck === "flirt" && <div className="duo-stages">
           <nav className="duo-stage-tabs" aria-label="悸動階段">
@@ -252,5 +249,5 @@ export default function DuoCompass({ duo: initial }: Props) {
         <button disabled={busy} onClick={() => restore(undo.deck, undo.id)}>復原</button>
         <button aria-label="關閉復原提示" onClick={() => setUndo(null)}><X size={16}/></button></div>}
     </dialog>}
-  </>;
+  </section>;
 }

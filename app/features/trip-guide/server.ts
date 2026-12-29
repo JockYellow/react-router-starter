@@ -57,7 +57,7 @@ export async function loadGuide({request,context}:LoaderFunctionArgs):Promise<Re
  ]);
  const hasVisits=await db.prepare("SELECT 1 FROM sqlite_master WHERE type='table' AND name='trip_guide_visits'").first();
  const visits=hasVisits?await all<Visit>(db,"SELECT * FROM trip_guide_visits ORDER BY position,place_id"):[];
- const duo=await loadDuo(db);
+ const duo=await loadDuo(db, role);
  const data:GuideData={role,visits,meta:reservationTransitMeta(Object.fromEntries(meta.map(x=>[x.key,x.value])),slots),places,slots,options,reactions,checklist,duo};
  return reply(data);
 }
@@ -75,7 +75,7 @@ export async function updateGuide({request,context}:ActionFunctionArgs):Promise<
  const op=read(f,"op",30),id=read(f,"id",100),db=requireBlogDb(context);
  if((duoOperations as readonly string[]).includes(op)){
   if(op==="duoReset"&&role!=="owner")return reply({error:"僅管理旅人可重置卡片進度。"},403);
-  const result=await updateDuo(db,op,f);
+  const result=await updateDuo(db,op,f,role);
   return result.error?reply({error:result.error},result.status):reply({ok:true});
  }
  if((v4Operations as readonly string[]).includes(op)){const result=await updateV4(db,role,f);return result.error?reply({error:result.error},result.status):reply({ok:true});}

@@ -14,7 +14,10 @@ function cards(deck: DuoDeck, count: number): Pick<DuoCard, "id" | "kind">[] {
 }
 function database(migrate = true) {
   const sqlite = new DatabaseSync(":memory:");
-  if (migrate) sqlite.exec(readFileSync("migrations/2026-12-29-trip-guide-duo.sql", "utf8"));
+  if (migrate) {
+    sqlite.exec(readFileSync("migrations/2026-12-29-trip-guide-duo.sql", "utf8"));
+    sqlite.exec(readFileSync("migrations/2026-12-30-duo-todo-author.sql", "utf8"));
+  }
   function prepare(sql: string, args: (string | number | null)[] = []) {
     const statement = sqlite.prepare(sql);
     return {
@@ -255,5 +258,27 @@ test("reset clears progress while preserving removed cards and rejects stale rev
     assert.equal(state.current.photo, null);
     assert.equal(state.removed.photo[0].id, removed);
     assert.equal(state.allCards.photo.length, 3);
+  } finally { sqlite.close(); }
+});
+
+test("guest cannot access or change private decks and shared todos retain their author", async () => {
+  const { sqlite, db } = database();
+  try {
+    const insert = sqlite.prepare("INSERT INTO trip_guide_duo_cards(id,deck,kind,sort_order,title,text) VALUES (?,?,?,?,?,?)");
+    insert.run("f1", "flirt", "disclosure", 1, "private", "private");
+    insert.run("i1", "intimacy", "intimacy", 1, "private", "private");
+    await updateDuo(db, "duoDraw", form({deck: "flirt", revision: "0"}), "owner");
+    const guest = await loadDuo(db, "guest");
+    assert.equal(guest.current.flirt, null);
+    assert.equal(guest.totals.flirt, 0);
+    assert.equal(guest.revisions.flirt, 0);
+    assert.deepEqual(guest.allCards.intimacy, []);
+    assert.deepEqual(guest.removed.flirt, []);
+    assert.equal((await updateDuo(db, "duoDraw", form({deck: "intimacy", revision: "0"}), "guest")).status, 403);
+    assert.equal((await updateDuo(db, "duoReset", form({deck: "photo", revision: "0"}), "guest")).status, 403);
+    const id = "123e4567-e89b-12d3-a456-426614174000";
+    assert.equal((await updateDuo(db, "duoTodoAdd", form({id, text: "願望", author: "owner"}), "guest")).status, 200);
+    assert.equal((await loadDuo(db, "owner")).todos.find(t => t.id === id)?.author, "guest");
+    assert.equal((await loadDuo(db, "guest")).todos.find(t => t.id === id)?.author, "guest");
   } finally { sqlite.close(); }
 });
