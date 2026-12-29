@@ -1,4 +1,5 @@
 import { ChevronRight, Check, Navigation, X, MapPin, Map } from "lucide-react";
+import { useState } from "react";
 import { placeMapUrl } from "./map-links";
 import { picture } from "./breakfast-previews";
 import { photoSrc } from "./photos";
@@ -8,6 +9,18 @@ import {
   type explorationGroups,
 } from "./exploration";
 import { navigation, type Place, type Visit } from "./types";
+import { placeGroup, placeGroupLabels, placeGroupOrder, type PlaceGroup } from "./place-group";
+
+function PlaceTypeTabs({ counts, active, choose }: {
+  counts: Record<PlaceGroup, number>; active: PlaceGroup; choose: (group: PlaceGroup) => void;
+}) {
+  return <div className="tv2-place-tabs" role="group" aria-label="候選類型">
+    {placeGroupOrder.filter(group => counts[group] > 0).map(group => <button
+      type="button" key={group} aria-pressed={active === group} onClick={() => choose(group)}>
+      {placeGroupLabels[group]} <small>{counts[group]}</small>
+    </button>)}
+  </div>;
+}
 
 /** A simple checklist for city walks, backed by the same visit records as the picker. */
 export function CityVisitChecklist({ slotId, places, visits, busy, readOnly=false, submit, open }: {
@@ -15,10 +28,20 @@ export function CityVisitChecklist({ slotId, places, visits, busy, readOnly=fals
   readOnly?: boolean;
   submit: (v: Record<string,string>) => void; open: (p: Place) => void;
 }) {
+  const [filter, setFilter] = useState<PlaceGroup>("sightseeing");
+  const counts = { sightseeing: 0, dining: 0, essentials: 0 };
+  for (const place of places) counts[placeGroup(place)]++;
+  const active = counts[filter] > 0 ? filter : placeGroupOrder.find(group => counts[group] > 0) ?? "sightseeing";
   return <section className="tv2-city-checklist" aria-label="城市探索清單">
     <strong>城市探索清單</strong>
     <small>去過後勾選。點地圖圖示可在 Google Maps 查看地點。</small>
-    {places.map(p => {
+    <PlaceTypeTabs counts={counts} active={active} choose={setFilter}/>
+    {placeGroupOrder.filter(group => active === group).map(group => {
+      const members = places.filter(p => placeGroup(p) === group);
+      if (!members.length) return null;
+      return <div key={group} className="tv2-place-section">
+      <h4>{placeGroupLabels[group]}</h4>
+      {members.map(p => {
       const checked = !!visits.find(v => v.slot_id === slotId && v.place_id === p.id)?.completed_at;
       return <div className="tv2-city-row" key={p.id}>
         <label><input type="checkbox" checked={checked} disabled={busy || readOnly} onChange={() =>
@@ -26,6 +49,8 @@ export function CityVisitChecklist({ slotId, places, visits, busy, readOnly=fals
         }/><span>{p.name}</span></label>
         <button type="button" onClick={() => open(p)}>詳情</button>
         <a href={placeMapUrl(p)} target="_blank" rel="noreferrer" aria-label={p.name+" Google 地圖"}><MapPin size={17}/></a>
+      </div>;
+      })}
       </div>;
     })}
     {!places.length && <small>目前沒有候選地點。</small>}
@@ -46,6 +71,10 @@ export function ExploreGroups({
   choose: (id: string) => void;
   window: ReturnType<typeof explorationWindow>;
 }) {
+  const [filter, setFilter] = useState<PlaceGroup>("sightseeing");
+  const counts = { sightseeing: 0, dining: 0, essentials: 0 };
+  for (const group of groups) counts[group.section] += group.members.length;
+  const active = counts[filter] > 0 ? filter : placeGroupOrder.find(group => counts[group] > 0) ?? "sightseeing";
   return (
     <section className="tv2-meals">
       <div className="tv2-when">
@@ -60,8 +89,14 @@ export function ExploreGroups({
           。連假營業及實際交通待確認。
         </small>
       </details>
-      <div className="tv2-mealgroups tv2-explore-groups">
-        {groups.map((g) => {
+      <PlaceTypeTabs counts={counts} active={active} choose={setFilter}/>
+      {placeGroupOrder.filter(section => active === section).map(section => {
+        const members = groups.filter(g => g.section === section);
+        if (!members.length) return null;
+        return <div key={section} className="tv2-place-section">
+        <h4>{placeGroupLabels[section]}</h4>
+        <div className="tv2-mealgroups tv2-explore-groups">
+        {members.map((g) => {
           const img = photoSrc(
             picture(g.members.find((m) => picture(m.place))?.place)
           );
@@ -87,7 +122,9 @@ export function ExploreGroups({
             </button>
           );
         })}
-      </div>
+        </div>
+        </div>;
+      })}
       {!groups.length && <p>已加入全部備選，可以完成目前的活動或結束探索。</p>}
     </section>
   );

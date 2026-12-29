@@ -1,7 +1,11 @@
 import type { Place, Slot, Visit } from "./types";
+import { placeGroup } from "./place-group";
 import { clockMinutes, clockLabel, stayRange } from "./TimeImpact";
 import { beipuArrivalLimit, transitPlan } from "./transit-plan";
 const labels = [
+  "市場巡覽",
+  "公共藝術",
+  "較遠景點",
   "市場小吃",
   "客家午餐",
   "日式建築",
@@ -13,22 +17,34 @@ const labels = [
   "咖啡甜點",
   "商圈逛街",
   "其他",
+  "交通住宿",
 ];
+function requiresTravelCheck(p: Place) {
+  return /需交通|郊區|步行較遠|另行交通/.test(p.area ?? "");
+}
 export function activityGroup(p: Place, id: string) {
+  const section = placeGroup(p);
+  if (section === "essentials") return "交通住宿";
+  if (section === "sightseeing" && requiresTravelCheck(p)) return "較遠景點";
+  const name = p.name + " " + p.category;
+  if (section === "sightseeing" && /市場/.test(name)) return "市場巡覽";
+  if (section === "sightseeing" && /公共藝術|公眾藝術|藝術裝置/.test(name)) return "公共藝術";
   let tags: unknown;
   try {
     tags = JSON.parse(p.tags || "[]");
   } catch {}
+  const diningLabels = ["市場小吃", "客家午餐", "茶館甜點", "咖啡甜點"];
   const group = labels.find(
-    (label) => Array.isArray(tags) && tags.includes(label)
+    (label) => label !== "交通住宿" && (section === "dining") === diningLabels.includes(label) &&
+      Array.isArray(tags) && tags.includes(label)
   );
   if (group) return group;
-  const name = p.name + " " + p.category;
-  if (/動物園/.test(name)) return "動物園";
-  if (/咖啡|甜點|冰品|茶館|擂茶/.test(name))
-    return id === "v4-d2-beipu" ? "茶館甜點" : "咖啡甜點";
-  if (/餐廳|小吃|美食|市場|餐飲/.test(name))
+  if (section === "dining") {
+    if (/咖啡|甜點|冰品|茶館|擂茶|飲料|茶坊/.test(name))
+      return id === "v4-d2-beipu" ? "茶館甜點" : "咖啡甜點";
     return id === "v4-d2-beipu" ? "客家午餐" : "市場小吃";
+  }
+  if (/動物園/.test(name)) return "動物園";
   if (/美學館|美術館|博物館|藝文|展覽|藝術園區/.test(name)) return "藝文展覽";
   if (/日式|宿舍|林業/.test(name)) return "日式建築";
   if (/古蹟|老街|寺|廟|祠|古宅/.test(name))
@@ -63,7 +79,7 @@ export function explorationWindow(
   const durations = pending
     .filter((v) => !v.completed_at)
     .map((v) => places.find((p) => p.id === v.place_id))
-    .map((p) => p && stayRange(p));
+    .map((p) => p && !requiresTravelCheck(p) ? stayRange(p) : undefined);
   const known = durations.every(Boolean);
   const planned = durations.reduce((n, d) => n + (d?.max ?? 0) + 10, 0);
   const available =
@@ -74,6 +90,7 @@ export function explorationWindow(
 }
 export function activityFit(p: Place, available: number | null) {
   const stay = stayRange(p);
+  if (requiresTravelCheck(p)) return { rank: 2, label: "需確認額外交通時間", stay };
   if (!stay || available === null)
     return { rank: 2, label: "時間待確認", stay };
   if (stay.max + 10 <= available)
@@ -93,7 +110,7 @@ export function explorationGroups(
       .map((place) => ({ place, ...activityFit(place, available) }))
       .sort((a, b) => a.rank - b.rank);
     return members.length
-      ? [{ id: label, members, fits: members.filter((m) => m.rank === 0) }]
+      ? [{ id: label, section: placeGroup(members[0].place), members, fits: members.filter((m) => m.rank === 0) }]
       : [];
   });
 }

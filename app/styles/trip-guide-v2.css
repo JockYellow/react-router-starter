@@ -1075,3 +1075,26 @@
 .tv2-city-row input { width: 1.2rem; height: 1.2rem; accent-color: #285644; }
 .tv2-city-row a, .tv2-candidate-row a { color: #285644; }
 .tv2-candidate-row > button { flex: 1; }
+.tv2-place-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 12px 0 8px;
+}
+.tv2 .tv2-place-tabs button {
+  flex: 1 1 110px;
+  justify-content: space-between;
+  border: 1px solid #cbd7ca;
+  border-radius: 10px;
+  background: #f4f4eb;
+  font-size: 13px;
+  font-weight: 600;
+  padding: 8px;
+}
+.tv2 .tv2-place-tabs button[aria-pressed="true"] {
+  background: var(--green);
+  color: white;
+}
+.tv2 .tv2-place-tabs button[aria-pressed="true"] small { color: #ecf4e9; }
+.tv2-place-tabs small { font-size: 12px; }
+.tv2-place-section h4 { margin: 8px 0 6px; font-size: 14px; color: var(--muted); }
