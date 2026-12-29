@@ -5,6 +5,7 @@ import { isExploration, isMine } from "./plan-v4";
 export const v4Operations = [
   "visitAdd",
   "visitComplete",
+  "visitCheck",
   "visitRemove",
   "busChoice",
   "beipuChoice",
@@ -88,7 +89,8 @@ export async function updateV4(
       .first())
   )
     return bad("請先恢復北埔行程。");
-  if (op === "visitAdd") {
+  if (op === "visitAdd" || op === "visitCheck") {
+    if (op === "visitCheck" && !["0", "1"].includes(value)) return bad("探索狀態無效。");
     if (await db.prepare("SELECT 1 FROM trip_guide_slots WHERE day=? AND selected_place_id=? AND booking_status<>'' AND (kind='fixed' OR time_mode='fixed') AND skipped=0").bind(slot.day, place).first())
       return bad("這個地點已有固定預約時段。");
     const valid = await db
@@ -98,6 +100,14 @@ export async function updateV4(
       .bind(id, place)
       .first();
     if (!valid) return bad("地點不在這個探索時段。");
+    if (op === "visitCheck") {
+      if (value === "1") {
+        await db.prepare("INSERT INTO trip_guide_visits(slot_id,place_id,position,completed_at) SELECT ?,?,COALESCE(MAX(position),0)+1,CURRENT_TIMESTAMP FROM trip_guide_visits WHERE slot_id=? ON CONFLICT(slot_id,place_id) DO UPDATE SET completed_at=COALESCE(trip_guide_visits.completed_at,CURRENT_TIMESTAMP)").bind(id, place, id).run();
+      } else {
+        await db.prepare("UPDATE trip_guide_visits SET completed_at=NULL WHERE slot_id=? AND place_id=?").bind(id, place).run();
+      }
+      return good();
+    }
     await db
       .prepare(
         "INSERT OR IGNORE INTO trip_guide_visits(slot_id,place_id,position) SELECT ?,?,COALESCE(MAX(position),0)+1 FROM trip_guide_visits WHERE slot_id=?"

@@ -1,4 +1,5 @@
-import { ChevronRight, Check, Navigation, X } from "lucide-react";
+import { ChevronRight, Check, Navigation, X, MapPin, Map } from "lucide-react";
+import { placeMapUrl } from "./map-links";
 import { picture } from "./breakfast-previews";
 import { photoSrc } from "./photos";
 import {
@@ -7,6 +8,34 @@ import {
   type explorationGroups,
 } from "./exploration";
 import { navigation, type Place, type Visit } from "./types";
+
+/** A simple checklist for city walks, backed by the same visit records as the picker. */
+export function CityVisitChecklist({ slotId, places, visits, busy, readOnly=false, submit, open }: {
+  slotId: string; places: Place[]; visits: Visit[]; busy: boolean;
+  readOnly?: boolean;
+  submit: (v: Record<string,string>) => void; open: (p: Place) => void;
+}) {
+  return <section className="tv2-city-checklist" aria-label="城市探索清單">
+    <strong>城市探索清單</strong>
+    <small>去過後勾選。點地圖圖示可在 Google Maps 查看地點。</small>
+    {places.map(p => {
+      const checked = !!visits.find(v => v.slot_id === slotId && v.place_id === p.id)?.completed_at;
+      return <div className="tv2-city-row" key={p.id}>
+        <label><input type="checkbox" checked={checked} disabled={busy || readOnly} onChange={() =>
+          submit({ op: "visitCheck", id: slotId, place: p.id, value: checked ? "0" : "1" })
+        }/><span>{p.name}</span></label>
+        <button type="button" onClick={() => open(p)}>詳情</button>
+        <a href={placeMapUrl(p)} target="_blank" rel="noreferrer" aria-label={p.name+" Google 地圖"}><MapPin size={17}/></a>
+      </div>;
+    })}
+    {!places.length && <small>目前沒有候選地點。</small>}
+  </section>;
+}
+
+export function SlotMapLink({ url }: { url: string }) {
+  if (!url) return null;
+  return <a className="tv2-slot-map" href={url} target="_blank" rel="noreferrer"><Map size={17}/> 開啟此時段 Google 我的地圖</a>;
+}
 
 export function ExploreGroups({
   groups,

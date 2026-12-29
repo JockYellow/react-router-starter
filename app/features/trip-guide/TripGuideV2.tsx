@@ -1,7 +1,8 @@
 import TransitOptions, { TransitOverview } from "./TransitOptions";
 import { adjustTransitSlots } from "./transit-plan";
 import JourneyClock from "./JourneyClock";
-import { ExploreGroups, VisitList } from "./ExplorePicker";
+import { CityVisitChecklist, ExploreGroups, SlotMapLink, VisitList } from "./ExplorePicker";
+import { placeMapUrl, slotMapUrl } from "./map-links";
 import {
   explorationWindow,
   explorationGroups,
@@ -358,6 +359,7 @@ export default function TripGuideV2({ data, busy, submit, onManage }: Props) {
   const choosing = breakfast && !group;
   const full = !!deck?.full || !group?.fits.length;
   const exploration = !!slot && isExploration(slot.id);
+  const cityChecklist = !!slot && ["v4-d1-city", "v4-d3-guest", "v4-d3-afternoon"].includes(slot.id);
   const visits = (data.visits ?? []).filter((v) => v.slot_id === slot?.id);
   const availablePlaces = all.filter(
     (p) => !visits.some((v) => v.place_id === p.id)
@@ -693,6 +695,11 @@ export default function TripGuideV2({ data, busy, submit, onManage }: Props) {
           const open = expanded === s.id && !s.skipped && !s.completed_at;
           const mine = isMine(s, data.role);
           const multi = isExploration(s.id);
+          const city = ["v4-d1-city", "v4-d3-guest", "v4-d3-afternoon"].includes(s.id);
+          const slotPlaces = data.options.filter(o => o.slot_id === s.id)
+            .map(o => data.places.find(p => p.id === o.place_id))
+            .filter((p): p is Place => !!p && p.status !== "排除");
+          const mapPlaces = slotPlaces.length ? slotPlaces : selected ? [selected] : [];
           const transit = transitIds.includes(s.id);
           const picking =
             open &&
@@ -805,8 +812,10 @@ export default function TripGuideV2({ data, busy, submit, onManage }: Props) {
                   取消完成
                 </button>
               )}
+              {open && !transit && (multi || count > 1 || (!locked && count > 0)) && <SlotMapLink url={slotMapUrl(data.meta, s.id, mapPlaces)} />}
               {open && !picking && (
                 <div className="tv2-selected">
+                  {city && !mine && <CityVisitChecklist slotId={s.id} places={slotPlaces} visits={slotVisits} busy={busy} readOnly submit={submit} open={(p) => showDetail(p)} />}
                   {s.start_time && !locked && !transit && (
                     <details className="tv2-time-detail">
                       <summary>時段參考</summary>
@@ -835,6 +844,7 @@ export default function TripGuideV2({ data, busy, submit, onManage }: Props) {
                         />
                       )}
                       <div className="tv2-actions">
+                        <a href={placeMapUrl(selected)} target="_blank" rel="noreferrer">Google 地圖 ↗</a>
                         <a
                           href={navigation(selected, day === 1)}
                           target="_blank"
@@ -897,7 +907,8 @@ export default function TripGuideV2({ data, busy, submit, onManage }: Props) {
               )}
               {picking && (
                 <div className="tv2-picker">
-                  {multi && (
+                  {cityChecklist && <CityVisitChecklist slotId={s.id} places={all} visits={slotVisits} busy={busy} submit={submit} open={(p) => showDetail(p)} />}
+                  {multi && !cityChecklist && (
                     <VisitList
                       visits={slotVisits}
                       places={data.places}
@@ -950,7 +961,7 @@ export default function TripGuideV2({ data, busy, submit, onManage }: Props) {
                       查看回程接駁 ›
                     </button>
                   )}
-                  {chooseActivity && exploreWindow ? (
+                  {cityChecklist ? null : chooseActivity && exploreWindow ? (
                     <ExploreGroups
                       groups={activityGroups}
                       window={exploreWindow}
@@ -1074,8 +1085,8 @@ export default function TripGuideV2({ data, busy, submit, onManage }: Props) {
                       {list ? (
                         <div className="tv2-list">
                           {places.map((p, i) => (
+                            <div className="tv2-candidate-row" key={p.id}>
                             <button
-                              key={p.id}
                               onClick={() => {
                                 setIndices((v) => ({ ...v, [cursor]: i }));
                                 setList(false);
@@ -1087,6 +1098,8 @@ export default function TripGuideV2({ data, busy, submit, onManage }: Props) {
                               )}{" "}
                               ›
                             </button>
+                            <a href={placeMapUrl(p)} target="_blank" rel="noreferrer" aria-label={p.name+" Google 地圖"}>地圖 ↗</a>
+                            </div>
                           ))}
                         </div>
                       ) : place ? (
@@ -1207,6 +1220,7 @@ export default function TripGuideV2({ data, busy, submit, onManage }: Props) {
                                   />
                                 )}
                               <div className="tv2-actions">
+                                <a href={placeMapUrl(place)} target="_blank" rel="noreferrer">Google 地圖 ↗</a>
                                 <button onClick={() => showDetail(place)}>
                                   查看詳情
                                 </button>
@@ -1327,8 +1341,8 @@ export default function TripGuideV2({ data, busy, submit, onManage }: Props) {
                             (p.day === day || p.day === 0)
                         )
                         .map((p) => (
+                          <div className="tv2-candidate-row" key={p.id}>
                           <button
-                            key={p.id}
                             disabled={busy}
                             onClick={() => {
                               submit({
@@ -1342,6 +1356,8 @@ export default function TripGuideV2({ data, busy, submit, onManage }: Props) {
                           >
                             {p.name} · 加入並選定
                           </button>
+                          <a href={placeMapUrl(p)} target="_blank" rel="noreferrer" aria-label={p.name+" Google 地圖"}>地圖 ↗</a>
+                          </div>
                         ))}
                     </div>
                   )}
@@ -1407,6 +1423,7 @@ export default function TripGuideV2({ data, busy, submit, onManage }: Props) {
                 <p>
                   {[detail.price, detail.duration].filter(Boolean).join(" · ")}
                 </p>
+                <a href={placeMapUrl(detail)} target="_blank" rel="noreferrer">Google 地圖 ↗</a>
                 <a
                   href={navigation(detail, day === 1)}
                   target="_blank"
