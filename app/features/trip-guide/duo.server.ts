@@ -47,7 +47,7 @@ export async function loadDuo(db: D1Database, role: "owner" | "guest" = "owner")
   const [cards, states, todos] = await Promise.all([
     db.prepare("SELECT * FROM trip_guide_duo_cards ORDER BY deck,sort_order").all<CardRow>(),
     db.prepare("SELECT deck,state_json,revision FROM trip_guide_duo_decks").all<{ deck: DuoDeck; state_json: string; revision: number }>(),
-    db.prepare("SELECT * FROM trip_guide_duo_todos ORDER BY created_at,id").all<DuoTodo>(),
+    db.prepare("SELECT id,text,done,created_at FROM trip_guide_duo_todos ORDER BY created_at,id").all<DuoTodo>(),
   ]);
   result.available = true;
   result.todos = todos.results ?? [];
@@ -86,7 +86,7 @@ export async function updateDuo(db: D1Database, op: string, form: FormData, role
       if (!text || text.length > 500) return fail("請輸入 1 至 500 字的待辦事項。");
       if (op === "duoTodoAdd") {
         if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(id)) return fail("待辦識別碼無效。");
-        await db.prepare("INSERT OR IGNORE INTO trip_guide_duo_todos(id,text,author) VALUES (?,?,?)").bind(id, text, role).run();
+        await db.prepare("INSERT OR IGNORE INTO trip_guide_duo_todos(id,text) VALUES (?,?)").bind(id, text).run();
         const existing = await db.prepare("SELECT text FROM trip_guide_duo_todos WHERE id=?").bind(id).first<{ text: string }>();
         if (existing?.text !== text) return fail("待辦識別碼已使用。", 409);
         return { status: 200 };

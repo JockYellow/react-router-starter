@@ -10,7 +10,7 @@ export type DuoCard = {
   subtitle?: string;
   quote?: string;
 };
-export type DuoTodo = { id: string; text: string; done: number; created_at: string; author?: "owner" | "guest" | null };
+export type DuoTodo = { id: string; text: string; done: number; created_at: string };
 export type FlirtMode = "mixed" | "disclosure" | "activity";
 export type DuoState = {
   flirtMode: FlirtMode;

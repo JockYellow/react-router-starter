@@ -261,7 +261,7 @@ test("reset clears progress while preserving removed cards and rejects stale rev
   } finally { sqlite.close(); }
 });
 
-test("guest cannot access or change private decks and shared todos retain their author", async () => {
+test("guest cannot access or change private decks and wishes are shared without author attribution", async () => {
   const { sqlite, db } = database();
   try {
     const insert = sqlite.prepare("INSERT INTO trip_guide_duo_cards(id,deck,kind,sort_order,title,text) VALUES (?,?,?,?,?,?)");
@@ -278,8 +278,13 @@ test("guest cannot access or change private decks and shared todos retain their 
     assert.equal((await updateDuo(db, "duoReset", form({deck: "photo", revision: "0"}), "guest")).status, 403);
     const id = "123e4567-e89b-12d3-a456-426614174000";
     assert.equal((await updateDuo(db, "duoTodoAdd", form({id, text: "願望", author: "owner"}), "guest")).status, 200);
-    assert.equal((await loadDuo(db, "owner")).todos.find(t => t.id === id)?.author, "guest");
-    assert.equal((await loadDuo(db, "guest")).todos.find(t => t.id === id)?.author, "guest");
+    assert.equal(sqlite.prepare("SELECT author FROM trip_guide_duo_todos WHERE id=?").get(id)?.author, null);
+    sqlite.prepare("UPDATE trip_guide_duo_todos SET author='owner' WHERE id=?").run(id);
+    const ownerWish = (await loadDuo(db, "owner")).todos.find(t => t.id === id);
+    const guestWish = (await loadDuo(db, "guest")).todos.find(t => t.id === id);
+    assert.ok(ownerWish);
+    assert.deepEqual(ownerWish, guestWish);
+    assert.equal(Object.hasOwn(ownerWish, "author"), false);
   } finally { sqlite.close(); }
 });
 

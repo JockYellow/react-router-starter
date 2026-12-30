@@ -67,7 +67,6 @@ export default function SharedWishes({ data, busy, submit }: Props) {
   const prepared = data.checklist.filter(item => item.done).length;
 
   function row(todo: DuoTodo) {
-    const author = todo.author ? (todo.author === data.role ? "我提出的" : "對方提出的") : "共同心願";
     return <article className={"wish-row" + (todo.done ? " wish-row-done" : "")} key={todo.id}>
       <button className="wish-check" role="checkbox" aria-checked={!!todo.done} aria-label={`${todo.done ? "取消完成" : "標記完成"}：${todo.text}`} disabled={saving}
         onClick={() => void change({ op: "duoTodoToggle", id: todo.id, done: todo.done ? "0" : "1" }, items => items.map(item => item.id === todo.id ? { ...item, done: item.done ? 0 : 1 } : item))}>
@@ -77,7 +76,7 @@ export default function SharedWishes({ data, busy, submit }: Props) {
         <input aria-label="修改心願" value={editText} onChange={e => setEditText(e.target.value)} maxLength={500} autoFocus/>
         <button type="submit" disabled={saving || !editText.trim()}>儲存</button><button type="button" onClick={() => setEditing(null)}>取消</button>
       </form> : <>
-        <div className="wish-text"><strong>{todo.text}</strong><small>{author}</small></div>
+        <div className="wish-text"><strong>{todo.text}</strong></div>
         <button className="wish-icon" aria-label={"修改 " + todo.text} disabled={saving} onClick={() => { setEditing(todo.id); setEditText(todo.text); }}><Pencil size={16}/></button>
         <button className="wish-icon" aria-label={"刪除 " + todo.text} disabled={saving} onClick={() => { if (window.confirm("刪除這個共同心願？")) void change({ op: "duoTodoDelete", id: todo.id }); }}><Trash2 size={16}/></button>
       </>}

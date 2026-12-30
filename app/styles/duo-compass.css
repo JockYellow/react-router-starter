@@ -65,12 +65,12 @@
 .duo-page .duo-card-dialog { height: min(850px, 92dvh); padding: 0; overflow: auto; }
 .duo-card-dialog[open] { display: flex; flex-direction: column; }
 .duo-card-dialog .duo-dialog-head { padding: 12px 16px 0; margin-bottom: 6px; flex: none; }
-.duo-card-motion { margin: 0 16px 14px; transition: transform .2s ease-out; flex: 1 0 auto; position: relative; }
+.duo-card-motion { margin: 0 16px 14px; transition: transform .2s ease-out; flex: 1 0 auto; position: relative; touch-action: none; user-select: none; }
 .duo-swipe-handle {
   width: fit-content; margin: 0 auto 8px; padding: 6px 12px; border-radius: 20px;
   background: #e6ddd0; color: var(--tea); font-size: 12px; touch-action: none; user-select: none; cursor: grab;
 }
-.duo-flip { position: relative; isolation: isolate; touch-action: pan-y; }
+.duo-flip { position: relative; isolation: isolate; touch-action: none; }
 .duo-flip::before, .duo-flip::after {
   content: ""; position: absolute; inset: 0; z-index: -1; border: 1px solid #bda78e;
   background: #e5d6c3; border-radius: 18px; transform: translate(2px, 4px);
@@ -92,7 +92,7 @@
   position: relative; padding: clamp(14px, 4vw, 24px); border: 1px solid #c9b7a5;
   border-radius: 18px; background: #faf5eb; animation: duo-front-turn .35s ease both;
   box-shadow: 0 3px 0 #d5c4ad, 0 8px 22px #49332118;
-  touch-action: pan-y;
+  touch-action: none;
 }
 .duo-card-top { display: flex; justify-content: space-between; gap: 8px; font-size: 12px; color: var(--tea); }
 .duo-card h3 { font-size: clamp(23px, 5vw, 30px); color: var(--ink); }

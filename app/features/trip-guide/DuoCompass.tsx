@@ -6,6 +6,15 @@ import type { DuoDeck, DuoState } from "./duo-types";
 import "../../styles/duo-compass.css";
 
 type Props = { duo?: DuoState; role: "owner" | "guest" };
+type CardSwipe = {
+  pointerId: number;
+  x: number;
+  y: number;
+  scrollTop: number;
+  forceCard: boolean;
+  axis?: "x" | "y" | "scroll";
+};
+
 const decks = [
   { id: "photo", label: "拾光", roast: "初焙", icon: Camera, color: "#EAE5DA" },
   { id: "talk", label: "心語", roast: "輕焙", icon: MessageCircle, color: "#C39144" },
@@ -120,7 +129,8 @@ export default function DuoCompass({ duo: initial, role }: Props) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [undo, setUndo] = useState<{ deck: DuoDeck; id: string; title: string } | null>(null);
-  const swipe = useRef<{ x: number; y: number; vertical: boolean; axis?: "x" | "y" } | null>(null);
+  const swipe = useRef<CardSwipe | null>(null);
+  const suppressCardClick = useRef(false);
   const [offset, setOffset] = useState({ x: 0, y: 0 });
   const [zoom, setZoom] = useState<import("./duo-types").DuoCard | null>(null);
   const zoomDialog = useRef<HTMLDialogElement>(null);
@@ -276,32 +286,60 @@ export default function DuoCompass({ duo: initial, role }: Props) {
         {current ? <div className="duo-card-motion" key={current.id}
           style={{ transform: `translate(${offset.x}px, ${offset.y}px) rotate(${offset.x/22}deg)`, transition: offset.x || offset.y ? "none" : undefined }}
           onPointerDown={e => {
-            if (busy || (e.target as Element).closest("button,a,input")) return;
-            const vertical = !!(e.target as Element).closest(".duo-swipe-handle");
-            swipe.current = { x: e.clientX, y: e.clientY, vertical };
-            e.currentTarget.setPointerCapture(e.pointerId);
+            suppressCardClick.current = false;
+            if (busy || pending.current || !e.isPrimary || e.button !== 0) return;
+            const target = e.target as Element;
+            // Photo artwork accepts both a tap to enlarge and a drag to change cards.
+            if (target.closest("button,a,input") && !target.closest(".duo-polaroid")) return;
+            swipe.current = {
+              pointerId: e.pointerId, x: e.clientX, y: e.clientY,
+              scrollTop: dialog.current?.scrollTop ?? 0,
+              forceCard: !!target.closest(".duo-swipe-handle"),
+            };
           }}
           onPointerMove={e => {
             const start = swipe.current;
-            if (!start) return;
-            const dx = e.clientX-start.x, dy = e.clientY-start.y;
-            if (!start.axis && Math.max(Math.abs(dx),Math.abs(dy)) > 8) {
-              start.axis = start.vertical && Math.abs(dy) > Math.abs(dx) ? "y" : "x";
+            if (!start || start.pointerId !== e.pointerId) return;
+            const dx = e.clientX - start.x, dy = e.clientY - start.y;
+            if (!start.axis && Math.max(Math.abs(dx), Math.abs(dy)) > 8) {
+              const el = dialog.current;
+              const canScroll = !start.forceCard && !!el && (
+                dy < 0 ? start.scrollTop < el.scrollHeight - el.clientHeight - 2 :
+                dy > 0 && start.scrollTop > 2
+              );
+              start.axis = Math.abs(dx) >= Math.abs(dy) ? "x" : canScroll ? "scroll" : "y";
+              suppressCardClick.current = true;
+              e.currentTarget.setPointerCapture(e.pointerId);
             }
+            if (start.axis === "scroll" && dialog.current) dialog.current.scrollTop = start.scrollTop - dy;
             if (start.axis === "x") setOffset({ x: dx, y: 0 });
-            if (start.axis === "y") setOffset({ x: 0, y: Math.min(0,dy) });
+            if (start.axis === "y") setOffset({ x: 0, y: Math.min(0, dy) });
           }}
           onPointerUp={e => {
             const start = swipe.current;
+            if (!start || start.pointerId !== e.pointerId) return;
             swipe.current = null;
             setOffset({ x: 0, y: 0 });
-            if (!start || busy) return;
-            const dx = e.clientX-start.x, dy = e.clientY-start.y;
-            if (start.axis === "y" && dy < -65) cardAction("duoComplete");
-            else if (start.axis === "x" && Math.abs(dx) > 65) cardAction("duoDefer");
+            if (busy || pending.current) return;
+            const dx = e.clientX - start.x, dy = e.clientY - start.y;
+            if (start.axis === "y" && dy < -55) cardAction("duoComplete");
+            else if (start.axis === "x" && Math.abs(dx) > 55) cardAction("duoDefer");
           }}
-          onPointerCancel={() => { swipe.current = null; setOffset({ x: 0, y: 0 }); }}>
-          <div className="duo-swipe-handle">拖曳此處向上完成 · 左右換一張</div>
+          onPointerCancel={() => { swipe.current = null; setOffset({ x: 0, y: 0 }); }}
+          onLostPointerCapture={e => {
+            if (e.target === e.currentTarget && swipe.current?.pointerId === e.pointerId) {
+              swipe.current = null;
+              setOffset({ x: 0, y: 0 });
+            }
+          }}
+          onClickCapture={e => {
+            if (suppressCardClick.current) {
+              suppressCardClick.current = false;
+              e.preventDefault();
+              e.stopPropagation();
+            }
+          }}>
+          <div className="duo-swipe-handle">向上滑完成 · 左右滑換一張</div>
           <div className="duo-flip">
             <div className="duo-flip-back"><CardBack deck={deck} kind={current.kind}/></div>
             <DuoCardFace card={current} step={step} setStep={setStep} stage={duo.stage}
