@@ -108,14 +108,14 @@ function RecommendationPanel({context, ranked, open, locate}: {
       const img=photoSrc(picture(r.place));
       return <button className="tv2-recommend-row" key={r.place.id} type="button" onClick={()=>open(r.place)}>
         {img && <img src={img} alt="" loading="lazy" referrerPolicy="no-referrer" onError={e=>{e.currentTarget.hidden=true;}}/>}
-        <span className="tv2-recommend-copy"><small className="tv2-recommend-tag">{i===0 && r.rank<=1 ? (active ? "下一站建議" : "優先推薦") : i===0 ? "先確認再出發" : "其他值得看看"}{r.liked===2 ? " · 兩人都喜歡" : r.liked===1 ? " · 有人想去" : ""}{r.planned ? " · 已排行程" : ""}</small>
+        <span className="tv2-recommend-copy"><small className="tv2-recommend-tag">{i===0 && r.rank<=1 ? (active ? "下一站建議" : "優先推薦") : i===0 ? "先確認再出發" : "其他值得看看"}{r.special ? " · 特別推薦" : ""}{r.liked===2 ? " · 兩人都喜歡" : r.liked===1 ? " · 有人想去" : ""}{r.planned ? " · 已排行程" : ""}</small>
           <strong>{r.place.name}</strong><span>{r.reason || placeTopic(r.place)}</span>
           <small>{r.status} · {r.place.duration || "停留待確認"}</small>
           <small>{nearLabel(r)} · {r.hours.text}</small></span><ChevronRight size={17}/>
       </button>;
     })}</div>}
     {!first && <p>目前沒有其他可推薦的地點，仍可瀏覽下方完整清單。</p>}
-    {worth.length>0 && <div className="tv2-recommend-worth"><strong>精選景點，也值得留時間</strong>{worth.map(r=><button key={r.place.id} type="button" onClick={()=>open(r.place)}><span><strong>{r.place.name}</strong><small>{r.reason}</small><small>{r.status}{r.reserved ? ` · ${r.reserved.start_time}` : ""}</small></span><ChevronRight size={16}/></button>)}</div>}
+    {worth.length>0 && <div className="tv2-recommend-worth"><strong>精選景點，也值得留時間</strong>{worth.map(r=><button key={r.place.id} type="button" onClick={()=>open(r.place)}><span><strong>{r.special ? "特別推薦 · " : ""}{r.place.name}</strong><small>{r.reason}</small><small>{r.status}{r.reserved ? ` · ${r.reserved.start_time}` : ""}</small></span><ChevronRight size={16}/></button>)}</div>}
     {route.length>1 && <div className="tv2-recommend-route"><strong>建議順路走法</strong><div>{route.map((p,i)=><span key={p.id}>{i>0 && " → "}{p.name}</span>)}</div>
       <small>依已知地點位置、同區動線與停留時間粗估，出發前確認實際路線與營業狀況。</small>
       <a href={"https://www.google.com/maps/dir/"+route.map(p=>encodeURIComponent(p.lat!==null && p.lng!==null ? `${p.lat},${p.lng}` : `${p.name} ${p.address || p.area}`)).join("/")} target="_blank" rel="noreferrer">查看順路地圖 <MapPin size={15}/></a></div>}

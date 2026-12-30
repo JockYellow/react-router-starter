@@ -52,6 +52,7 @@ export function discoveryContext(data: GuideData, slots: Slot[], day: number, no
 }
 
 const highlightReasons: Record<string, string> = {
+  "D1-027": "同行旅人很喜歡動物園，值得特別留一段時間一起看動物、慢慢散步。",
   "v4-beipu-street": "北埔最有代表性的老街，客家小吃、古蹟和茶館集中在這一帶。",
   "v4-citian": "位於老街核心，能順路欣賞廟宇與傳統街屋，停留時間也較容易掌握。",
   "v4-jiang": "北埔代表性的洋樓建築，適合欣賞拱窗、立面和地方歷史。",
@@ -119,14 +120,15 @@ export function assessPlace(p: Place, c: DiscoveryContext) {
   const rank = reserved || seen || queued || c.past || c.available === 0 || hours.rank === 3 || fit === 3 ? 4 :
     p.reservation_required ? 3 : Math.max(fit, hours.rank === 2 ? 2 : 0);
   const recommended = p.rank === "S" || p.rank === "A" || Boolean(highlightReasons[p.id]);
-  const score = (p.rank === "S" ? 28 : p.rank === "A" ? 20 : p.rank === "B" ? 8 : 0) +
+  const special = p.id === "D1-027";
+  const score = (special ? 100 : 0) + (p.rank === "S" ? 28 : p.rank === "A" ? 20 : p.rank === "B" ? 8 : 0) +
     (highlightReasons[p.id] ? 22 : 0) + (planned ? 12 : 0) + liked * 20 + (distance === null ? 0 : Math.max(0, 15 - distance / 100)) +
     (hours.rank === 0 ? 5 : 0);
   const reason = highlightReasons[p.id] ?? (p.description || p.notes || placeTopic(p)).split(/。|\n/)[0].trim();
   const status = reserved ? "已預約，依固定時間前往" : seen ? "已走訪" : queued ? "已加入本段探索" : c.past ? "本段探索時間已過" :
     hours.rank === 3 ? hours.text : p.reservation_required ? "需先確認預約" : distant ? "需另外確認交通" :
     fit === 0 && hours.rank===2 ? hours.text : fit === 0 ? "預估可安排" : fit === 1 ? "時間偏緊，需縮短停留" : fit === 3 ? "空檔不足，留待稍後" : "停留或空檔待確認";
-  return { place:p, rank, score, recommended, liked, seen, queued, reserved, planned, required, distance, travel, duration, hours, reason, status };
+  return { place:p, rank, score, recommended, special, liked, seen, queued, reserved, planned, required, distance, travel, duration, hours, reason, status };
 }
 export type Recommendation = ReturnType<typeof assessPlace>;
 export function rankPlaces(places: Place[], c: DiscoveryContext) {
