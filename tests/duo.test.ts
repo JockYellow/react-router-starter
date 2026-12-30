@@ -5,6 +5,8 @@ import { readFileSync } from "node:fs";
 import { advanceDeck, initialDeck } from "../app/features/trip-guide/duo-progress";
 import { loadDuo, updateDuo } from "../app/features/trip-guide/duo.server";
 import type { DuoDeck, DuoCard } from "../app/features/trip-guide/duo-types";
+import { guestSettings } from "../app/features/trip-guide/guest-policy";
+const journeyGuest = guestSettings({ guest_chapter: "journey" });
 
 function cards(deck: DuoDeck, count: number): Pick<DuoCard, "id" | "kind">[] {
   return Array.from({ length: count }, (_, i) => ({
@@ -269,11 +271,11 @@ test("guest cannot access or change private decks and wishes are shared without 
     insert.run("i1", "intimacy", "intimacy", 1, "private", "private");
     await updateDuo(db, "duoDraw", form({deck: "flirt", revision: "0"}), "owner");
     const guest = await loadDuo(db, "guest");
-    assert.equal(guest.current.flirt, null);
-    assert.equal(guest.totals.flirt, 0);
-    assert.equal(guest.revisions.flirt, 0);
-    assert.deepEqual(guest.allCards.intimacy, []);
-    assert.deepEqual(guest.removed.flirt, []);
+    assert.equal(guest.current.flirt, undefined);
+    assert.equal(guest.totals.flirt, undefined);
+    assert.equal(guest.revisions.flirt, undefined);
+    assert.equal(guest.allCards.intimacy, undefined);
+    assert.equal(guest.removed.flirt, undefined);
     assert.equal((await updateDuo(db, "duoDraw", form({deck: "intimacy", revision: "0"}), "guest")).status, 403);
     assert.equal((await updateDuo(db, "duoReset", form({deck: "photo", revision: "0"}), "guest")).status, 403);
     const id = "123e4567-e89b-12d3-a456-426614174000";
@@ -286,6 +288,28 @@ test("guest cannot access or change private decks and wishes are shared without 
     assert.deepEqual(ownerWish, guestWish);
     assert.equal(Object.hasOwn(ownerWish, "author"), false);
   } finally { sqlite.close(); }
+});
+
+test("guest chapter and switches control both API data and writes", async () => {
+  const {sqlite, db} = database();
+  try {
+    sqlite.prepare("INSERT INTO trip_guide_duo_cards(id,deck,kind,sort_order,title,text) VALUES (?,?,?,?,?,?)").run("p1","photo","photo",1,"photo","photo");
+    sqlite.prepare("INSERT INTO trip_guide_duo_cards(id,deck,kind,sort_order,title,text) VALUES (?,?,?,?,?,?)").run("f1","flirt","disclosure",1,"private","private");
+    const before = guestSettings({guest_wishes_visible:"0"});
+    const journey = guestSettings({guest_chapter:"journey"});
+    const full = guestSettings({guest_chapter:"full",guest_flirt_visible:"1"});
+    assert.deepEqual((await loadDuo(db,"guest",before)).todos, []);
+    assert.equal((await updateDuo(db,"duoTodoAdd",form({id:"123e4567-e89b-12d3-a456-426614174000",text:"x"}),"guest",before)).status,403);
+    assert.equal((await updateDuo(db,"duoDraw",form({deck:"photo",revision:"0"}),"guest",before)).status,403);
+    assert.equal((await updateDuo(db,"duoDraw",form({deck:"photo",revision:"0"}),"guest",journey)).status,200);
+    assert.equal((await loadDuo(db,"guest",journey)).current.photo?.id,"p1");
+    assert.equal((await updateDuo(db,"duoDraw",form({deck:"flirt",revision:"0"}),"guest",journey)).status,403);
+    assert.equal((await updateDuo(db,"duoDraw",form({deck:"flirt",revision:"0"}),"guest",guestSettings({guest_chapter:"full"}))).status,403);
+    assert.equal((await updateDuo(db,"duoDraw",form({deck:"intimacy",revision:"0"}),"guest",full)).status,403);
+    assert.equal((await updateDuo(db,"duoDraw",form({deck:"flirt",revision:"0"}),"guest",full)).status,200);
+    assert.ok((await loadDuo(db,"guest",full)).current.flirt);
+    assert.equal((await loadDuo(db,"guest",journey)).current.flirt,undefined);
+  } finally {sqlite.close();}
 });
 
 test("flirt mode changes preserve unfinished cards and respect one-shot questions, stage and removal", async () => {
@@ -330,8 +354,8 @@ test("shared favorites survive completing and resetting a deck, and removal clea
     delete legacy.favorites;
     sqlite.prepare("INSERT INTO trip_guide_duo_decks(deck,state_json,revision) VALUES ('photo',?,0)").run(JSON.stringify(legacy));
     const act = async (op: string, payload: Record<string, string> = {}, role: "owner" | "guest" = "owner") => {
-      const before = await loadDuo(db, role);
-      return updateDuo(db, op, form({ deck: "photo", revision: String(before.revisions.photo), ...payload }), role);
+      const before = await loadDuo(db, role, journeyGuest);
+      return updateDuo(db, op, form({ deck: "photo", revision: String(before.revisions.photo), ...payload }), role, journeyGuest);
     };
     assert.deepEqual((await loadDuo(db)).favorites.photo, []);
     assert.equal((await act("duoDraw")).status, 200);
@@ -343,7 +367,7 @@ test("shared favorites survive completing and resetting a deck, and removal clea
     assert.equal(saved.favorites.photo[0].id, "p1");
     assert.equal((await act("duoFavorite", { id: "p1", value: "0", revision: String(original.revisions.photo) })).status, 409);
     assert.equal((await act("duoComplete", { id: "p1" })).status, 200);
-    assert.equal((await loadDuo(db, "guest")).favorites.photo[0].id, "p1");
+    assert.equal((await loadDuo(db, "guest", journeyGuest)).favorites.photo[0].id, "p1");
     assert.equal((await act("duoReset")).status, 200);
     assert.equal((await loadDuo(db)).favorites.photo[0].id, "p1");
     assert.equal((await act("duoDraw")).status, 200);

@@ -5,7 +5,7 @@ import DuoCardFace, { CardBack } from "./DuoCardFace";
 import type { DuoDeck, DuoState } from "./duo-types";
 import "../../styles/duo-compass.css";
 
-type Props = { duo?: DuoState; role: "owner" | "guest" };
+type Props = { duo?: DuoState; role: "owner" | "guest"; preview?: boolean; guestSectorCount?: number };
 type CardSwipe = {
   pointerId: number;
   x: number;
@@ -119,7 +119,7 @@ function CompassRose({ select, busy, count }: { select: (deck: DuoDeck) => void;
   </div>;
 }
 
-export default function DuoCompass({ duo: initial, role }: Props) {
+export default function DuoCompass({ duo: initial, role, preview = false, guestSectorCount = 2 }: Props) {
   const [duo, setDuo] = useState(initial);
   const [panel, setPanel] = useState<"card" | "removed" | "favorites" | null>(null);
   const [sectorCount, setSectorCount] = useState(2);
@@ -162,6 +162,7 @@ export default function DuoCompass({ duo: initial, role }: Props) {
     return () => window.clearTimeout(timer);
   }, [undo]);
   useEffect(() => {
+    if (preview) return;
     async function refresh() {
       if (document.visibilityState !== "visible" || pending.current) return;
       const version = generation.current;
@@ -176,9 +177,9 @@ export default function DuoCompass({ duo: initial, role }: Props) {
     window.addEventListener("focus", refresh);
     document.addEventListener("visibilitychange", refresh);
     return () => { window.clearInterval(timer); window.removeEventListener("focus", refresh); document.removeEventListener("visibilitychange", refresh); };
-  }, []);
+  }, [preview]);
   async function send(values: Record<string, string>) {
-    if (pending.current) return false;
+    if (preview || pending.current) return false;
     pending.current = true;
     generation.current++;
     setBusy(true);
@@ -223,7 +224,7 @@ export default function DuoCompass({ duo: initial, role }: Props) {
   const selected = decks.find(d => d.id === deck)!;
   return <section className="duo-page" aria-label="旅途指南針">
     {duo?.available ? <>
-      <CompassRose select={selectDeck} busy={busy} count={role === "owner" ? sectorCount : 2}/>
+      <CompassRose select={selectDeck} busy={busy} count={role === "owner" ? sectorCount : guestSectorCount}/>
       <p className="duo-hint">點選方向，或拖動指針選卡</p>
       {role === "owner" && <div className="duo-surprise">
         <button aria-label="驚喜設定" aria-expanded={settings} onClick={() => setSettings(!settings)}>⋯</button>

@@ -1,0 +1,34 @@
+.journey-invitation { max-width: 980px; margin: 0 auto; padding: 20px 16px 48px; color: #292b28; }
+.ji-cover { border: 6px solid #856047; border-radius: 5px; padding: clamp(24px, 5vw, 48px); background: radial-gradient(ellipse at 95% 0%, #dfccaa 0%, transparent 48%), linear-gradient(135deg, #f4eee1, #eae5da); box-shadow: 0 5px 18px #292b2812; }
+.ji-eyebrow { color: #873f36; font-size: .85rem; font-weight: 700; letter-spacing: .14em; }
+.ji-cover h1 { margin: .5em 0 .25em; font-family: Georgia, "Noto Serif TC", serif; font-size: clamp(1.8rem, 5vw, 3rem); line-height: 1.3; }
+.ji-cover p, .ji-muted { color: #635a4d; line-height: 1.65; }
+.ji-date, .ji-section h2, .ji-go { display: flex; align-items: center; gap: 8px; }
+.ji-date { margin-top: 18px; font-size: .95rem; font-weight: 600; }
+.ji-section { margin-top: 28px; }
+.ji-section h2 { margin: 0 0 12px; font-size: 1.3rem; }
+.ji-days, .ji-actions { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+.ji-day, .ji-actions button, .ji-transit > * { color: inherit; border: 1px solid #baa78e; background: #f4eee1; border-radius: 5px; text-align: left; }
+.ji-day { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; padding: 17px; cursor: pointer; font: inherit; }
+.ji-day-number { color: #856047; font-size: .73rem; font-weight: 700; letter-spacing: .12em; }
+.ji-day-date, .ji-day > span:not(.ji-day-number):not(.ji-go), .ji-actions small, .ji-transit small { color: #635a4d; font-size: .9rem; }
+.ji-day strong { font-size: 1.15rem; }
+.ji-go { margin-top: auto; padding-top: 8px; color: #856047; font-size: .85rem; font-weight: 700; }
+.ji-transit { display: grid; gap: 8px; }
+.ji-transit > * { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 16px; font: inherit; }
+.ji-transit > button, .ji-actions button { cursor: pointer; }
+.ji-transit span:first-child, .ji-actions button span { display: flex; flex-direction: column; gap: 3px; }
+.ji-transit .ji-muted { display: flex; align-items: center; gap: 6px; font-size: .85rem; }
+.ji-actions { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.ji-actions button { display: flex; align-items: center; gap: 12px; padding: 16px; font: inherit; }
+.ji-actions button svg:last-child { margin-left: auto; }
+.ji-day:hover, .ji-actions button:hover, .ji-transit button:hover { background: #e5d7c0; }
+.journey-invitation button:focus-visible { outline: 3px solid #873f36; outline-offset: 3px; }
+@media (max-width: 640px) {
+  .journey-invitation { padding: 12px 12px 32px; }
+  .ji-days, .ji-actions { grid-template-columns: 1fr; }
+  .ji-day { padding: 14px; gap: 4px; }
+  .ji-transit > * { align-items: flex-start; flex-direction: column; gap: 4px; }
+}
+
+.ji-cover-photo { display:block; width:min(100%, 240px); height:150px; margin:0 auto 20px; object-fit:cover; border-radius:120px 120px 6px 6px; border:4px solid #f4eee1; }

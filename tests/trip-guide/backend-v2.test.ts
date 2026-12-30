@@ -109,6 +109,7 @@ test("shared select endpoint rejects skip, restore and replacement on legacy fix
  const {updateGuide}=await import("../../app/features/trip-guide/server");
  const db=new DatabaseSync(":memory:");db.exec(schema);
  db.exec("INSERT INTO trip_guide_slots(id,day,start_time,end_time,title,kind,time_mode) VALUES ('a',1,'10:00','','A','flex','fixed')");
+ db.exec("INSERT INTO trip_guide_meta(key,value) VALUES ('guest_chapter','journey')");
  const guest="guest-secret-".repeat(3),owner="owner-secret-".repeat(3);
  const bytes=await crypto.subtle.digest("SHA-256",new TextEncoder().encode("trip-guide/v1/"+guest));
  const cookie=Array.from(new Uint8Array(bytes),b=>b.toString(16).padStart(2,"0")).join("");

@@ -11,6 +11,8 @@ import TripGuideV2 from "../features/trip-guide/TripGuideV2";
 import DuoManagement from "../features/trip-guide/DuoManagement";
 import DuoCompass from "../features/trip-guide/DuoCompass";
 import SharedWishes from "../features/trip-guide/SharedWishes";
+import ShareSettings from "../features/trip-guide/ShareSettings";
+import JourneyInvitation from "../features/trip-guide/JourneyInvitation";
 import "../styles/trip-guide.css";
 import "../styles/trip-guide-v3.css";
 import "../styles/trip-guide-tea.css";
@@ -18,11 +20,11 @@ export function loader(args:LoaderFunctionArgs):Promise<Response>{return loadGui
 export function action(args:ActionFunctionArgs):Promise<Response>{return updateGuide(args);}
 export function headers():HeadersInit{return {"Cache-Control":"private, no-store","X-Robots-Tag":"noindex, nofollow, noarchive","Referrer-Policy":"no-referrer"};}
 export function meta(){return [{title:"茶間有你｜新竹冬日漫遊"},{name:"robots",content:"noindex,nofollow"}];}
-type Tab="map"|"plan"|"saved"|"cards";
+type Tab="map"|"plan"|"saved"|"cards"|"share";
 type HomeTab="journey"|"compass"|"wishes";
 const titles=["","舊城初見","山城漫遊","悠閒收尾"];
-const tabLabels:Record<Tab,string>={map:"景點探索",plan:"行程管理",saved:"收藏景點",cards:"卡片管理"};
-const TabIcons={map:Compass,plan:CalendarDays,saved:Heart,cards:Layers};
+const tabLabels:Record<Tab,string>={map:"景點探索",plan:"行程管理",saved:"收藏景點",cards:"卡片管理",share:"分享設定"};
+const TabIcons={map:Compass,plan:CalendarDays,saved:Heart,cards:Layers,share:Settings2};
 const homeTabs = [
  { id: "journey", label: "漫遊" },
  { id: "compass", label: "品茗" },
@@ -90,6 +92,7 @@ export default function TripGuide(){
  const revalidator=useRevalidator();
  const [manage,setManage]=useState(false);
  const [homeTab,setHomeTab]=useState<HomeTab>("journey");
+ const [wishTab,setWishTab]=useState<"wishes"|"prepare">("wishes");
  const journeyScroll=useRef(0);
  const [lastAction,setLastAction]=useState<Record<string,string>|null>(null);
  const [tab,setTab]=useState<Tab>("plan"),[day,setDay]=useState(1),[category,setCategory]=useState("全部"),[query,setQuery]=useState(""),[sort,setSort]=useState<"recommended"|"distance">("recommended");
@@ -105,7 +108,7 @@ export default function TripGuide(){
  const busy=fetcher.state!=="idle";
  useEffect(()=>{const refresh=()=>{if(!busy&&revalidator.state==="idle")revalidator.revalidate();};const timer=window.setInterval(refresh,30000);window.addEventListener("focus",refresh);return()=>{window.clearInterval(timer);window.removeEventListener("focus",refresh);};},[busy,revalidator]);
  useEffect(()=>{if(fetcher.state==="idle"&&fetcher.data?.ok)setEditing(false);},[fetcher.state,fetcher.data]);
- const submit=(v:Record<string,string>)=>{setLastAction(v);fetcher.submit(v,{method:"post",encType:v.op==="importPlan"?"multipart/form-data":"application/x-www-form-urlencoded"});};
+ const submit=(v:Record<string,string>)=>{if (!("error" in data) && data.preview) return; setLastAction(v);fetcher.submit(v,{method:"post",encType:v.op==="importPlan"?"multipart/form-data":"application/x-www-form-urlencoded"});};
  if("error" in data)return <main className="tg tg-denied"><h1>旅行手冊</h1><p>{data.error}</p></main>;
  function selectHome(next:HomeTab){
   if(next===homeTab)return;
@@ -114,13 +117,18 @@ export default function TripGuide(){
   requestAnimationFrame(()=>window.scrollTo({top:next==="journey"?journeyScroll.current:0,behavior:"instant"}));
  }
  function openManagement(){setTab("plan");setManage(true);window.scrollTo({top:0,behavior:"instant"});}
+ const restricted=data.role==="guest" && data.guestSettings.chapter==="before";
+ const wishVisible=data.role==="owner" || data.guestSettings.wishesVisible;
+ const prepVisible=data.role==="owner" || data.guestSettings.preparationVisible;
+ const openWish=(tab:"wishes"|"prepare")=>{setWishTab(tab);selectHome("wishes");};
  if(!manage)return <div className="trip-v3-shell">
-  <div hidden={homeTab!=="journey"}><TripGuideV2 data={data} busy={busy} submit={submit} onManage={openManagement}/></div>
+  {data.preview && <div className="share-preview-bar">同行旅人預覽 · 僅供查看 <a href="/trip-guide">結束預覽</a></div>}
+  <div hidden={homeTab!=="journey"}>{restricted?<JourneyInvitation data={data} wishesVisible={wishVisible} preparationVisible={prepVisible} onWishes={()=>openWish("wishes")} onPreparation={()=>openWish("prepare")}/>:<TripGuideV2 data={data} busy={busy} submit={submit} onManage={openManagement}/>}</div>
   {homeTab!=="journey"&&<main className="tv2 trip-v3-page">
-   <header className="trip-v3-page-head"><div><small>茶間有你 · 新竹冬日漫遊</small><h1>{homeTab==="compass"?"品茗":"心願"}</h1></div><button onClick={openManagement} aria-label="設定"><Settings2 size={21}/></button></header>
-   {homeTab==="compass"?<DuoCompass duo={data.duo} role={data.role}/>:<SharedWishes data={data} busy={busy} submit={submit}/>}
+   <header className="trip-v3-page-head"><div><small>茶間有你 · 新竹冬日漫遊</small><h1>{homeTab==="compass"?"品茗":"心願"}</h1></div>{!restricted && <button onClick={openManagement} aria-label="設定"><Settings2 size={21}/></button>}</header>
+   {homeTab==="compass"?<DuoCompass duo={data.duo} role={data.role} preview={data.preview} guestSectorCount={data.guestSettings.chapter === "full" ? (data.guestSettings.intimacyVisible ? 4 : data.guestSettings.flirtVisible ? 3 : 2) : 2}/>:<SharedWishes key={wishTab} data={data} busy={busy} submit={submit} wishesVisible={wishVisible} preparationVisible={prepVisible} preview={data.preview} initialTab={wishVisible?wishTab:"prepare"}/>}
   </main>}
-  <nav className="trip-v3-nav" aria-label="旅行導覽">{homeTabs.map(item=><button key={item.id} aria-current={homeTab===item.id?"page":undefined} className={item.id==="compass"?"trip-v3-nav-compass":""} onClick={()=>selectHome(item.id)}><span><TeaNavIcon tab={item.id}/></span><strong>{item.label}</strong></button>)}</nav>
+  <nav className={"trip-v3-nav" + (restricted ? " trip-v3-nav-restricted" : "")} aria-label="旅行導覽">{homeTabs.filter(item=>(item.id!=="compass" || !restricted) && (item.id!=="wishes" || wishVisible || prepVisible)).map(item=><button key={item.id} aria-current={homeTab===item.id?"page":undefined} className={item.id==="compass"?"trip-v3-nav-compass":""} onClick={()=>selectHome(item.id)}><span><TeaNavIcon tab={item.id}/></span><strong>{item.label}</strong></button>)}</nav>
   {fetcher.data?.error&&<div role="alert" className="tv2-error">儲存失敗：{fetcher.data.error} {lastAction&&<button disabled={busy} onClick={()=>submit(lastAction)}>重試</button>}</div>}
  </div>;
  const places=data.places.filter(p=>p.status!=="排除");
@@ -137,10 +145,11 @@ export default function TripGuide(){
  const display=(p:Place)=><PlaceCard key={p.id} p={p} data={data} submit={submit} busy={busy} day={day} distance={sort==="distance"?distanceMetres(nearby.fix,p):null} add={()=>{setIncoming(p);setTab("plan");window.scrollTo({top:0,behavior:"smooth"});}} edit={()=>{setEditing(p);window.scrollTo({top:0,behavior:"smooth"});}}/>;
  function pickDay(d:number){setDay(d);setCategory("全部");setQuery("");}
  return <main className="tg trip-v3-management"><header className="tg-header"><div className="tg-heading"><button onClick={()=>{setManage(false);window.scrollTo({top:0,behavior:"instant"});}}>← 返回旅行手冊</button><span className="tg-role">{data.role==="owner"?"管理旅人":"同行旅人"}</span></div><h1>{data.role==="owner"?"管理中心":"旅行工具"}</h1><p>{data.meta.title||"冬日小旅行"}</p></header>
- <nav className="trip-v3-manage-tabs" aria-label="管理功能">{(["plan","map","saved",...(data.role==="owner"?["cards"]:[])] as Tab[]).map(t=>{const Icon=TabIcons[t];return <button key={t} aria-pressed={tab===t} onClick={()=>{setTab(t);setEditing(false);}}><Icon size={20}/><span>{t==="plan"&&data.role!=="owner"?"每日行程":tabLabels[t]}</span></button>;})}</nav>
+ <nav className="trip-v3-manage-tabs" aria-label="管理功能">{(["plan","map","saved",...(data.role==="owner"?["cards","share"]:[])] as Tab[]).map(t=>{const Icon=TabIcons[t];return <button key={t} aria-pressed={tab===t} onClick={()=>{setTab(t);setEditing(false);}}><Icon size={20}/><span>{t==="plan"&&data.role!=="owner"?"每日行程":tabLabels[t]}</span></button>;})}</nav>
  {(tab==="plan"||tab==="map")&&<nav className="tg-days" aria-label="旅行日別">{[1,2,3].map(d=><button key={d} aria-pressed={day===d} onClick={()=>{pickDay(d);setPlanOverview(false);}}><span>DAY 0{d}</span><strong>{titles[d]}</strong></button>)}</nav>}
- <div className="tg-main">{tab!=="cards"&&<div className="tg-section-title"><h2>{tab==="plan"&&data.role!=="owner"?"每日行程":tabLabels[tab]}</h2>{data.role==="owner"&&tab!=="plan"&&<button className="tg-outline" onClick={()=>setEditing(null)}><Plus size={16}/>新增景點</button>}</div>}
+ <div className="tg-main">{tab!=="cards"&&tab!=="share"&&<div className="tg-section-title"><h2>{tab==="plan"&&data.role!=="owner"?"每日行程":tabLabels[tab]}</h2>{data.role==="owner"&&tab!=="plan"&&<button className="tg-outline" onClick={()=>setEditing(null)}><Plus size={16}/>新增景點</button>}</div>}
  {tab==="cards"&&data.role==="owner"&&<DuoManagement owner/>}
+ {tab==="share"&&data.role==="owner"&&<ShareSettings settings={data.guestSettings}/>}
  {fetcher.data?.error&&<p role="alert" className="tg-error">{fetcher.data.error}</p>}
  {editing!==false&&<Editor key={editing?.id||"new"} p={editing} day={day} slots={data.slots} submit={submit} busy={busy} close={()=>setEditing(false)}/>}
  {tab==="map"&&<>

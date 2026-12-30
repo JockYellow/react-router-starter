@@ -1,5 +1,6 @@
 import type { DuoCard, DuoDeck, DuoState, DuoTodo } from "./duo-types";
 import { deckFinished, duoDecks, emptyDuo, initialDeck, transitionDeck, type DuoCardAction, type DeckState } from "./duo-progress";
+import { deckVisible, guestSettings, type GuestSettings } from "./guest-policy";
 
 type CardRow = {
   id: string; deck: DuoDeck; kind: DuoCard["kind"]; sort_order: number;
@@ -40,19 +41,30 @@ function parseState(json: string | undefined): DeckState {
       last: typeof s.last === "string" ? s.last : null } as DeckState;
   } catch { return initialDeck(); }
 }
+/** Omit unopened deck names, counts and state from guest responses as well as card text. */
+function visibleDuo(result: DuoState, role: "owner" | "guest", settings: GuestSettings): DuoState {
+  if (role === "owner") return result;
+  const decks = duoDecks.filter(deck => deckVisible(role, settings, deck));
+  const copy = { ...result } as unknown as Record<string, unknown>;
+  for (const key of ["allCards","current","favorites","progress","totals","cycles","finished","revisions","removed"] as const) {
+    copy[key] = Object.fromEntries(decks.map(deck => [deck, result[key][deck]]));
+  }
+  if (!deckVisible(role, settings, "flirt")) { delete copy.stage; delete copy.flirtMode; }
+  return copy as unknown as DuoState;
+}
 /** Missing migrations leave the existing guide usable. */
-export async function loadDuo(db: D1Database, role: "owner" | "guest" = "owner"): Promise<DuoState> {
+export async function loadDuo(db: D1Database, role: "owner" | "guest" = "owner", settings: GuestSettings = guestSettings({})): Promise<DuoState> {
   const result = emptyDuo();
-  if (!await hasSchema(db)) return result;
+  if (!await hasSchema(db)) return visibleDuo(result, role, settings);
   const [cards, states, todos] = await Promise.all([
     db.prepare("SELECT * FROM trip_guide_duo_cards ORDER BY deck,sort_order").all<CardRow>(),
     db.prepare("SELECT deck,state_json,revision FROM trip_guide_duo_decks").all<{ deck: DuoDeck; state_json: string; revision: number }>(),
     db.prepare("SELECT id,text,done,created_at FROM trip_guide_duo_todos ORDER BY created_at,id").all<DuoTodo>(),
   ]);
   result.available = true;
-  result.todos = todos.results ?? [];
+  result.todos = role === "owner" || settings.wishesVisible ? todos.results ?? [] : [];
   for (const deck of duoDecks) {
-    if (role === "guest" && (deck === "flirt" || deck === "intimacy")) continue;
+    if (!deckVisible(role, settings, deck)) continue;
     const items = (cards.results ?? []).filter(c => c.deck === deck);
     const row = states.results?.find(s => s.deck === deck);
     const state = parseState(row?.state_json);
@@ -68,15 +80,20 @@ export async function loadDuo(db: D1Database, role: "owner" | "guest" = "owner")
     if (deck === "flirt") { result.stage = state.stage; result.flirtMode = state.mode; }
     result.cycles[deck] = state.cycle;
   }
-  return result;
+  return visibleDuo(result, role, settings);
 }
 type OperationResult = { error?: string; status: number };
 export const duoOperations = ["duoDraw", "duoComplete", "duoSkip", "duoDefer", "duoRemove", "duoRestore", "duoSetStage", "duoSetMode", "duoFavorite", "duoReset", "duoTodoAdd", "duoTodoToggle", "duoTodoDelete", "duoTodoRename"] as const;
 const field = (form: FormData, key: string): string => typeof form.get(key) === "string" ? String(form.get(key)).trim() : "";
 const fail = (error: string, status = 400): OperationResult => ({ error, status });
 /** D1 compare-and-swap prevents simultaneous visitors from losing deck updates. */
-export async function updateDuo(db: D1Database, op: string, form: FormData, role: "owner" | "guest" = "owner"): Promise<OperationResult> {
-  if (role !== "owner" && (op === "duoReset" || (!op.startsWith("duoTodo") && ["flirt", "intimacy"].includes(field(form, "deck")))))
+export async function updateDuo(db: D1Database, op: string, form: FormData, role: "owner" | "guest" = "owner", settings: GuestSettings = guestSettings({})): Promise<OperationResult> {
+  if (role === "guest" && op.startsWith("duoTodo") && !settings.wishesVisible)
+    return fail("目前未開放旅行心願。", 403);
+  if (role === "guest" && !op.startsWith("duoTodo") &&
+    (!duoDecks.includes(field(form, "deck") as DuoDeck) || !deckVisible(role, settings, field(form, "deck") as DuoDeck)))
+    return fail("目前未開放此卡組。", 403);
+  if (role !== "owner" && op === "duoReset")
     return fail("此卡組僅供管理旅人操作。", 403);
   if (!await hasSchema(db)) return fail("雙人卡牌資料尚未啟用。", 503);
   const id = field(form, "id");

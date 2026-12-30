@@ -3,7 +3,7 @@ import { placeGroup } from "./place-group";
 import TransitOptions, { TransitOverview } from "./TransitOptions";
 import { adjustTransitSlots } from "./transit-plan";
 import JourneyClock from "./JourneyClock";
-import { CityVisitChecklist, ExploreGroups, SlotMapLink, VisitList } from "./ExplorePicker";
+import { CityVisitChecklist, ExploreGroups, RegionExplorer, SlotMapLink, VisitList } from "./ExplorePicker";
 import { placeMapUrl, slotMapUrl } from "./map-links";
 import {
   explorationWindow,
@@ -257,6 +257,7 @@ export default function TripGuideV2({ data, busy, submit, onManage }: Props) {
   const manualByDay = useRef<Record<number, boolean>>({});
   const scrollByDay = useRef<Record<number, number>>({});
   const [exploreDeck, setExploreDeck] = useState<string | null>(null);
+  const [exploreScope, setExploreScope] = useState<string[] | null>(null);
   const [exploreFull, setExploreFull] = useState(false);
   const [arrival, setArrival] = useState<number | null | undefined>(undefined);
   const [deck, setDeck] = useState<{
@@ -380,10 +381,12 @@ export default function TripGuideV2({ data, busy, submit, onManage }: Props) {
       )
     : [];
   const activity = activityGroups.find((g) => g.id === exploreDeck);
+  const scopedMembers = activity?.members.filter(m => !exploreScope || exploreScope.includes(m.place.id)) ?? [];
+  const scopedFits = scopedMembers.filter(m => m.rank === 0);
   const activityPool = activity
-    ? (exploreFull || !activity.fits.length
-        ? activity.members
-        : activity.fits
+    ? (exploreFull || !scopedFits.length
+        ? scopedMembers
+        : scopedFits
       ).map((m) => m.place)
     : availablePlaces;
   const chooseActivity = exploration && !activity;
@@ -425,6 +428,7 @@ export default function TripGuideV2({ data, busy, submit, onManage }: Props) {
   }
   function changeDay(d: number) {
     setExploreDeck(null);
+    setExploreScope(null);
     setExploreFull(false);
     if (day === d) return;
     setSimulation(null);
@@ -502,6 +506,7 @@ export default function TripGuideV2({ data, busy, submit, onManage }: Props) {
   );
   function toggle(s: Slot, force = false) {
     setExploreDeck(null);
+    setExploreScope(null);
     setExploreFull(false);
     setDeck(null);
     manualByDay.current[day] = true;
@@ -578,6 +583,7 @@ export default function TripGuideV2({ data, busy, submit, onManage }: Props) {
     );
     setDeck(null);
     setExploreDeck(null);
+    setExploreScope(null);
   }
   return (
     <main className={"tv2" + (now !== null ? " tv2-clock-active" : "")}>
@@ -636,19 +642,8 @@ export default function TripGuideV2({ data, busy, submit, onManage }: Props) {
           })}
         </nav>
       </section>
-      {area && <section className="tv2-area-places" id="tea-area-places" aria-label={area + "地區探索"}>
-        <div className="tv2-section-title"><h2>{area}</h2><button onClick={() => setArea(null)}>收起</button></div>
-        {["sightseeing", "dining"].map(kind => {
-          const items = data.places.filter(p => p.status !== "排除" && placeRegion(p) === area && placeGroup(p) === kind);
-          return items.length > 0 && <section key={kind}>
-            <h3>{kind === "sightseeing" ? "景點與活動" : "美食與飲品"}</h3>
-            {items.map(p => <button key={p.id} onClick={() => showDetail(p)}>
-              <span>{p.name}</span><ChevronRight size={17} aria-hidden="true"/>
-            </button>)}
-          </section>;
-        })}
-        {!data.places.some(p => p.status !== "排除" && placeRegion(p) === area && placeGroup(p) !== "essentials") && <p>目前沒有可瀏覽的地點。</p>}
-      </section>}
+      {area && <RegionExplorer key={area} region={area} places={data.places} plannedIds={data.slots.filter(s => !s.skipped && s.selected_place_id).map(s => s.selected_place_id!)}
+        open={p => showDetail(p)} close={() => setArea(null)}/>}
       <div className="tv2-day-intro">
         <h2>{dayStories[day - 1].title}</h2>
         <p>{dayStories[day - 1].note}</p>
@@ -1000,10 +995,11 @@ export default function TripGuideV2({ data, busy, submit, onManage }: Props) {
                     <ExploreGroups
                       groups={activityGroups}
                       window={exploreWindow}
-                      choose={(id) => {
+                      choose={(id, scope) => {
                         manualByDay.current[day] = true;
+                        setExploreScope(scope ?? null);
                         setExploreDeck(id);
-                        setExploreFull(false);
+                        setExploreFull(!!scope);
                         setList(false);
                         setFavorites(false);
                         requestAnimationFrame(() =>
@@ -1041,6 +1037,7 @@ export default function TripGuideV2({ data, busy, submit, onManage }: Props) {
                           <button
                             onClick={() => {
                               setExploreDeck(null);
+                              setExploreScope(null);
                               setList(false);
                               setFavorites(false);
                             }}
@@ -1049,17 +1046,17 @@ export default function TripGuideV2({ data, busy, submit, onManage }: Props) {
                             返回分類
                           </button>
                           <strong>{activity.id}</strong>
-                          {activity.fits.length > 0 &&
-                            activity.fits.length < activity.members.length && (
+                          {scopedFits.length > 0 &&
+                            scopedFits.length < scopedMembers.length && (
                               <button onClick={() => setExploreFull((v) => !v)}>
                                 {exploreFull
                                   ? "只看合適"
-                                  : "看全部 " + activity.members.length}
+                                  : "看全部 " + scopedMembers.length}
                               </button>
                             )}
                         </div>
                       )}
-                      {activity && !activity.fits.length && (
+                      {activity && !scopedFits.length && (
                         <small>以下保留所有選項，請確認時間與營業狀況。</small>
                       )}
                       {group && deck && (
@@ -1312,7 +1309,7 @@ export default function TripGuideV2({ data, busy, submit, onManage }: Props) {
                                         choice: place.id,
                                       }
                                 );
-                                if (multi) setExploreDeck(null);
+                                if (multi) { setExploreDeck(null); setExploreScope(null); }
                                 setChanging("");
                                 setDeck(null);
                               }}

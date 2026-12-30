@@ -4,8 +4,11 @@ import {reservationTransitMeta} from "./transit-plan";
 import { redirect, type ActionFunctionArgs, type LoaderFunctionArgs } from "react-router";
 import { requireBlogDb } from "../../lib/d1.server";
 import { seedBreakfastCandidates } from "./breakfast-seed.server";
+import { breakfastPreview } from "./breakfast-previews.server";
 import { handlePlanOperation, planOperations } from "./itinerary.server";
 import { duoOperations, loadDuo, updateDuo } from "./duo.server";
+import { basicSlots, guestMeta, guestOperationAllowed, guestSettings, guestTransit } from "./guest-policy";
+import { loadGuestSettings, saveGuestSettings } from "./guest-policy.server";
 import { safeUrl, type GuideData, type Role, type Place, type Slot, type Option, type Reaction, type Check, type Visit } from "./types";
 type Context=LoaderFunctionArgs["context"];
 const secureHeaders={"Cache-Control":"private, no-store","X-Robots-Tag":"noindex, nofollow, noarchive","Referrer-Policy":"no-referrer"};
@@ -43,10 +46,12 @@ export async function loadGuide({request,context}:LoaderFunctionArgs):Promise<Re
   // React Router submits actions and reloads data through /trip-guide.data.
   return redirect(url.pathname,{headers:{...secureHeaders,"Set-Cookie":cookieName+"="+await hash(key)+"; Path=/; HttpOnly; SameSite=Strict; Max-Age=1209600"+secure}});
  }
- const role=await roleFromCookie(request,context);
- if(!role)return reply({error:"請由旅行手冊的專屬連結進入。"},403);
+ const authenticatedRole=await roleFromCookie(request,context);
+ if(!authenticatedRole)return reply({error:"請由旅行手冊的專屬連結進入。"},403);
+ const preview=authenticatedRole==="owner" && url.searchParams.get("preview")==="guest";
+ const role=preview?"guest":authenticatedRole;
  const db=requireBlogDb(context);
- await seedBreakfastCandidates(db);
+ if(!preview)await seedBreakfastCandidates(db);
  const [meta,places,slots,options,reactions,checklist]=await Promise.all([
   all<{key:string;value:string}>(db,"SELECT key,value FROM trip_guide_meta"),
   all<Place>(db,"SELECT * FROM trip_guide_places ORDER BY day,area,name"),
@@ -57,8 +62,15 @@ export async function loadGuide({request,context}:LoaderFunctionArgs):Promise<Re
  ]);
  const hasVisits=await db.prepare("SELECT 1 FROM sqlite_master WHERE type='table' AND name='trip_guide_visits'").first();
  const visits=hasVisits?await all<Visit>(db,"SELECT * FROM trip_guide_visits ORDER BY position,place_id"):[];
- const duo=await loadDuo(db, role);
- const data:GuideData={role,visits,meta:reservationTransitMeta(Object.fromEntries(meta.map(x=>[x.key,x.value])),slots),places,slots,options,reactions,checklist,duo};
+ const rawMeta=Object.fromEntries(meta.map(x=>[x.key,x.value]));
+ const settings=guestSettings(rawMeta);
+ const duo=await loadDuo(db, role, settings);
+ const computedMeta=reservationTransitMeta(rawMeta,slots);
+ const basic=role==="guest"&&settings.chapter==="before";
+ const data:GuideData={role,guestSettings:settings,...(role==="guest"?{guestTransit:guestTransit(slots,computedMeta)}:{}),...(preview?{preview:true}:{}),
+  visits:basic?[]:visits,meta:role==="guest"?guestMeta(computedMeta,settings.chapter):computedMeta,
+  places:basic?[]:places.map(p=>{const preview=breakfastPreview(p);return preview?{...p,preview}:p;}),slots:basic?basicSlots(slots):slots,options:basic?[]:options,
+  reactions:basic?[]:reactions,checklist:role==="guest"&&!settings.preparationVisible?[]:checklist,duo};
  return reply(data);
 }
 const read=(f:FormData,k:string,max=1000):string=>String(f.get(k)??"").trim().slice(0,max);
@@ -67,15 +79,29 @@ function coord(value:string,min:number,max:number):number|null{
 }
 /** Validate all writes and restrict original data management to the owner. */
 export async function updateGuide({request,context}:ActionFunctionArgs):Promise<Response>{
+ if(new URL(request.url).searchParams.get("preview")==="guest")return reply({error:"預覽模式無法操作。"},403);
  if(request.method!=="POST" || (request.headers.get("origin")!==new URL(request.url).origin && request.headers.get("sec-fetch-site")!=="same-origin"))return reply({error:"來源驗證失敗。"},403);
  const role=await roleFromCookie(request,context);
  if(!role)return reply({error:"請重新開啟專屬連結。"},403);
  if(Number(request.headers.get("content-length")||0)>24000)return reply({error:"內容過長。"},413);
  let f:FormData;try{f=await request.formData();}catch{return reply({error:"資料格式不正確。"},400);}
  const op=read(f,"op",30),id=read(f,"id",100),db=requireBlogDb(context);
+ const settings=await loadGuestSettings(db);
+ if(role==="guest"&&!guestOperationAllowed(settings,op))return reply({error:"目前尚未開放此功能。"},403);
+ if(op==="saveGuestSettings"){
+  if(role!=="owner")return reply({error:"僅管理旅人可設定章節。"},403);
+  const chapter=read(f,"chapter",20),wishes=read(f,"wishesVisible",1),preparation=read(f,"preparationVisible",1);
+  const flirt=read(f,"flirtVisible",2),intimacy=read(f,"intimacyVisible",2);
+  if((chapter!=="before"&&chapter!=="journey"&&chapter!=="full")||!["0","1"].includes(wishes)||!["0","1"].includes(preparation)||
+   (f.has("flirtVisible")&&!["0","1"].includes(flirt))||(f.has("intimacyVisible")&&!["0","1"].includes(intimacy)))return reply({error:"設定格式無效。"},400);
+  await saveGuestSettings(db,{chapter,wishesVisible:wishes==="1",preparationVisible:preparation==="1",
+   flirtVisible:f.has("flirtVisible")?flirt==="1":settings.flirtVisible,
+   intimacyVisible:f.has("intimacyVisible")?intimacy==="1":settings.intimacyVisible});
+  return reply({ok:true});
+ }
  if((duoOperations as readonly string[]).includes(op)){
   if(op==="duoReset"&&role!=="owner")return reply({error:"僅管理旅人可重置卡片進度。"},403);
-  const result=await updateDuo(db,op,f,role);
+  const result=await updateDuo(db,op,f,role,settings);
   return result.error?reply({error:result.error},result.status):reply({ok:true});
  }
  if((v4Operations as readonly string[]).includes(op)){const result=await updateV4(db,role,f);return result.error?reply({error:result.error},result.status):reply({ok:true});}

@@ -4,6 +4,7 @@ import {
   breakfastPreview,
   picture,
 } from "../../app/features/trip-guide/breakfast-previews";
+import { breakfastPreview as serverBreakfastPreview } from "../../app/features/trip-guide/breakfast-previews.server";
 import { photoSrc } from "../../app/features/trip-guide/photos";
 import type { Place } from "../../app/features/trip-guide/types";
 
@@ -14,10 +15,11 @@ test("breakfast previews match the original store and respect custom photos", ()
     address: "新竹市東區南大路159號",
     photo_url: "",
   } as Place;
+  store.preview = serverBreakfastPreview(store);
   assert.match(picture(store), /^https:\/\//);
   assert.match(breakfastPreview(store)!.url, /^https:\/\//);
-  assert.equal(picture({ ...store, address: "其他分店" }), "");
-  assert.equal(picture({ ...store, name: "新店名" }), "");
+  assert.equal(picture({ ...store, address: "其他分店", preview: serverBreakfastPreview({ ...store, address: "其他分店" }) }), "");
+  assert.equal(picture({ ...store, name: "新店名", preview: serverBreakfastPreview({ ...store, name: "新店名" }) }), "");
   const custom = "https://example.org/custom.jpg";
   assert.equal(picture({ ...store, photo_url: custom }), custom);
 });

@@ -5,10 +5,10 @@ import type { GuideData } from "./types";
 import "./SharedWishes.css";
 import PreparationList from "./PreparationList";
 
-type Props = { data: GuideData; busy: boolean; submit: (payload: Record<string, string>) => void };
+type Props = { data: GuideData; busy: boolean; submit: (payload: Record<string, string>) => void; wishesVisible?: boolean; preparationVisible?: boolean; preview?: boolean; initialTab?: "wishes" | "prepare" };
 
-export default function SharedWishes({ data, busy, submit }: Props) {
-  const [tab, setTab] = useState<"wishes" | "prepare">("wishes");
+export default function SharedWishes({ data, busy, submit, wishesVisible = true, preparationVisible = true, preview = false, initialTab }: Props) {
+  const [tab, setTab] = useState<"wishes" | "prepare">(initialTab ?? (wishesVisible ? "wishes" : "prepare"));
   const [todos, setTodos] = useState(data.duo.todos);
   const [draft, setDraft] = useState("");
   const [editing, setEditing] = useState<string | null>(null);
@@ -19,6 +19,7 @@ export default function SharedWishes({ data, busy, submit }: Props) {
   const revision = useRef(0);
 
   useEffect(() => {
+    if (preview || !wishesVisible) return;
     let active = true;
     async function refresh() {
       if (pending.current || document.visibilityState !== "visible") return;
@@ -33,10 +34,10 @@ export default function SharedWishes({ data, busy, submit }: Props) {
     const timer = window.setInterval(refresh, 5000);
     window.addEventListener("focus", refresh);
     return () => { active = false; window.clearInterval(timer); window.removeEventListener("focus", refresh); };
-  }, []);
+  }, [preview, wishesVisible]);
 
   async function change(payload: Record<string, string>, optimistic?: (items: DuoTodo[]) => DuoTodo[]) {
-    if (pending.current) return false;
+    if (preview || pending.current) return false;
     pending.current = true;
     revision.current++;
     setSaving(true); setError("");
@@ -69,17 +70,17 @@ export default function SharedWishes({ data, busy, submit }: Props) {
 
   function row(todo: DuoTodo) {
     return <article className={"wish-row" + (todo.done ? " wish-row-done" : "")} key={todo.id}>
-      <button className="wish-check" role="checkbox" aria-checked={!!todo.done} aria-label={`${todo.done ? "取消完成" : "標記完成"}：${todo.text}`} disabled={saving}
+      <button className="wish-check" role="checkbox" aria-checked={!!todo.done} aria-label={`${todo.done ? "取消完成" : "標記完成"}：${todo.text}`} disabled={saving || preview}
         onClick={() => void change({ op: "duoTodoToggle", id: todo.id, done: todo.done ? "0" : "1" }, items => items.map(item => item.id === todo.id ? { ...item, done: item.done ? 0 : 1 } : item))}>
         {todo.done ? <span className="wish-stamp" aria-hidden="true">完成</span> : <span className="wish-box" aria-hidden="true"/>}
       </button>
       {editing === todo.id ? <form className="wish-edit" onSubmit={async event => { event.preventDefault(); if (editText.trim() && await change({ op: "duoTodoRename", id: todo.id, text: editText.trim() })) setEditing(null); }}>
         <input aria-label="修改心願" value={editText} onChange={e => setEditText(e.target.value)} maxLength={500} autoFocus/>
-        <button type="submit" disabled={saving || !editText.trim()}>儲存</button><button type="button" onClick={() => setEditing(null)}>取消</button>
+        <button type="submit" disabled={saving || preview || !editText.trim()}>儲存</button><button type="button" onClick={() => setEditing(null)}>取消</button>
       </form> : <>
         <div className="wish-text"><strong>{todo.text}</strong></div>
-        <button className="wish-icon" aria-label={"修改 " + todo.text} disabled={saving} onClick={() => { setEditing(todo.id); setEditText(todo.text); }}><Pencil size={16}/></button>
-        <button className="wish-icon" aria-label={"刪除 " + todo.text} disabled={saving} onClick={() => { if (window.confirm("刪除這個共同心願？")) void change({ op: "duoTodoDelete", id: todo.id }); }}><Trash2 size={16}/></button>
+        <button className="wish-icon" aria-label={"修改 " + todo.text} disabled={saving || preview} onClick={() => { setEditing(todo.id); setEditText(todo.text); }}><Pencil size={16}/></button>
+        <button className="wish-icon" aria-label={"刪除 " + todo.text} disabled={saving || preview} onClick={() => { if (window.confirm("刪除這個共同心願？")) void change({ op: "duoTodoDelete", id: todo.id }); }}><Trash2 size={16}/></button>
       </>}
     </article>;
   }
@@ -87,8 +88,8 @@ export default function SharedWishes({ data, busy, submit }: Props) {
   return <div className="wish-page">
     <section className="wish-cover"><Heart size={25} strokeWidth={1.5}/><h2>我們還想一起做的事</h2><p>一件一件，把想做的事變成共同的回憶。</p></section>
     <div className="wish-tabs" aria-label="清單分類">
-      <button aria-pressed={tab === "wishes"} onClick={() => setTab("wishes")}>旅行心願 <span>{done}/{todos.length}</span></button>
-      <button aria-pressed={tab === "prepare"} onClick={() => setTab("prepare")}>行前準備 <span>{prepared}/{data.checklist.length}</span></button>
+      {wishesVisible && <button aria-pressed={tab === "wishes"} onClick={() => setTab("wishes")}>旅行心願 <span>{done}/{todos.length}</span></button>}
+      {preparationVisible && <button aria-pressed={tab === "prepare"} onClick={() => setTab("prepare")}>行前準備 <span>{prepared}/{data.checklist.length}</span></button>}
     </div>
     {error && <p role="alert" className="wish-error">{error}</p>}
     <section className="wish-progress" aria-label="完成進度">
@@ -98,10 +99,10 @@ export default function SharedWishes({ data, busy, submit }: Props) {
     {tab === "wishes" ? <>
       <form className="wish-add" onSubmit={add}>
         <input placeholder="想一起做什麼？" aria-label="新增心願" maxLength={500} value={draft} onChange={e => setDraft(e.target.value)}/>
-        <button type="submit" disabled={saving || !draft.trim()}><Plus size={19}/> 新增</button>
+        <button type="submit" disabled={saving || preview || !draft.trim()}><Plus size={19}/> 新增</button>
       </form>
       <section className="wish-list"><h3>還想一起做</h3>{todos.filter(item => !item.done).map(row)}{!todos.some(item => !item.done) && <p className="wish-empty">還沒有待完成的旅行心願。</p>}</section>
       {done > 0 && <section className="wish-list"><h3>已經一起完成</h3>{todos.filter(item => item.done).map(row)}</section>}
-    </> : <PreparationList items={data.checklist} busy={busy} toggle={submit}/>}
+    </> : <PreparationList items={data.checklist} busy={busy || preview} toggle={submit}/>}
   </div>;
 }
