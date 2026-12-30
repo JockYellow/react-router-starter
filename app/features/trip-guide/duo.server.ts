@@ -33,7 +33,7 @@ function parseState(json: string | undefined): DeckState {
       if (saved && Number.isSafeInteger(saved.cursor) && saved.cursor >= 0 && Number.isSafeInteger(saved.cycle) && saved.cycle >= 1)
         levels[level] = { order: strings(saved.order), cursor: saved.cursor, cycle: saved.cycle };
     }
-    return { ...initialDeck(), ...s, order: strings(s.order), resolved: strings(s.resolved), removed: strings(s.removed), levels,
+    return { ...initialDeck(), ...s, order: strings(s.order), resolved: strings(s.resolved), removed: strings(s.removed), favorites: strings(s.favorites), levels,
       mode: s.mode === "activity" || s.mode === "disclosure" ? s.mode : "mixed",
       stage: [1, 2, 3].includes(s.stage ?? 0) ? s.stage! : 1,
       nextKind: s.nextKind === "activity" ? "activity" : "disclosure",
@@ -61,6 +61,7 @@ export async function loadDuo(db: D1Database, role: "owner" | "guest" = "owner")
     result.current[deck] = current ? cardFromRow(current) : null;
     result.revisions[deck] = row?.revision ?? 0;
     result.removed[deck] = items.filter(c => state.removed.includes(c.id)).map(cardFromRow);
+    if (deck === "photo" || deck === "talk") result.favorites[deck] = items.filter(c => state.favorites.includes(c.id) && !state.removed.includes(c.id)).map(cardFromRow);
     result.totals[deck] = items.length - result.removed[deck].length;
     result.progress[deck] = items.filter(c => state.resolved.includes(c.id) && !state.removed.includes(c.id)).length;
     result.finished[deck] = deckFinished(state, items.map(c => ({ ...c, subtitle: c.subtitle ?? undefined })), deck);
@@ -70,7 +71,7 @@ export async function loadDuo(db: D1Database, role: "owner" | "guest" = "owner")
   return result;
 }
 type OperationResult = { error?: string; status: number };
-export const duoOperations = ["duoDraw", "duoComplete", "duoSkip", "duoDefer", "duoRemove", "duoRestore", "duoSetStage", "duoSetMode", "duoReset", "duoTodoAdd", "duoTodoToggle", "duoTodoDelete", "duoTodoRename"] as const;
+export const duoOperations = ["duoDraw", "duoComplete", "duoSkip", "duoDefer", "duoRemove", "duoRestore", "duoSetStage", "duoSetMode", "duoFavorite", "duoReset", "duoTodoAdd", "duoTodoToggle", "duoTodoDelete", "duoTodoRename"] as const;
 const field = (form: FormData, key: string): string => typeof form.get(key) === "string" ? String(form.get(key)).trim() : "";
 const fail = (error: string, status = 400): OperationResult => ({ error, status });
 /** D1 compare-and-swap prevents simultaneous visitors from losing deck updates. */
@@ -106,7 +107,7 @@ export async function updateDuo(db: D1Database, op: string, form: FormData, role
     return fail("不支援此操作。");
   }
   const deck = field(form, "deck") as DuoDeck;
-  const actions = ["duoDraw", "duoComplete", "duoSkip", "duoDefer", "duoRemove", "duoRestore", "duoSetStage", "duoSetMode", "duoReset"];
+  const actions = ["duoDraw", "duoComplete", "duoSkip", "duoDefer", "duoRemove", "duoRestore", "duoSetStage", "duoSetMode", "duoFavorite", "duoReset"];
   if (!duoDecks.includes(deck) || !actions.includes(op)) return fail("卡牌操作無效。");
   const revisionText = field(form, "revision");
   const revision = Number(revisionText);
@@ -127,9 +128,20 @@ export async function updateDuo(db: D1Database, op: string, form: FormData, role
   if (!row || row.revision !== revision) return fail("卡牌已由另一位旅人更新，請重新整理。", 409);
   const state = parseState(row.state_json);
   if (op === "duoReset") {
-    const reset = { ...initialDeck(), removed: [...state.removed] };
+    const reset = { ...initialDeck(), removed: [...state.removed], favorites: [...state.favorites] };
     const updated = await db.prepare("UPDATE trip_guide_duo_decks SET state_json=?,revision=revision+1 WHERE deck=? AND revision=?")
       .bind(JSON.stringify(reset), deck, revision).run();
+    return updated.meta.changes ? { status: 200 } : fail("卡牌狀態剛被更新，請重新整理。", 409);
+  }
+  if (op === "duoFavorite") {
+    const value = field(form, "value");
+    if ((deck !== "photo" && deck !== "talk") || !["0", "1"].includes(value) ||
+      !cards.some(card => card.id === id) || state.removed.includes(id)) return fail("收藏操作無效。");
+    const favorites = value === "1"
+      ? [...new Set([...state.favorites, id])]
+      : state.favorites.filter(saved => saved !== id);
+    const updated = await db.prepare("UPDATE trip_guide_duo_decks SET state_json=?,revision=revision+1 WHERE deck=? AND revision=?")
+      .bind(JSON.stringify({ ...state, favorites }), deck, revision).run();
     return updated.meta.changes ? { status: 200 } : fail("卡牌狀態剛被更新，請重新整理。", 409);
   }
   if (op === "duoRestore" && !state.removed.includes(id)) return fail("找不到已移除的卡牌。", 404);

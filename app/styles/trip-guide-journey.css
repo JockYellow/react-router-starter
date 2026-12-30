@@ -2,8 +2,8 @@
   position: relative;
   margin-top: 6px;
   padding: 8px 10px;
-  background: #eef1e6;
-  border-color: #d5ddcf;
+  background: #e4d9c8;
+  border-color: #d0c1ae;
 }
 .tv2-journey-status {
   display: flex;
@@ -29,7 +29,7 @@
 }
 .tv2-journey-message > small {
   font-size: 12px;
-  color: #496353;
+  color: #856047;
 }
 .tv2 .tv2-journey-toggle {
   flex: 0 0 auto;
@@ -58,9 +58,9 @@
   width: 100%;
   margin-top: 6px;
   padding: 7px 8px;
-  background: #fff5de;
-  color: #795225;
-  border: 1px solid #ebd8ad;
+  background: #eee1c5;
+  color: #6c4d35;
+  border: 1px solid #d8bc8e;
   border-radius: 9px;
 }
 .tv2-journey-reminder > span:first-child {
@@ -69,7 +69,7 @@
 }
 .tv2-journey-reminder small {
   font-size: 11px;
-  color: #795225;
+  color: #6c4d35;
 }
 .tv2-journey-countdown {
   flex-shrink: 0;
@@ -80,7 +80,7 @@
   font-weight: 600;
 }
 .tv2-journey-details {
-  border-top: 1px solid #d5ddcf;
+  border-top: 1px solid #d0c1ae;
   margin-top: 6px;
   padding-top: 4px;
   max-height: 34dvh;

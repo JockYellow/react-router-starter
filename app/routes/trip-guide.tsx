@@ -13,16 +13,32 @@ import DuoCompass from "../features/trip-guide/DuoCompass";
 import SharedWishes from "../features/trip-guide/SharedWishes";
 import "../styles/trip-guide.css";
 import "../styles/trip-guide-v3.css";
+import "../styles/trip-guide-tea.css";
 export function loader(args:LoaderFunctionArgs):Promise<Response>{return loadGuide(args);}
 export function action(args:ActionFunctionArgs):Promise<Response>{return updateGuide(args);}
 export function headers():HeadersInit{return {"Cache-Control":"private, no-store","X-Robots-Tag":"noindex, nofollow, noarchive","Referrer-Policy":"no-referrer"};}
-export function meta(){return [{title:"冬日小旅行｜旅行手冊"},{name:"robots",content:"noindex,nofollow"}];}
+export function meta(){return [{title:"茶間有你｜新竹冬日漫遊"},{name:"robots",content:"noindex,nofollow"}];}
 type Tab="map"|"plan"|"saved"|"cards";
 type HomeTab="journey"|"compass"|"wishes";
 const titles=["","舊城初見","山城漫遊","悠閒收尾"];
 const tabLabels:Record<Tab,string>={map:"景點探索",plan:"行程管理",saved:"收藏景點",cards:"卡片管理"};
 const TabIcons={map:Compass,plan:CalendarDays,saved:Heart,cards:Layers};
-const homeTabs=[{id:"journey",label:"旅程",icon:Map},{id:"compass",label:"羅盤",icon:Compass},{id:"wishes",label:"心願",icon:Heart}] as const;
+const homeTabs = [
+ { id: "journey", label: "漫遊" },
+ { id: "compass", label: "品茗" },
+ { id: "wishes", label: "心願" },
+] as const;
+function TeaNavIcon({ tab }: { tab: HomeTab }) {
+ return <svg width="28" height="28" viewBox="0 0 32 32" fill="none" stroke="currentColor" strokeWidth="1.45" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+  {tab === "journey" ? <>
+   <path d="M5 28V14a11 11 0 0 1 22 0v14M9 28V14a7 7 0 0 1 14 0v14M3 28h26M16 7v21M9 17h14M9 22h14M5 14h22"/>
+  </> : tab === "compass" ? <>
+   <ellipse cx="16" cy="17" rx="12.5" ry="10.5"/><circle cx="16" cy="14" r="8"/><circle cx="16" cy="14" r="5"/><path d="M16 12c-3 0-3 4 0 4s3-4 0-4M6 24c3 3 17 3 20 0"/>
+  </> : <>
+   <path d="M7 4h13l5 5v19H7zM20 4v6h5M11 14h10M11 18h7M11 22h5"/><rect x="19" y="21" width="8" height="7" rx="1" fill="var(--tea-paper,#EAE5DA)"/><path d="m21 24 1.5 1.5 2.5-3"/>
+  </>}
+ </svg>;
+}
 const categories=["全部","景點","餐廳","交通"];
 function categoryMatch(p:Place,category:string):boolean{
  if(category==="全部")return true;
@@ -101,10 +117,10 @@ export default function TripGuide(){
  if(!manage)return <div className="trip-v3-shell">
   <div hidden={homeTab!=="journey"}><TripGuideV2 data={data} busy={busy} submit={submit} onManage={openManagement}/></div>
   {homeTab!=="journey"&&<main className="tv2 trip-v3-page">
-   <header className="trip-v3-page-head"><div><small>新竹冬日小旅行</small><h1>{homeTab==="compass"?"旅途羅盤":"共同心願"}</h1></div><button onClick={openManagement} aria-label="設定"><Settings2 size={21}/></button></header>
+   <header className="trip-v3-page-head"><div><small>茶間有你 · 新竹冬日漫遊</small><h1>{homeTab==="compass"?"品茗":"心願"}</h1></div><button onClick={openManagement} aria-label="設定"><Settings2 size={21}/></button></header>
    {homeTab==="compass"?<DuoCompass duo={data.duo} role={data.role}/>:<SharedWishes data={data} busy={busy} submit={submit}/>}
   </main>}
-  <nav className="trip-v3-nav" aria-label="旅行導覽">{homeTabs.map(item=><button key={item.id} aria-current={homeTab===item.id?"page":undefined} className={item.id==="compass"?"trip-v3-nav-compass":""} onClick={()=>selectHome(item.id)}><span><item.icon size={item.id==="compass"?25:22} strokeWidth={1.8}/></span><strong>{item.label}</strong></button>)}</nav>
+  <nav className="trip-v3-nav" aria-label="旅行導覽">{homeTabs.map(item=><button key={item.id} aria-current={homeTab===item.id?"page":undefined} className={item.id==="compass"?"trip-v3-nav-compass":""} onClick={()=>selectHome(item.id)}><span><TeaNavIcon tab={item.id}/></span><strong>{item.label}</strong></button>)}</nav>
   {fetcher.data?.error&&<div role="alert" className="tv2-error">儲存失敗：{fetcher.data.error} {lastAction&&<button disabled={busy} onClick={()=>submit(lastAction)}>重試</button>}</div>}
  </div>;
  const places=data.places.filter(p=>p.status!=="排除");

@@ -315,3 +315,36 @@ test("flirt mode changes preserve unfinished cards and respect one-shot question
     assert.equal((await updateDuo(db,"duoSetMode",form({deck:"flirt",mode:"bad",revision:"0"}))).status,400);
   } finally { sqlite.close(); }
 });
+
+test("shared favorites survive completing and resetting a deck, and removal clears them", async () => {
+  const { sqlite, db } = database();
+  try {
+    sqlite.prepare("INSERT INTO trip_guide_duo_cards(id,deck,kind,sort_order,title,text) VALUES ('p1','photo','photo',1,'test','test')").run();
+    // A pre-existing deck JSON contains no favorites property.
+    const legacy = initialDeck() as Partial<ReturnType<typeof initialDeck>>;
+    delete legacy.favorites;
+    sqlite.prepare("INSERT INTO trip_guide_duo_decks(deck,state_json,revision) VALUES ('photo',?,0)").run(JSON.stringify(legacy));
+    const act = async (op: string, payload: Record<string, string> = {}, role: "owner" | "guest" = "owner") => {
+      const before = await loadDuo(db, role);
+      return updateDuo(db, op, form({ deck: "photo", revision: String(before.revisions.photo), ...payload }), role);
+    };
+    assert.deepEqual((await loadDuo(db)).favorites.photo, []);
+    assert.equal((await act("duoDraw")).status, 200);
+    const original = await loadDuo(db);
+    assert.equal((await act("duoFavorite", { id: "p1", value: "1" }, "guest")).status, 200);
+    const saved = await loadDuo(db);
+    assert.equal(saved.current.photo?.id, original.current.photo?.id);
+    assert.equal(saved.progress.photo, original.progress.photo);
+    assert.equal(saved.favorites.photo[0].id, "p1");
+    assert.equal((await act("duoFavorite", { id: "p1", value: "0", revision: String(original.revisions.photo) })).status, 409);
+    assert.equal((await act("duoComplete", { id: "p1" })).status, 200);
+    assert.equal((await loadDuo(db, "guest")).favorites.photo[0].id, "p1");
+    assert.equal((await act("duoReset")).status, 200);
+    assert.equal((await loadDuo(db)).favorites.photo[0].id, "p1");
+    assert.equal((await act("duoDraw")).status, 200);
+    assert.equal((await act("duoRemove", { id: "p1" })).status, 200);
+    assert.deepEqual((await loadDuo(db)).favorites.photo, []);
+    assert.equal((await act("duoFavorite", { id: "p1", value: "1" })).status, 400);
+    assert.equal((await act("duoFavorite", { deck: "flirt", id: "p1", value: "1" }, "guest")).status, 403);
+  } finally { sqlite.close(); }
+});

@@ -1,92 +1,118 @@
 import { useEffect, useId, useRef, useState, type PointerEvent } from "react";
-import { ArrowLeft, Camera, Check, ChevronRight, Heart, ListChecks, MessageCircle, Moon, RotateCcw, Trash2, X } from "lucide-react";
+import { ArrowLeft, Bookmark, Camera, Check, ChevronRight, Heart, ListChecks, MessageCircle, Moon, RotateCcw, Trash2, X } from "lucide-react";
 import DuoPhotoArt from "./DuoPhotoArt";
-import { DuoMoonArt } from "./DuoMoonArt";
+import DuoCardFace, { CardBack } from "./DuoCardFace";
 import type { DuoDeck, DuoState } from "./duo-types";
 import "../../styles/duo-compass.css";
 
 type Props = { duo?: DuoState; role: "owner" | "guest" };
 const decks = [
-  { id: "photo", label: "拾光", icon: Camera, color: "#cbdce1" },
-  { id: "talk", label: "心語", icon: MessageCircle, color: "#c5d3ba" },
-  { id: "flirt", label: "悸動", icon: Heart, color: "#e2b7a4" },
-  { id: "intimacy", label: "月夜", icon: Moon, color: "#dfbec4" },
+  { id: "photo", label: "拾光", roast: "初焙", icon: Camera, color: "#EAE5DA" },
+  { id: "talk", label: "心語", roast: "輕焙", icon: MessageCircle, color: "#C39144" },
+  { id: "flirt", label: "悸動", roast: "中焙", icon: Heart, color: "#856047" },
+  { id: "intimacy", label: "月夜", roast: "深焙", icon: Moon, color: "#873F36" },
 ] as const;
-const kinds = { photo: "照片", video: "影片", talk: "對話", disclosure: "心情分享", activity: "一起做", intimacy: "親密探索" };
 const modes = [["mixed", "混翻"], ["disclosure", "只聊天"], ["activity", "只互動"]] as const;
 const endpoint = "/api/trip-guide/duo";
 
 function polar(angle: number, radius: number) {
   const rad = angle * Math.PI / 180;
-  return [160 + Math.sin(rad) * radius, 160 - Math.cos(rad) * radius];
+  return [180 + Math.sin(rad) * radius, 180 - Math.cos(rad) * radius];
 }
 function CompassRose({ select, busy, count }: { select: (deck: DuoDeck) => void; busy: boolean; count: number }) {
   const [angle, setAngle] = useState(0);
+  const [turning, setTurning] = useState(false);
+  const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  useEffect(() => () => { if (timer.current) clearTimeout(timer.current); }, []);
   const dragging = useRef(false);
   const id = useId().replace(/:/g, "");
   const visible = decks.slice(0, count);
   const sector = 360 / count;
   function position(e: PointerEvent<SVGSVGElement>) {
     const box = e.currentTarget.getBoundingClientRect();
-    const x = (e.clientX - box.left) * 320 / box.width - 160;
-    const y = (e.clientY - box.top) * 320 / box.height - 160;
+    const x = (e.clientX - box.left) * 360 / box.width - 180;
+    const y = (e.clientY - box.top) * 360 / box.height - 180;
     return { distance: Math.hypot(x, y), angle: (Math.atan2(x, -y) * 180 / Math.PI + 360) % 360 };
   }
-  return <svg className="duo-rose" viewBox="0 0 320 320" aria-label="選擇卡組的指南針"
-    onPointerDown={e => {
-      if (busy) return;
-      dragging.current = true;
-      e.currentTarget.setPointerCapture(e.pointerId);
-      const p = position(e);
-      if (p.distance > 15) setAngle(p.angle);
-    }}
-    onPointerMove={e => { if (dragging.current) { const p = position(e); if (p.distance > 15) setAngle(p.angle); } }}
-    onPointerUp={e => {
-      if (!dragging.current) return;
-      dragging.current = false;
-      const p = position(e);
-      if (p.distance > 15 && p.distance <= 160) select(visible[Math.round(p.angle / sector) % count].id);
-    }}
-    onPointerCancel={() => { dragging.current = false; }}>
-    <defs>
-      <linearGradient id={id + "rim"} x1="0" y1="0" x2="1" y2="1">
-        <stop offset="0" stopColor="#f2dfb3"/><stop offset=".45" stopColor="#9b7545"/><stop offset=".72" stopColor="#dfc591"/><stop offset="1" stopColor="#795732"/>
-      </linearGradient>
-      <radialGradient id={id + "face"}>
-        <stop offset="0" stopColor="#fff8e4" stopOpacity=".32"/><stop offset="1" stopColor="#715534" stopOpacity=".12"/>
-      </radialGradient>
-    </defs>
-    <circle cx="160" cy="160" r="157" fill={"url(#" + id + "rim)"} stroke="#685334" strokeWidth="2"/>
-    <circle cx="160" cy="160" r="151" fill="#f5e9cd" stroke="#826b47" strokeWidth="2"/>
-    {Array.from({ length: 72 }, (_, i) => <line key={i} x1="160" y1="12" x2="160" y2={i % 3 === 0 ? 21 : 16}
-      transform={"rotate(" + i * 5 + " 160 160)"} stroke="#826b47" strokeWidth={i % 3 === 0 ? 1.6 : .8}/>)}
-    {visible.map((d, i) => {
-      const [x1, y1] = polar(i * sector - sector / 2, 133);
-      const [x2, y2] = polar(i * sector + sector / 2, 133);
-      const [tx, ty] = polar(i * sector, count === 2 ? 88 : 99);
-      return <g key={d.id} role="button" tabIndex={busy ? -1 : 0} aria-label={d.label} aria-disabled={busy}
-      onKeyDown={e => { if (!busy && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); select(d.id); } }}
-      onClick={e => { if (!busy && e.detail === 0) select(d.id); }}>
-      <path d={"M160 160 L" + x1 + " " + y1 + " A133 133 0 0 1 " + x2 + " " + y2 + " Z"} fill={d.color} stroke="#8c7555" strokeWidth="1.4"/>
-      <g transform={"translate(" + tx + " " + ty + ")"} pointerEvents="none">
-        <d.icon x="-13" y="-22" width="26" height="26" color="#594632" strokeWidth={1.6}/>
-        <text y="20" textAnchor="middle" fontSize="17" fontWeight="700" fill="#473b2d">{d.label}</text>
+  function turn(a: number) {
+    setAngle(old => old + ((a - old % 360 + 540) % 360) - 180);
+  }
+  function choose(n: number) {
+    if (busy || turning) return;
+    turn(n * sector);
+    setTurning(true);
+    timer.current = setTimeout(() => { setTurning(false); select(visible[n].id); }, 330);
+  }
+  return <div className="duo-tray-wrap">
+    <svg className="duo-rose" viewBox="0 0 360 360" aria-label="茶盤，點選茶杯或拖動茶壺指向卡組"
+      onPointerDown={e => {
+        if (busy || turning) return;
+        dragging.current = true;
+        e.currentTarget.setPointerCapture(e.pointerId);
+        const p = position(e);
+        if (p.distance > 20) turn(p.angle);
+      }}
+      onPointerMove={e => { if (dragging.current) { const p = position(e); if (p.distance > 20) turn(p.angle); } }}
+      onPointerUp={e => {
+        if (!dragging.current) return;
+        dragging.current = false;
+        const p = position(e);
+        if (p.distance > 20 && p.distance <= 180) {
+          const n = Math.round(p.angle / sector) % count;
+          choose(n);
+        }
+      }}
+      onPointerCancel={() => { dragging.current = false; }}>
+      <defs>
+        <radialGradient id={id+"wood"} cx=".35" cy=".25" r=".85">
+          <stop stopColor="#d4ac81"/><stop offset=".65" stopColor="#9c704e"/><stop offset="1" stopColor="#68452e"/>
+        </radialGradient>
+        <pattern id={id+"grain"} width="43" height="21" patternUnits="userSpaceOnUse" patternTransform="rotate(-16)">
+          <path d="M-6 3 Q9 0 24 4 T49 3 M-8 12 Q12 8 29 13 T49 12 M1 18 Q14 15 31 18" fill="none" stroke="#5d3925" strokeOpacity=".22" strokeWidth="1"/>
+        </pattern>
+        <radialGradient id={id+"tea"}><stop stopColor="#c79552"/><stop offset="1" stopColor="#8b5530"/></radialGradient>
+      </defs>
+      <circle cx="180" cy="180" r="177" fill={"url(#"+id+"wood)"} stroke="#65442d" strokeWidth="2"/>
+      <circle cx="180" cy="180" r="171" fill={"url(#"+id+"grain)"} stroke="#e3bc8e" strokeWidth="1.5"/>
+      <circle cx="180" cy="180" r="158" fill="#ead4af" fillOpacity=".34" stroke="#63452e" strokeWidth="2"/>
+      <circle cx="180" cy="180" r="153" fill="none" stroke="#e9cda4" strokeWidth="1"/>
+      {visible.map((d, i) => {
+        const [x1,y1] = polar(i*sector-sector/2, 150), [x2,y2] = polar(i*sector+sector/2, 150);
+        const [x,y] = polar(i*sector, 105);
+        return <g key={d.id} role="button" tabIndex={busy ? -1 : 0} aria-label={d.label} aria-disabled={busy}
+          onKeyDown={e => { if (!busy && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); choose(i); } }}
+          onClick={e => { if (!busy && e.detail === 0) choose(i); }}>
+          <path d={`M180 180 L${x1} ${y1} A150 150 0 0 1 ${x2} ${y2} Z`} fill={d.color} fillOpacity=".55" stroke="#765338" strokeOpacity=".55"/>
+          <g transform={`translate(${x} ${y-9})`} pointerEvents="none">
+            <ellipse cy="4" rx="25" ry="21" fill="#795739" opacity=".35"/>
+            <ellipse rx="25" ry="21" fill="#f0e2c8" stroke="#806347" strokeWidth="1.5"/>
+            <ellipse rx="19" ry="16" fill="#e5d0ac" stroke="#ad8d65"/>
+            <circle cy="-1" r="13" fill={"url(#"+id+"tea)"} stroke="#fff1d4" strokeWidth="2.5"/>
+            <path d="M-8 -5 Q-3 -12 5 -8" stroke="#efd5a2" strokeWidth="1.5" fill="none" strokeLinecap="round"/>
+            <text y="35" textAnchor="middle" fontSize="17" fontWeight="700" fill="#35281e">{d.label}</text>
+            <text y="49" textAnchor="middle" fontSize="10" fill="#493321">{d.roast}</text>
+          </g>
+        </g>;
+      })}
+      <g className="duo-pot" style={{ transform: `rotate(${angle}deg)` }} pointerEvents="none">
+        <circle cx="180" cy="180" r="40" fill="#563822" opacity=".3" transform="translate(2 4)"/>
+        <path d="M165 153 Q163 141 176 130 L180 115 Q183 112 186 117 L188 132 Q201 143 196 155Z" fill="#e2c7a0" stroke="#6f5139" strokeWidth="2"/>
+        <path d="M145 166 C122 158 121 191 144 193" fill="none" stroke="#705238" strokeWidth="9"/>
+        <path d="M145 166 C122 158 121 191 144 193" fill="none" stroke="#d8b58a" strokeWidth="5"/>
+        <circle cx="180" cy="180" r="36" fill="#e8cfaa" stroke="#705238" strokeWidth="2"/>
+        <circle cx="180" cy="180" r="25" fill="#d7b78d" stroke="#9b7753" strokeWidth="1.5"/>
+        <circle cx="180" cy="180" r="20" fill="#ebd7b5" stroke="#af8d64"/>
+        <circle cx="180" cy="180" r="7" fill="#8d6746" stroke="#62442c"/>
+        <circle cx="178" cy="178" r="2.5" fill="#d8b78b"/>
       </g>
-    </g>})}
-    <circle cx="160" cy="160" r="132" fill={"url(#" + id + "face)"} stroke="#9a805a" strokeWidth=".8" pointerEvents="none"/>
-    <circle cx="160" cy="160" r="137" fill="none" stroke="#aa9065" strokeWidth="1" pointerEvents="none"/>
-    <circle cx="160" cy="160" r="28" fill="#edddbc" stroke="#8c7555" strokeWidth="2" pointerEvents="none"/>
-    <g transform={"rotate(" + angle + " 160 160)"} pointerEvents="none">
-      <path d="M160 119 L171 160 L160 201 L149 160Z" fill="#e5d5b3" stroke="#65513c" strokeWidth="1.5"/>
-      <path d="M160 119 L171 160 L160 166 L149 160Z" fill="#a75f43"/>
-      <circle cx="160" cy="160" r="4" fill="#665239"/>
-    </g>
-  </svg>;
+    </svg>
+    <button className="duo-random" disabled={busy || turning} onClick={() => choose(Math.floor(Math.random()*visible.length))}>隨機選一組</button>
+  </div>;
 }
 
 export default function DuoCompass({ duo: initial, role }: Props) {
   const [duo, setDuo] = useState(initial);
-  const [panel, setPanel] = useState<"card" | "removed" | null>(null);
+  const [panel, setPanel] = useState<"card" | "removed" | "favorites" | null>(null);
   const [sectorCount, setSectorCount] = useState(2);
   const [settings, setSettings] = useState(false);
   const [deck, setDeck] = useState<DuoDeck>("photo");
@@ -94,12 +120,18 @@ export default function DuoCompass({ duo: initial, role }: Props) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [undo, setUndo] = useState<{ deck: DuoDeck; id: string; title: string } | null>(null);
-  const swipe = useRef<{ x: number; y: number } | null>(null);
+  const swipe = useRef<{ x: number; y: number; vertical: boolean; axis?: "x" | "y" } | null>(null);
+  const [offset, setOffset] = useState({ x: 0, y: 0 });
+  const [zoom, setZoom] = useState<import("./duo-types").DuoCard | null>(null);
+  const zoomDialog = useRef<HTMLDialogElement>(null);
+  const [savedId, setSavedId] = useState<string | null>(null);
   const dialog = useRef<HTMLDialogElement>(null);
   const pending = useRef(false);
   const generation = useRef(0);
   const current = duo?.current[deck] ?? null;
-  const depths = current?.depths ?? [];
+  const favorites = (duo as (DuoState & { favorites?: Record<DuoDeck, import("./duo-types").DuoCard[]> }) | undefined)?.favorites?.[deck] ?? [];
+  const favorite = !!current && favorites.some(c => c.id === current.id);
+  const saved = favorites.find(c => c.id === savedId);
   useEffect(() => { setSectorCount(2); setSettings(false); setPanel(null); setDeck("photo"); setUndo(null); }, [role]);
   useEffect(() => {
     const el = dialog.current;
@@ -107,7 +139,13 @@ export default function DuoCompass({ duo: initial, role }: Props) {
     if (!el.open) el.showModal();
     return () => { if (el.open) el.close(); };
   }, [!!panel]);
-  useEffect(() => setStep(0), [deck, current?.id]);
+  useEffect(() => { setStep(0); setOffset({ x: 0, y: 0 }); swipe.current = null; }, [deck, current?.id]);
+  useEffect(() => {
+    const el = zoomDialog.current;
+    if (!zoom || !el) return;
+    if (!el.open) el.showModal();
+    return () => { if (el.open) el.close(); };
+  }, [zoom]);
   useEffect(() => {
     if (!undo) return;
     const timer = window.setTimeout(() => setUndo(null), 9000);
@@ -163,6 +201,12 @@ export default function DuoCompass({ duo: initial, role }: Props) {
       if (ok && undo?.id === id) setUndo(null);
     });
   }
+  function toggleFavorite(id: string, value: boolean) {
+    if (!duo) return;
+    void send({ op: "duoFavorite", deck, id, value: value ? "1" : "0", revision: String(duo.revisions[deck]) }).then(ok => {
+      if (ok && !value && savedId === id) { setSavedId(null); setStep(0); }
+    });
+  }
   function stage(level: number) {
     if (duo) void send({ op: "duoSetStage", deck: "flirt", stage: String(level), revision: String(duo.revisions.flirt) });
   }
@@ -187,8 +231,9 @@ export default function DuoCompass({ duo: initial, role }: Props) {
     {panel && <dialog className={"duo-dialog " + (panel === "card" ? "duo-card-dialog" : "")} ref={dialog}
       onCancel={() => setPanel(null)} aria-labelledby="duo-title">
       <header className="duo-dialog-head">
-        {panel === "removed" && <button aria-label="返回卡片" onClick={() => { setPanel("card"); setError(""); }}><ArrowLeft size={20}/></button>}
-        <h2 id="duo-title">{panel === "removed" ? "已除去 · " + selected.label : selected.label}</h2>
+        {(panel === "removed" || panel === "favorites") && <button aria-label="返回卡片" onClick={() => { setPanel("card"); setError(""); }}><ArrowLeft size={20}/></button>}
+        <h2 id="duo-title">{panel === "removed" ? "已除去 · " + selected.label : panel === "favorites" ? "收藏 · " + selected.label : selected.label}</h2>
+        {panel === "card" && (deck === "photo" || deck === "talk") && <button aria-label="查看收藏" onClick={() => { setPanel("favorites"); setSavedId(null); setStep(0); setError(""); }}><Bookmark size={20}/></button>}
         {panel === "card" && <button aria-label="查看已除去卡片" onClick={() => setPanel("removed")}><ListChecks size={20}/></button>}
         <button onClick={() => { setPanel(null); setError(""); }} aria-label="關閉"><X size={22}/></button>
       </header>
@@ -199,6 +244,20 @@ export default function DuoCompass({ duo: initial, role }: Props) {
         </li>)}</ul>
         {!duo.removed[deck].length && <p>沒有已除去的卡片。</p>}
         <button onClick={() => setPanel("card")}>返回卡片</button>
+      </> : panel === "favorites" ? <>
+        {saved ? <>
+          <DuoCardFace key={saved.id} card={saved} step={step} setStep={setStep} onZoom={() => setZoom(saved)} />
+          <div className="duo-saved-actions">
+            <button onClick={() => { setSavedId(null); setStep(0); }}>返回收藏</button>
+            <button disabled={busy} onClick={() => toggleFavorite(saved.id, false)}>移除收藏</button>
+          </div>
+        </> : <>
+          <ul className="duo-todos">{favorites.map(c => <li className="duo-todo-row" key={c.id}>
+            <button className="duo-saved-title" onClick={() => { setSavedId(c.id); setStep(0); }}>{c.title} <ChevronRight size={16}/></button>
+            <button disabled={busy} onClick={() => toggleFavorite(c.id, false)}>移除</button>
+          </li>)}</ul>
+          {!favorites.length && <p>這組還沒有收藏的卡片。</p>}
+        </>}
       </> : <>
         {deck === "flirt" && <div className="duo-stages">
           <nav className="duo-mode-tabs" aria-label="悸動抽選模式">
@@ -209,45 +268,52 @@ export default function DuoCompass({ duo: initial, role }: Props) {
           </nav>
           {duo.flirtMode !== "disclosure" && <div className="duo-stage-line">
           <nav className="duo-stage-tabs" aria-label="悸動階段">
-            {[1, 2, 3].map(n => <button key={n} disabled={busy} aria-pressed={duo.stage === n} onClick={() => { if (duo.stage !== n) stage(n); }}>{["暖身", "升溫", "進階"][n-1]}</button>)}
+            {[1, 2, 3].map(n => <button key={n} disabled={busy} aria-pressed={duo.stage === n} onClick={() => { if (duo.stage !== n) stage(n); }}>{["初溫", "升溫", "深焙"][n-1]}</button>)}
           </nav>
           {duo.stage < 3 && <button disabled={busy} onClick={() => stage(duo.stage + 1)}>下一階段 <ChevronRight size={16}/></button>}
           </div>}
         </div>}
-        {current ? <div key={current.id} className={"duo-card duo-card-" + deck}
+        {current ? <div className="duo-card-motion" key={current.id}
+          style={{ transform: `translate(${offset.x}px, ${offset.y}px) rotate(${offset.x/22}deg)`, transition: offset.x || offset.y ? "none" : undefined }}
           onPointerDown={e => {
-            if (e.pointerType === "touch" && !(e.target as Element).closest("button,a,input")) swipe.current = { x: e.clientX, y: e.clientY };
+            if (busy || (e.target as Element).closest("button,a,input")) return;
+            const vertical = !!(e.target as Element).closest(".duo-swipe-handle");
+            swipe.current = { x: e.clientX, y: e.clientY, vertical };
+            e.currentTarget.setPointerCapture(e.pointerId);
+          }}
+          onPointerMove={e => {
+            const start = swipe.current;
+            if (!start) return;
+            const dx = e.clientX-start.x, dy = e.clientY-start.y;
+            if (!start.axis && Math.max(Math.abs(dx),Math.abs(dy)) > 8) {
+              start.axis = start.vertical && Math.abs(dy) > Math.abs(dx) ? "y" : "x";
+            }
+            if (start.axis === "x") setOffset({ x: dx, y: 0 });
+            if (start.axis === "y") setOffset({ x: 0, y: Math.min(0,dy) });
           }}
           onPointerUp={e => {
             const start = swipe.current;
             swipe.current = null;
-            if (start && Math.abs(e.clientX - start.x) > 65 && Math.abs(e.clientY - start.y) < 45 && !busy) cardAction("duoDefer");
+            setOffset({ x: 0, y: 0 });
+            if (!start || busy) return;
+            const dx = e.clientX-start.x, dy = e.clientY-start.y;
+            if (start.axis === "y" && dy < -65) cardAction("duoComplete");
+            else if (start.axis === "x" && Math.abs(dx) > 65) cardAction("duoDefer");
           }}
-          onPointerCancel={() => { swipe.current = null; }}>
-          <div className="duo-card-top"><span>{kinds[current.kind]}</span><span>{duo.progress[deck]} / {duo.totals[deck]}</span></div>
-          <div className="duo-card-art">
-            {deck === "photo" ? <DuoPhotoArt id={current.id} video={current.kind === "video"}/> :
-              deck === "intimacy" ? <DuoMoonArt card={current}/> : <selected.icon size={38} aria-hidden="true"/>}
+          onPointerCancel={() => { swipe.current = null; setOffset({ x: 0, y: 0 }); }}>
+          <div className="duo-swipe-handle">拖曳此處向上完成 · 左右換一張</div>
+          <div className="duo-flip">
+            <div className="duo-flip-back"><CardBack deck={deck} kind={current.kind}/></div>
+            <DuoCardFace card={current} step={step} setStep={setStep} stage={duo.stage}
+              progress={duo.progress[deck]} total={duo.totals[deck]} onZoom={() => setZoom(current)}/>
           </div>
-          <h3>{current.title}</h3>
-          {deck === "intimacy" ? <>
-            {current.quote && <blockquote>{current.quote}</blockquote>}
-            <div className="duo-moon-description">{current.subtitle && <strong>{current.subtitle}</strong>}<p>{current.text}</p></div>
-          </> : <>
-            {current.subtitle && deck !== "flirt" && <small>{current.subtitle}</small>}
-            {!depths.length && <p>{current.text}</p>}
-          </>}
-          {depths.length > 0 && <div className="duo-depth">
-            <div className="duo-steps">{depths.map((_, i) => <span key={i} className={i <= step ? "duo-step-on" : ""}>{i+1}</span>)}</div>
-            {depths.slice(0, step + 1).map((question, i) => <p key={i}><small>第 {i + 1} 階段</small>{question}</p>)}
-            {step < depths.length-1 && <button onClick={() => setStep(step+1)}>下一階段 <ChevronRight size={16}/></button>}
-            {step > 0 && <button onClick={() => setStep(step-1)}><RotateCcw size={15}/> 上一階段</button>}
-          </div>}
         </div> : <div className="duo-empty">
           <p>{duo.finished[deck] ? (deck !== "flirt" ? "這組卡片已完成。" : duo.flirtMode === "disclosure" ? "問題都聊完了，可以切換到只互動。" : "這個階段沒有可抽的卡片，試試其他階段。") : busy ? "翻牌中…" : "準備好就翻牌。"}</p>
           {!duo.finished[deck] && <button className="duo-primary" disabled={busy} onClick={() => void send({ op: "duoDraw", deck, revision: String(duo.revisions[deck]) })}>翻開卡片</button>}
         </div>}
         <footer className="duo-card-footer">
+          {(deck === "photo" || deck === "talk") && <button disabled={busy || !current} aria-pressed={favorite}
+            onClick={() => current && toggleFavorite(current.id, !favorite)}><Bookmark size={17}/> {deck === "photo" ? "等等拍" : "值得再聊"}</button>}
           <button disabled={busy || !current} onClick={() => cardAction("duoRemove")}><Trash2 size={17}/> 除去</button>
           <button disabled={busy || !current} onClick={() => cardAction("duoDefer")}><RotateCcw size={17}/> 換一張</button>
           <button className="duo-primary" disabled={busy || !current} onClick={() => cardAction("duoComplete")}><Check size={17}/> 完成</button>
@@ -257,6 +323,10 @@ export default function DuoCompass({ duo: initial, role }: Props) {
       {undo && <div className="duo-undo" role="status"><span>已除去「{undo.title}」</span>
         <button disabled={busy} onClick={() => restore(undo.deck, undo.id)}>復原</button>
         <button aria-label="關閉復原提示" onClick={() => setUndo(null)}><X size={16}/></button></div>}
+    </dialog>}
+    {zoom && <dialog className="duo-zoom" ref={zoomDialog} aria-label="照片插圖放大" onCancel={() => setZoom(null)}>
+      <button aria-label="關閉放大" onClick={() => setZoom(null)}><X size={22}/></button>
+      <DuoPhotoArt id={zoom.id} video={zoom.kind === "video"}/>
     </dialog>}
   </section>;
 }

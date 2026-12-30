@@ -1,12 +1,12 @@
 import type { ReactNode } from "react";
 import type { DuoCard } from "./duo-types";
 
-const ink = "#79344a";
-const gold = "#b57b37";
-const ivory = "#fff9eb";
-const blush = "#f3c6bf";
-const rose = "#cc7881";
-const honey = "#f4d192";
+const ink = "#873F36";
+const gold = "#C39144";
+const ivory = "#EAE5DA";
+const blush = "#dfb6a7";
+const rose = "#b77564";
+const honey = "#dfbd81";
 
 function Star({ x = 0, y = 0, r = 8 }: { x?: number; y?: number; r?: number }) {
   return <path transform={`translate(${x} ${y}) scale(${r / 10})`} fill={honey} stroke={gold}
@@ -207,7 +207,7 @@ export function DuoMoonArt({ card }: { card: DuoCard }) {
   return <svg className="duo-moon-art" viewBox="0 0 232 132" role="img"
     aria-label={card.title + "・" + description} style={{width:"100%", maxWidth:320, height:"auto"}}>
     <g transform="translate(116 66)" fill="none" strokeLinecap="round" strokeLinejoin="round">
-      <ellipse rx="94" ry="58" fill={ivory} stroke="#dcb496" strokeWidth=".8"/>
+      <ellipse rx="94" ry="58" fill={ivory} stroke="#d1b18d" strokeWidth=".8"/>
       <ellipse rx="89" ry="54" stroke={gold} strokeWidth=".9" strokeDasharray=".5 4"/>
       <Pair>
         <Star x={-94} r={9}/><Star x={-71} y={-22} r={4}/>

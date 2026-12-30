@@ -37,34 +37,34 @@ function drawFigure(person: Figure, color: string, index: number) {
   const shoulderY = y + 11;
   const shoulderX = x + (hx - x) * .23;
   const shoulders: [Point,Point] = [[shoulderX-6,shoulderY],[shoulderX+6,shoulderY]];
-  const clothing = index ? "#ead1be" : "#dce7d8";
+  const clothing = index ? "#ddc5b4" : "#d6c8b8";
   return <g stroke={color} strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.5">
     {feet.map(([fx,fy], i) => {
       const kx = (hx+fx)/2, ky = (hy+fy)/2+1;
       return <g key={i}>
-        <path d={`M${hx+(i?3:-3)} ${hy-1} L${kx} ${ky} L${fx} ${fy-2}`} strokeWidth="7" stroke="#fffdf5" fill="none"/>
+        <path d={`M${hx+(i?3:-3)} ${hy-1} L${kx} ${ky} L${fx} ${fy-2}`} strokeWidth="7" stroke="#EAE5DA" fill="none"/>
         <path d={`M${hx+(i?3:-3)} ${hy-1} L${kx} ${ky} L${fx} ${fy-2}`} strokeWidth="4.6" fill="none"/>
         <path d={`M${fx-3} ${fy} h7`} strokeWidth="2.8"/>
       </g>;
     })}
-    <path d={`M${x-2.4} ${y+5} L${shoulderX-2} ${shoulderY+1} H${shoulderX+2} L${x+2.4} ${y+5}`} fill="#fffdf5"/>
+    <path d={`M${x-2.4} ${y+5} L${shoulderX-2} ${shoulderY+1} H${shoulderX+2} L${x+2.4} ${y+5}`} fill="#EAE5DA"/>
     <path d={`M${shoulderX-6} ${shoulderY} Q${shoulderX} ${shoulderY-3} ${shoulderX+6} ${shoulderY} L${hx+5.5} ${hy} Q${hx} ${hy+2} ${hx-5.5} ${hy}Z`} fill={clothing}/>
-    <circle cx={x} cy={y} r="6.5" fill="#fffdf5"/>
+    <circle cx={x} cy={y} r="6.5" fill="#EAE5DA"/>
     <path d={index ? `M${x-6} ${y+1} Q${x-10} ${y-8} ${x} ${y-8} Q${x+9} ${y-8} ${x+7} ${y+4} M${x-6} ${y+1} l-1 6` : `M${x-6} ${y-1} Q${x-7} ${y-8} ${x} ${y-7} Q${x+6} ${y-8} ${x+6} ${y-1} M${x-5} ${y-2} Q${x-1} ${y-2} ${x+2} ${y-5}`} fill="none" strokeWidth="1.2"/>
     <path d={`M${x-2.3} ${y+.5} h.1 M${x+2.3} ${y+.5} h.1 M${x-1.5} ${y+3} q1.5 1.4 3 0`} strokeWidth="1.05" fill="none"/>
     {hands.map(([wx,wy], i) => {
       const [sx,sy] = shoulders[i], bend = bends?.[i] ?? [(sx+wx)/2 + (i ? 3 : -3),(sy+wy)/2 + 4];
       const arm = `M${sx} ${sy} L${bend[0]} ${bend[1]} L${wx} ${wy}`;
       return <g key={i}>
-        <path d={arm} stroke="#fffdf5" strokeWidth="5.5" fill="none"/>
+        <path d={arm} stroke="#EAE5DA" strokeWidth="5.5" fill="none"/>
         <path d={arm} strokeWidth="2.8" fill="none"/>
-        <circle cx={wx} cy={wy} r="2" fill="#fffdf5" strokeWidth="1.4"/>
+        <circle cx={wx} cy={wy} r="2" fill="#EAE5DA" strokeWidth="1.4"/>
       </g>;
     })}
   </g>;
 }
 function FramingGuides() {
-  return <g stroke="#bbae93" strokeWidth=".6" fill="none" opacity=".65">
+  return <g stroke="#b6a489" strokeWidth=".6" fill="none" opacity=".65">
     <path d="M41 7 V93 M79 7 V93 M7 35 H113 M7 65 H113" strokeDasharray="1.5 2.5"/>
     <path d="M9 19V9H19 M101 9H111V19 M9 81V91H19 M101 91H111V81" strokeWidth="1.3"/>
   </g>;
@@ -74,16 +74,16 @@ function Frame({ index }: { index: number }) {
   if (!pose) return null;
   const viewBox = index === 9 ? "0 10 104 78" : pose.crop === "close" ? "10 9 100 75" : pose.crop === "waist" ? "10 9 100 80" : pose.crop === "knees" ? "10 8 100 87" : "0 0 120 100";
   return <>
-    <rect x="3" y="3" width="114" height="94" rx="7" fill="#fffdf5" stroke="#bbae93" strokeWidth=".8"/><FramingGuides/>
+    <rect x="3" y="3" width="114" height="94" rx="7" fill="#EAE5DA" stroke="#b6a489" strokeWidth=".8"/><FramingGuides/>
     <svg x="5" y="5" width="110" height="90" viewBox={viewBox} overflow="hidden">
     {pose.detail === "hands" ? <g strokeLinecap="round" strokeLinejoin="round">
-      <path d="M12 87L33 54Q40 44 49 49L58 59Q61 65 66 62L70 56Q74 53 76 57Q79 61 71 70Q65 77 58 72L45 65L29 94Z" fill="#dce7d8" stroke="#3c6359" strokeWidth="1.8"/>
-      <path d="M108 87L87 54Q80 44 72 49L65 58Q62 63 57 60L53 56Q48 54 46 58Q44 62 51 69Q57 75 64 70L75 65L91 94Z" fill="#ead1be" stroke="#97503f" strokeWidth="1.8"/>
-      <path d="M52 51Q54 45 60 45Q66 45 68 51" stroke="#ad763b" fill="none" strokeDasharray="2 2"/>
-    </g> : pose.people.map((p,i) => <g key={i}>{drawFigure(p, i ? "#97503f" : "#3c6359", i)}</g>)}
-    {pose.accent === "heart" && <path d="M60 14 C46 6 55 3 60 8 C65 3 74 6 60 14Z" fill="#b86251"/>}
-    {pose.accent === "spark" && <path d="M60 12 V19 M56 16 H64" stroke="#ad763b" strokeWidth="1.6"/>}
-    {pose.accent === "low" && <path d="M13 92 L23 83 M13 92 L14 86 M13 92 L19 91" fill="none" stroke="#ad763b" strokeWidth="1.6"/>}
+      <path d="M12 87L33 54Q40 44 49 49L58 59Q61 65 66 62L70 56Q74 53 76 57Q79 61 71 70Q65 77 58 72L45 65L29 94Z" fill="#d6c8b8" stroke="#856047" strokeWidth="1.8"/>
+      <path d="M108 87L87 54Q80 44 72 49L65 58Q62 63 57 60L53 56Q48 54 46 58Q44 62 51 69Q57 75 64 70L75 65L91 94Z" fill="#ddc5b4" stroke="#873F36" strokeWidth="1.8"/>
+      <path d="M52 51Q54 45 60 45Q66 45 68 51" stroke="#C39144" fill="none" strokeDasharray="2 2"/>
+    </g> : pose.people.map((p,i) => <g key={i}>{drawFigure(p, i ? "#873F36" : "#856047", i)}</g>)}
+    {pose.accent === "heart" && <path d="M60 14 C46 6 55 3 60 8 C65 3 74 6 60 14Z" fill="#873F36"/>}
+    {pose.accent === "spark" && <path d="M60 12 V19 M56 16 H64" stroke="#C39144" strokeWidth="1.6"/>}
+    {pose.accent === "low" && <path d="M13 92 L23 83 M13 92 L14 86 M13 92 L19 91" fill="none" stroke="#C39144" strokeWidth="1.6"/>}
     </svg>
   </>;
 }
@@ -118,9 +118,9 @@ const boards: Pose[][] = [
 ];
 function BoardFrame({ pose, index, board }: { pose: Pose; index: number; board: number }) {
   return <>
-    <rect x="3" y="3" width="114" height="94" rx="7" fill="#fffdf5" stroke="#bbae93" strokeWidth=".8"/><FramingGuides/>
-    {pose.people.map((p,i) => <g key={i}>{drawFigure(p, i ? "#97503f" : "#3c6359", i)}</g>)}
-    {index === 1 && <g fill="none" stroke="#ad763b" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+    <rect x="3" y="3" width="114" height="94" rx="7" fill="#EAE5DA" stroke="#b6a489" strokeWidth=".8"/><FramingGuides/>
+    {pose.people.map((p,i) => <g key={i}>{drawFigure(p, i ? "#873F36" : "#856047", i)}</g>)}
+    {index === 1 && <g fill="none" stroke="#C39144" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
       {board === 0 && <path d="M18 82 L28 69 M22 70 L28 69 L27 75"/>}
       {board === 1 && <path d="M27 19 Q37 9 47 18 M41 17 L47 18 L46 12"/>}
       {board === 2 && <path d="M39 14 Q60 2 80 14 M74 14 L80 14 L77 8"/>}

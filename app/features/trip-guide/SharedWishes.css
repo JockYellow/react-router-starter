@@ -1,0 +1,167 @@
+/* A framed paper noticeboard, with controls scoped to the shared wishes page. */
+.tv2 .wish-page {
+  --wish-paper: #EAE5DA;
+  --wish-ink: #292B28;
+  --wish-wood: #856047;
+  --wish-stamp: #873F36;
+  --wish-gold: #C39144;
+  display: grid;
+  gap: 18px;
+  color: var(--wish-ink);
+  padding: 0 0 18px;
+}
+.tv2 .wish-page .wish-cover {
+  overflow: hidden;
+  position: relative;
+  border: 8px solid var(--wish-wood);
+  border-radius: 5px;
+  background: var(--wish-paper);
+  box-shadow: inset 0 0 0 1px #85604766, 0 2px 5px #292b2826;
+  padding: 24px 14px 22px;
+  color: var(--wish-stamp);
+  text-align: center;
+}
+.tv2 .wish-page .wish-cover::before,
+.tv2 .wish-page .wish-cover::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 3px;
+  background: #292b2825;
+  pointer-events: none;
+}
+.tv2 .wish-page .wish-cover::before { left: 0; }
+.tv2 .wish-page .wish-cover::after { right: 0; }
+.tv2 .wish-page .wish-cover svg { margin: 0 auto 8px; color: var(--wish-stamp); }
+.tv2 .wish-page .wish-cover h2 {
+  color: var(--wish-ink);
+  font-family: "Noto Serif TC", "Songti TC", "PMingLiU", serif;
+  font-size: clamp(21px, 5vw, 27px);
+  font-weight: 700;
+  letter-spacing: .08em;
+  margin: 0;
+}
+.tv2 .wish-page .wish-cover p { color: #594c40; margin: 8px 0 0; font-size: 14px; }
+.tv2 .wish-page .wish-tabs {
+  background: #85604722;
+  border: 1px solid #85604755;
+  border-radius: 6px;
+  padding: 4px;
+  gap: 4px;
+}
+.tv2 .wish-page .wish-tabs button {
+  min-height: 44px;
+  color: var(--wish-ink);
+  border-radius: 3px;
+  padding: 6px 8px;
+  background: transparent;
+  font-size: 15px;
+}
+.tv2 .wish-page .wish-tabs button[aria-pressed="true"] {
+  background: var(--wish-wood);
+  color: #fffaf0;
+  box-shadow: none;
+}
+.tv2 .wish-page .wish-tabs button span { color: inherit; font-size: 12px; opacity: .85; }
+.tv2 .wish-page .wish-progress { color: #594c40; gap: 7px; padding: 0 2px; }
+.tv2 .wish-page .wish-progress strong { color: var(--wish-stamp); font-size: 17px; }
+.tv2 .wish-page .wish-progress progress { height: 6px; background: #85604733; }
+.tv2 .wish-page .wish-progress progress::-webkit-progress-bar { background: #85604733; }
+.tv2 .wish-page .wish-progress progress::-webkit-progress-value { background: var(--wish-gold); }
+.tv2 .wish-page .wish-progress progress::-moz-progress-bar { background: var(--wish-gold); }
+.tv2 .wish-page .wish-add { gap: 8px; }
+.tv2 .wish-page .wish-add input,
+.tv2 .wish-page .wish-edit input {
+  color: var(--wish-ink);
+  background: #f5f0e6;
+  border: 1px solid #85604788;
+  border-radius: 4px;
+  min-height: 44px;
+  padding: 8px 10px;
+}
+.tv2 .wish-page .wish-add button {
+  color: #fffaf0;
+  background: var(--wish-wood);
+  border-radius: 4px;
+  min-height: 44px;
+  padding: 8px 12px;
+  white-space: nowrap;
+}
+.tv2 .wish-page button:disabled { opacity: .55; cursor: not-allowed; }
+.tv2 .wish-page .wish-list {
+  background: var(--wish-paper);
+  border: 1px solid #85604788;
+  border-top: 5px solid var(--wish-wood);
+  border-bottom: 5px solid var(--wish-wood);
+  border-radius: 3px;
+  padding: 12px 12px 8px;
+  gap: 0;
+}
+.tv2 .wish-page .wish-list h3 {
+  color: var(--wish-ink);
+  font-family: "Noto Serif TC", "Songti TC", "PMingLiU", serif;
+  font-size: 17px;
+  letter-spacing: .06em;
+  margin: 0 0 5px;
+  padding: 0 2px 8px;
+  border-bottom: 1px solid #85604766;
+}
+.tv2 .wish-page .wish-row {
+  min-height: 58px;
+  padding: 6px 0;
+  gap: 3px;
+  border-bottom: 1px solid #85604738;
+}
+.tv2 .wish-page .wish-row:last-child { border-bottom: 0; }
+.tv2 .wish-page .wish-check {
+  flex: 0 0 44px;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0;
+  color: var(--wish-stamp);
+  background: transparent;
+}
+.tv2 .wish-page .wish-box {
+  display: block;
+  width: 19px;
+  height: 19px;
+  border: 1.5px solid var(--wish-wood);
+  border-radius: 2px;
+}
+.tv2 .wish-page .wish-stamp {
+  display: inline-grid;
+  place-items: center;
+  width: 35px;
+  height: 29px;
+  border: 2px solid currentColor;
+  border-radius: 2px;
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1;
+  transform: rotate(-9deg);
+}
+.tv2 .wish-page .wish-text strong { color: var(--wish-ink); font-size: 15px; line-height: 1.5; }
+.tv2 .wish-page .wish-text small { color: #66584b; font-size: 12px; }
+.tv2 .wish-page .wish-row-done .wish-text strong { color: #66584b; text-decoration: line-through; }
+.tv2 .wish-page .wish-icon {
+  min-width: 36px;
+  min-height: 44px;
+  padding: 4px;
+  color: var(--wish-wood);
+  background: transparent;
+}
+.tv2 .wish-page .wish-edit button {
+  min-height: 40px;
+  color: var(--wish-wood);
+  background: transparent;
+  padding: 4px 8px;
+}
+.tv2 .wish-page .wish-empty { color: #66584b; font-size: 14px; padding: 10px 2px; margin: 0; }
+.tv2 .wish-page .wish-error { color: var(--wish-stamp); background: #873f3614; border: 1px solid #873f3655; }
+.tv2 .wish-page :is(button, input):focus-visible { outline: 2px solid var(--wish-stamp); outline-offset: 2px; }
+@media (max-width: 380px) {
+  .tv2 .wish-page .wish-list { padding-inline: 7px; }
+  .tv2 .wish-page .wish-icon { min-width: 32px; }
+  .tv2 .wish-page .wish-check { flex-basis: 40px; min-width: 40px; }
+}

@@ -6,13 +6,14 @@ export type DeckState = {
   resolved: string[]; stage: number; nextKind: "disclosure" | "activity"; last: string | null;
   mode: FlirtMode;
   removed: string[];
+  favorites: string[];
   levels: Record<string, { order: string[]; cursor: number; cycle: number }>;
 };
 export type DeckAction = "duoDraw" | "duoComplete" | "duoSkip" | "duoDefer" | "duoNextStage";
 export type OrderedCard = Pick<DuoCard, "id" | "kind" | "subtitle">;
 export const initialDeck = (): DeckState => ({
   cursor: 0, active: null, deferred: [], cycle: 1, order: [], resolved: [],
-  stage: 1, mode: "mixed", nextKind: "disclosure", last: null, removed: [], levels: {},
+  stage: 1, mode: "mixed", nextKind: "disclosure", last: null, removed: [], favorites: [], levels: {},
 });
 export function emptyDuo(): DuoState {
   return {
@@ -21,6 +22,7 @@ export function emptyDuo(): DuoState {
     finished: { photo: false, talk: false, flirt: false, intimacy: false },
     revisions: { photo: 0, talk: 0, flirt: 0, intimacy: 0 },
     removed: { photo: [], talk: [], flirt: [], intimacy: [] },
+    favorites: { photo: [], talk: [], flirt: [], intimacy: [] },
     current: { photo: null, talk: null, flirt: null, intimacy: null },
     progress: { photo: 0, talk: 0, flirt: 0, intimacy: 0 },
     totals: { photo: 0, talk: 0, flirt: 0, intimacy: 0 },
@@ -157,6 +159,7 @@ export function transitionDeck(state: DeckState, cards: OrderedCard[], deck: Duo
     next.active = null;
   } else if (action === "duoRemove") {
     next.removed = [...new Set([...next.removed, id])];
+    next.favorites = next.favorites.filter(x => x !== id);
     next.active = null;
     next.last = id;
     next.nextKind = cards.find(c => c.id === id)?.kind === "disclosure" ? "activity" : "disclosure";

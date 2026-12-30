@@ -1,0 +1,86 @@
+/* The five source colors are shared by the journey, tea table and wish board. */
+.trip-v3-shell, .trip-v3-management {
+  --tea-paper: #eae5da;
+  --tea-ink: #292b28;
+  --tea-wood: #856047;
+  --tea-brick: #873f36;
+  --tea-amber: #c39144;
+  --tea-light: color-mix(in srgb, var(--tea-paper) 78%, white);
+  --tea-line: color-mix(in srgb, var(--tea-wood) 32%, var(--tea-paper));
+  --tea-serif: "Noto Serif TC", "Songti TC", "PMingLiU", Georgia, serif;
+  --tea-sans: system-ui, -apple-system, "Noto Sans TC", sans-serif;
+  color: var(--tea-ink);
+  background-color: var(--tea-paper);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='grain'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.89' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23grain)' opacity='.11'/%3E%3C/svg%3E");
+  background-blend-mode: multiply;
+}
+.trip-v3-shell { position: relative; isolation: isolate; }
+.trip-v3-shell::before {
+  content: "";
+  pointer-events: none;
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(136deg, #292b2812 0 13%, transparent 17% 100%),
+    repeating-linear-gradient(126deg, transparent 0 118px, #85604709 120px 125px, transparent 130px 180px, #c391440b 182px 250px);
+  background-size: 118% 118%, 130% 130%;
+  animation: tea-windowlight 55s ease-in-out infinite alternate;
+}
+@keyframes tea-windowlight { from { background-position: 0 0, 0 0; } to { background-position: 100% 85%, 90% 100%; } }
+.trip-v3-shell .tv2 {
+  --ink: var(--tea-ink);
+  --green: var(--tea-wood);
+  --muted: color-mix(in srgb, var(--tea-ink) 65%, var(--tea-paper));
+  --line: var(--tea-line);
+  --paper: var(--tea-paper);
+  --rust: var(--tea-brick);
+  background: transparent;
+  font-family: var(--tea-sans);
+}
+.trip-v3-shell .tv2 h1, .trip-v3-shell .tv2 h2, .trip-v3-shell .tv2 h3,
+.trip-v3-management h1, .trip-v3-management h2, .trip-v3-management h3 {
+  font-family: var(--tea-serif);
+}
+.trip-v3-page-head { border-bottom: 1px solid var(--tea-line); margin-bottom: 18px; }
+.trip-v3-page-head small { color: var(--tea-wood); }
+.trip-v3-page-head h1 { letter-spacing: .15em; color: var(--tea-ink); }
+.trip-v3-nav {
+  padding: 0 0 env(safe-area-inset-bottom);
+  gap: 0;
+  background: var(--tea-light);
+  border: 1px solid var(--tea-wood);
+  border-bottom: none;
+  box-shadow: 0 -4px 24px #292b2818, inset 0 4px 0 #85604716;
+}
+.trip-v3-nav button {
+  border-right: 1px solid var(--tea-line);
+  border-radius: 0;
+  position: relative;
+  min-height: 66px;
+  justify-content: center;
+  gap: 3px;
+  color: var(--tea-wood);
+  background: repeating-linear-gradient(90deg,transparent 0 18px,#85604708 19px 20px);
+}
+.trip-v3-nav button:last-child { border-right: 0; }
+.trip-v3-nav button span, .trip-v3-nav .trip-v3-nav-compass span {
+  width: 36px; height: 30px; margin: 0; border: 0; border-radius: 0;
+  color: inherit; background: transparent; box-shadow: none;
+}
+.trip-v3-nav button[aria-current="page"] {
+  color: var(--tea-brick);
+  background: linear-gradient(160deg,#c3914429,transparent);
+  box-shadow: inset 0 -3px var(--tea-amber);
+}
+.trip-v3-nav button[aria-current="page"] span,
+.trip-v3-nav .trip-v3-nav-compass[aria-current="page"] span { color: inherit; background: none; }
+.trip-v3-nav strong { font-family: var(--tea-serif); font-size: 14px; letter-spacing: .16em; }
+.trip-v3-management.tg {
+  --paper: var(--tea-paper); --ink: var(--tea-ink); --green: var(--tea-wood);
+  --line: var(--tea-line); --muted: color-mix(in srgb,var(--tea-ink) 65%,var(--tea-paper));
+}
+.trip-v3-management .tg-heading button { color: var(--tea-wood); }
+.trip-v3-manage-tabs button { color: var(--tea-wood); background: var(--tea-light); border-color: var(--tea-line); border-radius: 2px; }
+.trip-v3-manage-tabs button[aria-pressed="true"] { color: var(--tea-light); background: var(--tea-wood); border-color: var(--tea-wood); }
+.trip-v3-shell :focus-visible, .trip-v3-management :focus-visible { outline: 2px solid var(--tea-brick); outline-offset: 3px; }
+@media (prefers-reduced-motion: reduce) { .trip-v3-shell::before { animation: none; } }

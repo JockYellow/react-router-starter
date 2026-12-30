@@ -1,10 +1,10 @@
 .tv2 {
-  --ink: #213f35;
-  --green: #245645;
-  --muted: #62736a;
-  --line: #deded1;
-  --paper: #faf8ef;
-  --rust: #a34d2c;
+  --ink: #292B28;
+  --green: #856047;
+  --muted: #5b5b56;
+  --line: #d1c4b6;
+  --paper: #EAE5DA;
+  --rust: #873F36;
   background: var(--paper);
   color: var(--ink);
   min-height: 100dvh;
@@ -42,7 +42,7 @@
   opacity: 0.58;
 }
 .tv2 button:active:not(:disabled) {
-  background-color: #dae6db;
+  background-color: #e8e3d7;
 }
 .tv2 small {
   display: block;
@@ -97,7 +97,7 @@
 }
 .tv2-days {
   padding: 4px;
-  background: #edece1;
+  background: #EAE5DA;
   border-radius: 16px;
 }
 .tv2-days button {
@@ -117,7 +117,7 @@
   color: white;
 }
 .tv2-days button[aria-pressed="true"] small {
-  color: #d4e4d5;
+  color: #e6dfd4;
 }
 .tv2 .tv2-summary {
   display: block;
@@ -128,7 +128,7 @@
   padding: 16px 17px;
   min-height: 122px;
   overflow: hidden;
-  background: linear-gradient(115deg, #f3e7ce, #faeed1 64%, #f9d7af);
+  background: linear-gradient(115deg, #EAE5DA, #EAE5DA 64%, #e2dbcf);
   border-radius: 18px;
   margin: 6px 0 0;
 }
@@ -159,7 +159,7 @@
 .tv2-summary em {
   font: 600 13px system-ui;
   color: var(--rust);
-  background: #fff8e8ef;
+  background: #EAE5DAef;
   padding: 4px 7px;
   border-radius: 8px;
 }
@@ -176,7 +176,7 @@
   left: 65px;
   top: 31px;
   height: 100%;
-  border-left: 1px dashed #a2b6a9;
+  border-left: 1px dashed #c0ae9e;
   pointer-events: none;
 }
 .tv2 .tv2-slot-head {
@@ -213,14 +213,14 @@
   top: 7px;
   width: 11px;
   height: 11px;
-  border: 2px solid #779884;
+  border: 2px solid #a68b77;
   border-radius: 50%;
   background: var(--paper);
   box-shadow: 0 0 0 4px var(--paper);
 }
 .locked .tv2-stop:before {
-  background: #b45b36;
-  border-color: #b45b36;
+  background: #9a5f56;
+  border-color: #9a5f56;
 }
 .locked .tv2-hour,
 .locked .tv2-stop small {
@@ -228,7 +228,7 @@
 }
 .current .tv2-stop:before,
 .open .tv2-stop:before {
-  box-shadow: 0 0 0 5px #cce0ce;
+  box-shadow: 0 0 0 5px #e2dace;
   background: var(--green);
   border-color: var(--green);
 }
@@ -247,7 +247,7 @@
   border-radius: 12px;
 }
 .tv2-slot-head svg {
-  color: #788e80;
+  color: #a0846f;
 }
 .open > .tv2-slot-head svg {
   transform: rotate(90deg);
@@ -257,7 +257,7 @@
   display: flex;
   margin-left: 76px;
   text-align: left;
-  background: #edf0e4;
+  background: #EAE5DA;
   padding: 8px 10px;
   font-size: 13px;
 }
@@ -292,10 +292,10 @@
 .tv2-card,
 .tv2-dialog {
   border-radius: 20px;
-  background: #fffefa;
+  background: #EAE5DA;
   overflow: hidden;
-  box-shadow: 0 4px 18px #58472a12;
-  border: 1px solid #e7e4d6;
+  box-shadow: 0 4px 18px #c3914412;
+  border: 1px solid #e9e4d8;
 }
 .tv2-card {
   position: relative;
@@ -315,7 +315,7 @@
 }
 .tv2-art {
   position: relative;
-  background: #f6e5c7;
+  background: #EAE5DA;
   isolation: isolate;
   height: clamp(110px, 32vw, 185px);
   overflow: hidden;
@@ -331,7 +331,7 @@
   bottom: 7px;
   left: 10px;
   font-size: 11px;
-  background: #fff9ecdc;
+  background: #EAE5DAdc;
   border-radius: 6px;
   padding: 2px 6px;
 }
@@ -340,11 +340,11 @@
   right: 12px;
   top: 12px;
   border-radius: 50%;
-  background: #fffef6ee;
-  color: #9e452a;
+  background: #EAE5DAee;
+  color: #8c483f;
 }
 .tv2 .tv2-heart[aria-pressed="true"] {
-  color: #bd492b;
+  color: #935349;
 }
 .tv2-card-body {
   padding: 14px 16px 6px;
@@ -373,7 +373,7 @@
 }
 .tv2-counter button {
   border: 1px solid var(--line);
-  background: #fffefa;
+  background: #EAE5DA;
   border-radius: 16px;
   min-height: 48px;
 }
@@ -394,13 +394,13 @@
 }
 .tv2-list button {
   justify-content: flex-start;
-  background: #fffefa;
+  background: #EAE5DA;
   text-align: left;
 }
 .tv2-impact {
   margin: 10px 0 0;
   padding: 9px 12px 0;
-  background: #eff2e9;
+  background: #EAE5DA;
   border-radius: 12px;
   font-size: 14px;
 }
@@ -438,7 +438,7 @@
   min-width: 0;
   font-size: 16px;
   min-height: 44px;
-  border: 1px solid #aebbac;
+  border: 1px solid #c6b5a5;
   border-radius: 8px;
   background: white;
   padding: 7px;
@@ -448,7 +448,7 @@
   position: fixed;
   inset: 0;
   z-index: 10;
-  background: #18231abb;
+  background: #292b28bb;
   display: flex;
   align-items: flex-end;
   justify-content: center;
@@ -477,11 +477,11 @@
   left: 12px;
   right: 12px;
   z-index: 20;
-  background: #fff1ed;
-  color: #8b3024;
+  background: #EAE5DA;
+  color: #873f36;
   padding: 12px;
   border-radius: 12px;
-  box-shadow: 0 3px 14px #0003;
+  box-shadow: 0 3px 14px #292b2833;
 }
 @media (min-width: 640px) {
   .tv2-overlay {
@@ -500,7 +500,7 @@
 }
 .tv2-summary .tv2-land {
   width: min(53%, 255px);
-  mask-image: linear-gradient(90deg, transparent, #000 28%);
+  mask-image: linear-gradient(90deg, transparent, #292b28 28%);
 }
 .tv2-summary b {
   width: 54%;
@@ -509,7 +509,7 @@
 .tv2-summary span {
   width: fit-content;
   max-width: 82%;
-  background: #f7ebd1cf;
+  background: #EAE5DAcf;
   border-radius: 6px;
 }
 .tv2-summary strong {
@@ -528,15 +528,15 @@
   padding: 6px 12px;
   justify-content: flex-start;
   text-align: left;
-  color: #405b50;
-  background: #f3f2e9;
+  color: #555550;
+  background: #EAE5DA;
   font-size: 12px;
   border-radius: 0;
   overflow-wrap: anywhere;
 }
 .tv2-preview-failed {
   padding: 24px 38px 12px 12px;
-  background: #f3f2e9;
+  background: #EAE5DA;
 }
 .tv2-preview-failed a {
   text-decoration: underline;
@@ -556,7 +556,7 @@
 }
 .tv2-meals {
   padding: 12px;
-  background: #fffefa;
+  background: #EAE5DA;
   border: 1px solid var(--line);
   border-radius: 18px;
 }
@@ -571,7 +571,7 @@
   min-height: 44px;
   padding: 4px 8px;
   border-radius: 10px;
-  background: #f1f2e8;
+  background: #EAE5DA;
   border: 1px solid var(--line);
   color: var(--green);
 }
@@ -594,11 +594,11 @@
   display: block;
   padding: 0 0 10px;
   overflow: hidden;
-  background: #f0f3e9;
+  background: #EAE5DA;
   text-align: left;
 }
 .tv2-mealgroups button:nth-child(2) {
-  background: #f8edd9;
+  background: #EAE5DA;
 }
 .tv2-mealgroups img {
   width: 100%;
@@ -629,7 +629,7 @@
 }
 .tv2-hours {
   margin-top: 8px;
-  background: #edf2e7;
+  background: #EAE5DA;
   color: var(--green);
   padding: 8px 10px;
   border-radius: 10px;
@@ -639,8 +639,8 @@
   display: block;
 }
 .tv2-hours.caution {
-  background: #f9ebdb;
-  color: #843d1b;
+  background: #EAE5DA;
+  color: #873f36;
 }
 @media (max-width: 355px) {
   .tv2-meals {
@@ -657,7 +657,7 @@
 .tv2-transit,
 .tv2-route-banner,
 .tv2-visits {
-  background: #f1f2e8;
+  background: #EAE5DA;
   border: 1px solid var(--line);
   border-radius: 14px;
   padding: 10px;
@@ -683,17 +683,17 @@
 }
 .tv2-transit-options button {
   border: 1px solid var(--line);
-  background: #fffefa;
+  background: #EAE5DA;
   padding: 5px;
   line-height: 1.4;
   font-size: 13px;
 }
 .tv2-transit-options button[aria-pressed="true"] {
-  background: #245645;
+  background: #4a4b46;
   color: white;
 }
 .tv2-visits {
-  background: #fffefa;
+  background: #EAE5DA;
 }
 .tv2-visit {
   display: flex;
@@ -722,7 +722,7 @@
   align-items: center;
   justify-content: space-between;
   gap: 8px;
-  background: #f1f2e8;
+  background: #EAE5DA;
   border: 1px solid var(--line);
   border-radius: 12px;
   padding: 6px 10px;
@@ -739,14 +739,14 @@
   color: var(--green);
   border: 1px solid var(--line);
   border-radius: 8px;
-  background: #fffefa;
+  background: #EAE5DA;
   min-height: 44px;
   padding: 6px;
   font-size: 16px;
 }
 .tv2-journey-clock {
-  background: #e9eee2;
-  border: 1px solid #c8d7c4;
+  background: #EAE5DA;
+  border: 1px solid #dbd2c5;
   border-radius: 12px;
   padding: 7px 9px;
   margin: 6px 0 0;
@@ -775,7 +775,7 @@
   justify-content: space-between;
   text-align: left;
   gap: 8px;
-  background: #fffcf4;
+  background: #EAE5DA;
   border-radius: 9px;
   padding: 7px 9px;
   margin-top: 4px;
@@ -796,11 +796,11 @@
 }
 .tv2-clock-target small {
   font-size: 11px;
-  color: #4e655a;
+  color: #60605b;
 }
 .tv2 .tv2-clock-target.urgent {
-  background: #fae6d9;
-  color: #8b3d1d;
+  background: #EAE5DA;
+  color: #873f36;
 }
 .tv2 .tv2-clock-current,
 .tv2 .tv2-clock-missed {
@@ -819,8 +819,8 @@
   white-space: nowrap;
 }
 .tv2 .tv2-clock-missed {
-  background: #fae6d9;
-  color: #8b3d1d;
+  background: #EAE5DA;
+  color: #873f36;
   padding: 4px 6px;
 }
 .tv2-clock-active .tv2-slot,
@@ -830,13 +830,13 @@
 .tv2-transit-overview {
   border: 1px solid var(--line);
   border-radius: 14px;
-  background: #fffefa;
+  background: #EAE5DA;
   padding: 11px;
   margin: 10px 0;
 }
 .tv2-transit-overview > small {
   display: block;
-  color: #53695e;
+  color: #64645f;
   margin: 4px 0;
 }
 .tv2 .tv2-transit-overview button {
@@ -866,15 +866,15 @@
 .tv2-leg-list > div {
   margin: 6px 0;
   padding: 8px;
-  background: #fffefa;
+  background: #EAE5DA;
   border-radius: 8px;
 }
 .tv2-leg-list small {
   display: block;
 }
 .tv2-transit-warning {
-  color: #914018 !important;
-  background: #fae7d9;
+  color: #874037 !important;
+  background: #EAE5DA;
   padding: 5px;
   border-radius: 6px;
 }
@@ -897,7 +897,7 @@
 .tv2-transit details {
   margin: 6px 0;
   padding: 5px;
-  background: #fffefa;
+  background: #EAE5DA;
   border-radius: 8px;
 }
 .tv2-transit summary {
@@ -930,7 +930,7 @@
   display: flex;
   align-items: baseline;
   justify-content: space-between;
-  border-bottom: 1px solid #cdd5c7;
+  border-bottom: 1px solid #dbd1c4;
   padding: 0 2px 7px;
 }
 .tv2-part-heading h3 {
@@ -941,7 +941,7 @@
   left: 7px;
   top: 24px;
   height: calc(100% - 14px);
-  border-left: 1px solid #c6d3c5;
+  border-left: 1px solid #d9cec1;
 }
 .tv2 .tv2-slot-head {
   grid-template-columns: minmax(0, 1fr) auto auto;
@@ -965,8 +965,8 @@
 .tv2 .tv2-stop .tv2-fixed-time {
   display: inline-block;
   justify-self: start;
-  background: #f3e5d4;
-  color: #884322;
+  background: #EAE5DA;
+  color: #884138;
   font-size: 12px;
   font-weight: 650;
   padding: 2px 7px;
@@ -983,7 +983,7 @@
   margin: 10px 0;
   border: 1px solid var(--line);
   border-radius: 12px;
-  background: #f1f2e8;
+  background: #EAE5DA;
   padding: 0 12px;
 }
 .tv2-transit-disclosure > summary {
@@ -1033,7 +1033,7 @@
   max-width: 65%;
 }
 .tv2-day-cover p {
-  color: #4c6050;
+  color: #5b5b56;
   font-size: 13px;
   line-height: 1.45;
   max-width: 63%;
@@ -1063,17 +1063,17 @@
   align-items: center;
   gap: .45rem;
   padding: .55rem .8rem;
-  border: 1px solid #bacbc1;
+  border: 1px solid #d2c5b7;
   border-radius: .65rem;
-  color: #285644;
+  color: #4b4b47;
   text-decoration: none;
 }
 .tv2-city-checklist { display: grid; gap: .4rem; margin: .8rem 0; }
 .tv2-city-row, .tv2-candidate-row { display: flex; align-items: center; gap: .6rem; }
-.tv2-city-row { padding: .45rem 0; border-bottom: 1px solid #dce4df; }
+.tv2-city-row { padding: .45rem 0; border-bottom: 1px solid #e8e2d6; }
 .tv2-city-row label { flex: 1; display: flex; align-items: center; gap: .6rem; }
-.tv2-city-row input { width: 1.2rem; height: 1.2rem; accent-color: #285644; }
-.tv2-city-row a, .tv2-candidate-row a { color: #285644; }
+.tv2-city-row input { width: 1.2rem; height: 1.2rem; accent-color: #4b4b47; }
+.tv2-city-row a, .tv2-candidate-row a { color: #4b4b47; }
 .tv2-candidate-row > button { flex: 1; }
 .tv2-place-tabs {
   display: flex;
@@ -1084,9 +1084,9 @@
 .tv2 .tv2-place-tabs button {
   flex: 1 1 110px;
   justify-content: space-between;
-  border: 1px solid #cbd7ca;
+  border: 1px solid #dcd3c6;
   border-radius: 10px;
-  background: #f4f4eb;
+  background: #EAE5DA;
   font-size: 13px;
   font-weight: 600;
   padding: 8px;
@@ -1095,10 +1095,10 @@
   background: var(--green);
   color: white;
 }
-.tv2 .tv2-place-tabs button[aria-pressed="true"] small { color: #ecf4e9; }
+.tv2 .tv2-place-tabs button[aria-pressed="true"] small { color: #EAE5DA; }
 .tv2-place-tabs small { font-size: 12px; }
 .tv2-place-section h4 { margin: 8px 0 6px; font-size: 14px; color: var(--muted); }
-.tv2-place-search {width:100%;min-height:44px;padding:8px 12px;border:1px solid var(--line);border-radius:10px;background:#fffefa;color:var(--ink);font:inherit;font-size:14px;margin:5px 0 10px;}
+.tv2-place-search {width:100%;min-height:44px;padding:8px 12px;border:1px solid var(--line);border-radius:10px;background:#EAE5DA;color:var(--ink);font:inherit;font-size:14px;margin:5px 0 10px;}
 .tv2-topic {border-bottom:1px solid var(--line);padding:6px 0;}
 .tv2-topic summary {display:flex;justify-content:space-between;align-items:center;cursor:pointer;min-height:44px;font-weight:650;}
 .tv2-topic summary::after {content:'›';color:var(--muted);margin-left:6px;}
@@ -1106,7 +1106,225 @@
 .tv2-topic summary small {margin-left:auto;}
 .tv2-facets {display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:8px 0;}
 .tv2-facets label {display:flex;gap:4px;align-items:center;flex-wrap:wrap;font-size:12px;}
-.tv2-facets select {max-width:100%;min-height:42px;border:1px solid var(--line);border-radius:8px;padding:5px;background:#fffefa;color:var(--ink);font:inherit;font-size:13px;}
+.tv2-facets select {max-width:100%;min-height:42px;border:1px solid var(--line);border-radius:8px;padding:5px;background:#EAE5DA;color:var(--ink);font:inherit;font-size:13px;}
 .tv2-detail-info {padding:10px 0;border-top:1px solid var(--line);}
 .tv2-detail-info h3 {font-size:18px;margin:5px 0;}
 .tv2-detail-info p {white-space:pre-line;line-height:1.7;}
+
+/* Timber corridor and sliding panels */
+.tv2 .tv2-house-hero {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  aspect-ratio: 1.65;
+  min-height: 180px;
+  margin: 8px 0 24px;
+  border: 5px solid #856047;
+  border-radius: 3px;
+  background: #856047;
+}
+.tv2-house-hero > img {
+  width: 100%;
+  height: 100%;
+  position: absolute;
+  inset: 0;
+  object-fit: cover;
+  object-position: 48% 48%;
+}
+.tv2 .tv2-wood-plaque {
+  position: absolute;
+  top: 10px;
+  right: 12px;
+  writing-mode: vertical-rl;
+  text-orientation: upright;
+  background: #856047;
+  color: #EAE5DA;
+  border: 1px solid #C39144;
+  box-shadow: 2px 3px 0 #292B28a0;
+  font: 700 clamp(18px, 4.4vw, 27px)/1.35 Georgia, "Noto Serif TC", "PMingLiU", serif;
+  letter-spacing: .13em;
+  padding: 9px 5px;
+}
+.tv2-hero-caption {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  background: #292B28dc;
+  color: #EAE5DA;
+  padding: 3px 10px;
+  font-size: 13px;
+}
+.tv2 .tv2-hero-caption a {
+  color: #EAE5DA;
+  font-size: 12px;
+}
+.tv2-section-title {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+.tv2-area-corridor {
+  border-top: 3px solid #856047;
+  border-bottom: 3px solid #856047;
+}
+.tv2-area-panel + .tv2-area-panel {
+  border-top: 1px solid #856047;
+}
+.tv2 .tv2-area-panel > button {
+  width: 100%;
+  justify-content: space-between;
+  border-radius: 0;
+  padding: 10px 12px;
+  text-align: left;
+  min-height: 50px;
+  background: #85604712;
+  font: 700 18px/1.4 Georgia, "Noto Serif TC", "PMingLiU", serif;
+}
+.tv2 .tv2-area-panel > button[aria-expanded="true"] {
+  background: #856047;
+  color: #EAE5DA;
+}
+.tv2-area-panel > button[aria-expanded="true"] small { color: #EAE5DA; }
+.tv2-area-places {
+  padding: 6px 12px 14px;
+  animation: tv2-panel-reveal .24s ease-out;
+  transform-origin: left;
+}
+.tv2-area-places h3 {
+  font-size: 16px;
+  color: #873F36;
+  margin: 10px 0 3px;
+}
+.tv2 .tv2-area-places section > button {
+  width: 100%;
+  justify-content: space-between;
+  text-align: left;
+  border-radius: 0;
+  border-bottom: 1px solid #d1c4b6;
+}
+.tv2-day-intro {
+  margin: 24px 0 8px;
+  border-top: 3px solid #856047;
+  padding: 12px 2px 2px;
+}
+.tv2-day-intro p {
+  color: var(--muted);
+  font-size: 14px;
+  margin: 4px 0;
+}
+.tv2-days { background: #85604718; border-radius: 3px; }
+.tv2-days button { border-radius: 3px; }
+.tv2 .tv2-part-heading { border-bottom: 1px solid #856047; }
+.tv2 .tv2-slot:not(:last-child):before { border-color: #85604780; }
+.tv2 .tv2-dialog {
+  position: relative;
+  overflow: hidden;
+  border: 3px solid #856047;
+  background: var(--paper);
+}
+.tv2 .tv2-dialog::before,
+.tv2 .tv2-dialog::after {
+  content: "";
+  position: absolute;
+  z-index: 2;
+  top: 0;
+  bottom: 0;
+  width: 50%;
+  pointer-events: none;
+  background-color: #EAE5DA;
+  background-image: linear-gradient(90deg, transparent 94%, #856047 94%), linear-gradient(0deg, transparent 96%, #856047 96%);
+  background-size: 38px 46px;
+  animation: tv2-shoji-left .3s ease-out both;
+}
+.tv2 .tv2-dialog::before { left: 0; }
+.tv2 .tv2-dialog::after { right: 0; animation-name: tv2-shoji-right; }
+@keyframes tv2-shoji-left { to { transform: translateX(-101%); } }
+@keyframes tv2-shoji-right { to { transform: translateX(101%); } }
+@keyframes tv2-panel-reveal { from { opacity: 0; transform: scaleX(.95); } to { opacity: 1; transform: scaleX(1); } }
+@media (prefers-reduced-motion: reduce) {
+  .tv2 .tv2-dialog::before, .tv2 .tv2-dialog::after { display: none; }
+  .tv2-area-places { animation: none; }
+}
+
+.tv2 .tv2-house-hero { min-height: 230px; }
+.tv2 .tv2-dialog { overflow: auto; }
+
+/* The entrance resembles a timber nameplate, an arched mansion window and three sliding doors. */
+.tv2 .tv2-house-entry {
+  display: grid;
+  grid-template-columns: 34px minmax(0, 1fr) minmax(68px,25%);
+  gap: clamp(5px, 2vw, 12px);
+  align-items: stretch;
+  margin: 20px 0 22px;
+  padding: 4px 0 14px;
+  border-bottom: 3px double #856047;
+}
+.tv2 .tv2-house-entry .tv2-wood-plaque {
+  position: static;
+  align-self: center;
+  justify-self: center;
+  width: 34px;
+  padding: 12px 5px;
+  font-size: clamp(15px, 4vw, 20px);
+  line-height: 1;
+  letter-spacing: .15em;
+}
+.tv2 .tv2-house-entry .tv2-house-hero {
+  width: 100%;
+  margin: 0;
+  min-height: clamp(175px, 55vw, 300px);
+  aspect-ratio: auto;
+  border-radius: 50% 50% 2px 2px / 39% 39% 2px 2px;
+  border: 5px double #856047;
+  box-shadow: 0 1px 8px #292b2822;
+}
+.tv2 .tv2-house-entry .tv2-hero-caption {
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 11px;
+  padding: 5px 6px;
+  gap: 0 4px;
+}
+.tv2 .tv2-house-entry .tv2-hero-caption a {
+  min-width: 0;
+  min-height: 30px;
+  font-size: 10px;
+  padding: 3px;
+}
+.tv2 .tv2-house-entry .tv2-area-corridor {
+  display: grid;
+  grid-template-rows: repeat(3, 1fr);
+  border: 3px double #856047;
+  align-self: stretch;
+  background: #85604710;
+}
+.tv2 .tv2-house-entry .tv2-area-corridor button {
+  flex-direction: column;
+  justify-content: center;
+  gap: 2px;
+  padding: 4px;
+  min-width: 0;
+  border-radius: 0;
+  font-family: var(--tea-serif, serif);
+  font-size: clamp(13px,3.5vw,18px);
+  font-weight: 700;
+  background: linear-gradient(90deg, transparent 49%, #85604710 50%, transparent 51%);
+  border-bottom: 1px solid #856047;
+}
+.tv2 .tv2-house-entry .tv2-area-corridor button:last-child { border-bottom: 0; }
+.tv2 .tv2-house-entry .tv2-area-corridor button[aria-expanded="true"] {
+  color: #eae5da;
+  background: #856047;
+}
+.tv2 .tv2-house-entry + .tv2-area-places {
+  border: 1px solid #856047;
+  background: #eae5da;
+}

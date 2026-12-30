@@ -1,4 +1,5 @@
 import { placeTopic, placeRegion, openingLines } from "./place-topics";
+import { placeGroup } from "./place-group";
 import TransitOptions, { TransitOverview } from "./TransitOptions";
 import { adjustTransitSlots } from "./transit-plan";
 import JourneyClock from "./JourneyClock";
@@ -267,6 +268,7 @@ export default function TripGuideV2({ data, busy, submit, onManage }: Props) {
   const [favorites, setFavorites] = useState(false);
   const [facets, setFacets] = useState<Record<string, { topic: string; region: string }>>({});
   const [detail, setDetail] = useState<Place | null>(null);
+  const [area, setArea] = useState<string | null>(null);
   const [photoOnly, setPhotoOnly] = useState(false);
   const [more, setMore] = useState(false);
   const [tick, setTick] = useState(0);
@@ -583,7 +585,7 @@ export default function TripGuideV2({ data, busy, submit, onManage }: Props) {
         <div className="tv2-top">
           <div>
             <small>HSINCHU　／　2027</small>
-            <h1>新竹冬日小旅行</h1>
+            <h1>茶間有你</h1>
           </div>
           <button onClick={onManage} aria-label="設定">
             <Settings2 size={21} />
@@ -615,13 +617,42 @@ export default function TripGuideV2({ data, busy, submit, onManage }: Props) {
           />
         )}
       </header>
-      {now === null && (
-        <div className="tv2-summary tv2-day-cover">
-          <Landscape day={day} />
-          <h2>{dayStories[day - 1].title}</h2>
-          <p>{dayStories[day - 1].note}</p>
-        </div>
-      )}
+      <section className="tv2-house-entry" aria-label="北埔姜阿新洋樓與地區探索">
+        <h2 className="tv2-wood-plaque">新竹冬日漫遊</h2>
+        <figure className="tv2-house-hero">
+          <img src="/trip-photos/jiang.jpg" alt="北埔姜阿新洋樓" />
+          <figcaption className="tv2-hero-caption">
+            <span>姜阿新洋樓</span>
+            <a href="/trip-photos/credits.txt" target="_blank" rel="noreferrer">來源 ↗</a>
+          </figcaption>
+        </figure>
+        <nav className="tv2-area-corridor" aria-label="依地區探索">
+          {["北埔", "竹東", "新竹市區"].map(region => {
+            const active = area === region;
+            return <button key={region} aria-expanded={active} aria-controls="tea-area-places"
+              onClick={() => setArea(active ? null : region)}>
+              <span>{region}</span><ChevronRight size={15} aria-hidden="true"/>
+            </button>;
+          })}
+        </nav>
+      </section>
+      {area && <section className="tv2-area-places" id="tea-area-places" aria-label={area + "地區探索"}>
+        <div className="tv2-section-title"><h2>{area}</h2><button onClick={() => setArea(null)}>收起</button></div>
+        {["sightseeing", "dining"].map(kind => {
+          const items = data.places.filter(p => p.status !== "排除" && placeRegion(p) === area && placeGroup(p) === kind);
+          return items.length > 0 && <section key={kind}>
+            <h3>{kind === "sightseeing" ? "景點與活動" : "美食與飲品"}</h3>
+            {items.map(p => <button key={p.id} onClick={() => showDetail(p)}>
+              <span>{p.name}</span><ChevronRight size={17} aria-hidden="true"/>
+            </button>)}
+          </section>;
+        })}
+        {!data.places.some(p => p.status !== "排除" && placeRegion(p) === area && placeGroup(p) !== "essentials") && <p>目前沒有可瀏覽的地點。</p>}
+      </section>}
+      <div className="tv2-day-intro">
+        <h2>{dayStories[day - 1].title}</h2>
+        <p>{dayStories[day - 1].note}</p>
+      </div>
       {liveNow === null && (
         <details className="tv2-simulation-disclosure">
           <summary>行前時間試算 <span>預覽旅途中的提醒</span></summary>

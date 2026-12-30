@@ -17,6 +17,7 @@ export type DuoState = {
   available: boolean;
   allCards: Record<DuoDeck, DuoCard[]>;
   current: Record<DuoDeck, DuoCard | null>;
+  favorites: Record<DuoDeck, DuoCard[]>;
   todos: DuoTodo[];
   progress: Record<DuoDeck, number>;
   totals: Record<DuoDeck, number>;
