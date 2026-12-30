@@ -3,6 +3,7 @@ import { Heart, Pencil, Plus, Trash2 } from "lucide-react";
 import type { DuoState, DuoTodo } from "./duo-types";
 import type { GuideData } from "./types";
 import "./SharedWishes.css";
+import PreparationList from "./PreparationList";
 
 type Props = { data: GuideData; busy: boolean; submit: (payload: Record<string, string>) => void };
 
@@ -101,9 +102,6 @@ export default function SharedWishes({ data, busy, submit }: Props) {
       </form>
       <section className="wish-list"><h3>還想一起做</h3>{todos.filter(item => !item.done).map(row)}{!todos.some(item => !item.done) && <p className="wish-empty">還沒有待完成的旅行心願。</p>}</section>
       {done > 0 && <section className="wish-list"><h3>已經一起完成</h3>{todos.filter(item => item.done).map(row)}</section>}
-    </> : <section className="wish-list"><h3>出發前</h3>{data.checklist.map(item => <article className={"wish-row" + (item.done ? " wish-row-done" : "")} key={item.id}>
-      <button className="wish-check" role="checkbox" aria-label={`${item.done ? "取消完成" : "標記完成"}：${item.title}`} aria-checked={!!item.done} disabled={busy} onClick={() => submit({ op: "check", id: item.id, value: item.done ? "0" : "1" })}>{item.done ? <span className="wish-stamp" aria-hidden="true">完成</span> : <span className="wish-box" aria-hidden="true"/>}</button>
-      <div className="wish-text"><strong>{item.title}</strong>{item.notes && <small>{item.notes}</small>}</div>
-    </article>)}{!data.checklist.length && <p className="wish-empty">目前沒有行前準備項目。</p>}</section>}
+    </> : <PreparationList items={data.checklist} busy={busy} toggle={submit}/>}
   </div>;
 }

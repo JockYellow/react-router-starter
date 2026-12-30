@@ -90,6 +90,21 @@ export async function updateGuide({request,context}:ActionFunctionArgs):Promise<
   if(!await db.prepare("SELECT id FROM trip_guide_places WHERE id=? AND status!='排除'").bind(id).first())return reply({error:"找不到景點。"},404);
   const sql=field==="favorite"?"INSERT INTO trip_guide_reactions(role,place_id,favorite) VALUES (?,?,?) ON CONFLICT(role,place_id) DO UPDATE SET favorite=excluded.favorite":"INSERT INTO trip_guide_reactions(role,place_id,vote) VALUES (?,?,?) ON CONFLICT(role,place_id) DO UPDATE SET vote=excluded.vote";
   await db.prepare(sql).bind(role,id,Number(value)).run();
+ }else if(op==="prepAdd" || op==="prepEdit" || op==="prepDelete"){
+  const title=String(f.get("title")??"").trim();
+  const notes=String(f.get("notes")??"").trim();
+  if(op!=="prepDelete" && (!title || title.length>120 || notes.length>1000))return reply({error:"請填寫項目名稱（最多 120 字），備註最多 1000 字。"},400);
+  if(op==="prepAdd"){
+   if(!/^prep-[0-9a-f-]{36}$/i.test(id))return reply({error:"項目編號無效。"},400);
+   await db.prepare("INSERT INTO trip_guide_checklist(id,title,notes,position) SELECT ?,?,?,COALESCE(MAX(position),0)+1 FROM trip_guide_checklist WHERE 1 ON CONFLICT(id) DO NOTHING").bind(id,title,notes).run();
+  }else{
+   const previousTitle=String(f.get("previousTitle")??"");
+   const previousNotes=String(f.get("previousNotes")??"");
+   const result=op==="prepEdit"
+    ? await db.prepare("UPDATE trip_guide_checklist SET title=?,notes=?,updated_at=CURRENT_TIMESTAMP WHERE id=? AND title=? AND notes=?").bind(title,notes,id,previousTitle,previousNotes).run()
+    : await db.prepare("DELETE FROM trip_guide_checklist WHERE id=? AND title=? AND notes=?").bind(id,previousTitle,previousNotes).run();
+   if(!result.meta.changes)return reply({error:"項目已由另一人修改或刪除，請重新開啟項目。"},409);
+  }
  }else if(op==="check"){
   const value=read(f,"value",2);
   if(!["0","1"].includes(value))return reply({error:"無效的清單狀態。"},400);

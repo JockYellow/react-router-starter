@@ -165,3 +165,6 @@
   .tv2 .wish-page .wish-icon { min-width: 32px; }
   .tv2 .wish-page .wish-check { flex-basis: 40px; min-width: 40px; }
 }
+.prep-editor {display:grid;gap:8px;padding:12px;border:1px solid #85604766;}
+.prep-editor label {display:grid;gap:4px;font-size:14px;}
+.prep-editor input,.prep-editor textarea {width:100%;padding:8px;color:#292b28;background:#f4efe6;border:1px solid #85604777;font:inherit;font-size:16px;}
