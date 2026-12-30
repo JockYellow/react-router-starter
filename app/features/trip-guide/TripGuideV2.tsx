@@ -8,7 +8,6 @@ import { placeMapUrl, slotMapUrl } from "./map-links";
 import {
   explorationWindow,
   explorationGroups,
-  activityFit,
 } from "./exploration";
 import {
   isExploration,
@@ -42,6 +41,7 @@ import {
   type Slot,
 } from "./types";
 import { distanceMetres, distanceLabel, useNearby } from "./nearby";
+import { assessPlace, discoveryContext, rankPlaces, nearLabel } from "./recommendations";
 import "../../styles/trip-guide-v2.css";
 import TimeImpact, { clockLabel, stayRange } from "./TimeImpact";
 
@@ -373,6 +373,7 @@ export default function TripGuideV2({ data, busy, submit, onManage }: Props) {
     slot && exploration
       ? explorationWindow(slot, data.meta, now, visits, data.places)
       : null;
+  const recommendationContext = discoveryContext(data, adjustedSlots, day, now, nearby.fix, undefined, slot);
   const activityGroups = exploration
     ? explorationGroups(
         availablePlaces,
@@ -382,12 +383,13 @@ export default function TripGuideV2({ data, busy, submit, onManage }: Props) {
     : [];
   const activity = activityGroups.find((g) => g.id === exploreDeck);
   const scopedMembers = activity?.members.filter(m => !exploreScope || exploreScope.includes(m.place.id)) ?? [];
-  const scopedFits = scopedMembers.filter(m => m.rank === 0);
+  const rankedActivity = rankPlaces(scopedMembers.map(m=>m.place), recommendationContext);
+  const scopedFits = scopedMembers.filter(m => rankedActivity.some(r=>r.place.id===m.place.id && r.rank===0));
   const activityPool = activity
     ? (exploreFull || !scopedFits.length
         ? scopedMembers
         : scopedFits
-      ).map((m) => m.place)
+      ).map((m) => m.place).sort((a,b) => rankedActivity.findIndex(r=>r.place.id===a.id)-rankedActivity.findIndex(r=>r.place.id===b.id))
     : availablePlaces;
   const chooseActivity = exploration && !activity;
   const pool = exploration
@@ -408,7 +410,7 @@ export default function TripGuideV2({ data, busy, submit, onManage }: Props) {
   const estimate = place && group && deck ? mealWindow(place, deck.at) : null;
   const activityEstimate =
     place && exploration
-      ? activityFit(place, exploreWindow?.available ?? null)
+      ? assessPlace(place, recommendationContext)
       : null;
   function move(delta: number) {
     setIndices((old) => ({
@@ -642,7 +644,7 @@ export default function TripGuideV2({ data, busy, submit, onManage }: Props) {
           })}
         </nav>
       </section>
-      {area && <RegionExplorer key={area} region={area} places={data.places} plannedIds={data.slots.filter(s => !s.skipped && s.selected_place_id).map(s => s.selected_place_id!)}
+      {area && <RegionExplorer key={area} region={area} places={data.places} context={discoveryContext(data, adjustedSlots, day, now, nearby.fix, area)} locate={nearby.refresh}
         open={p => showDetail(p)} close={() => setArea(null)}/>}
       <div className="tv2-day-intro">
         <h2>{dayStories[day - 1].title}</h2>
@@ -937,7 +939,7 @@ export default function TripGuideV2({ data, busy, submit, onManage }: Props) {
               )}
               {picking && (
                 <div className="tv2-picker">
-                  {cityChecklist && <CityVisitChecklist slotId={s.id} places={all} visits={slotVisits} busy={busy} submit={submit} open={(p) => showDetail(p)} />}
+                  {cityChecklist && <CityVisitChecklist slotId={s.id} places={all} visits={slotVisits} busy={busy} context={recommendationContext} submit={submit} open={(p) => showDetail(p)} />}
                   {multi && !cityChecklist && (
                     <VisitList
                       visits={slotVisits}
@@ -995,6 +997,7 @@ export default function TripGuideV2({ data, busy, submit, onManage }: Props) {
                     <ExploreGroups
                       groups={activityGroups}
                       window={exploreWindow}
+                      context={recommendationContext} open={p=>showDetail(p)} locate={nearby.refresh}
                       choose={(id, scope) => {
                         manualByDay.current[day] = true;
                         setExploreScope(scope ?? null);
@@ -1208,13 +1211,11 @@ export default function TripGuideV2({ data, busy, submit, onManage }: Props) {
                                     (activityEstimate.rank ? " caution" : "")
                                   }
                                 >
-                                  <strong>{fitLabel(activityEstimate.rank, now !== null)}</strong>
+                                  <strong>{activityEstimate.status}</strong>
                                   <details>
                                     <summary>時間參考</summary>
-                                    <span>{activityEstimate.label}</span>
-                                    {activityEstimate.stay && (
-                                      <span>停留 {activityEstimate.stay.min}–{activityEstimate.stay.max} 分（另預留 10 分移動）</span>
-                                    )}
+                                    <span>{activityEstimate.hours.text}</span>
+                                    <span>{place.duration || "停留時間待確認"} · {nearLabel(activityEstimate)}</span>
                                   </details>
                                 </div>
                               )}

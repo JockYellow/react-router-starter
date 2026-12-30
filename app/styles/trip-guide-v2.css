@@ -1347,3 +1347,26 @@
   .tv2 .tv2-featured-places button { display: grid; grid-template-columns: 76px 1fr; column-gap: 10px; align-items: center; }
   .tv2-featured-places img { grid-row: span 2; }
 }
+.tv2-recommendations { margin: 16px 0; display:grid; gap:10px; }
+.tv2-recommend-head h3 { margin:0; font-size:1.15rem; }
+.tv2-recommend-head small, .tv2-recommend-note { color:var(--muted); line-height:1.5; }
+.tv2-recommend-context { background:#f3ece0; border:1px solid var(--line); border-radius:9px; padding:12px; display:grid; gap:8px; }
+.tv2-recommend-context > button { justify-self:start; }
+.tv2-recommend-anchor { border-top:1px solid var(--line); padding-top:8px; display:grid; gap:5px; }
+.tv2-recommend-anchor button { justify-self:start; }
+.tv2-recommend-rows { display:grid; gap:8px; }
+.tv2 .tv2-recommend-row { display:grid; grid-template-columns: minmax(0,1fr) 16px; gap:10px; text-align:left; align-items:center; width:100%; padding:12px; border:1px solid var(--line); border-radius:9px; background:#f8f3e9; color:var(--ink); }
+.tv2 .tv2-recommend-row:has(img:not([hidden])) { grid-template-columns: 76px minmax(0,1fr) 16px; }
+.tv2-recommend-row img { width:100%; aspect-ratio:3/4; object-fit:cover; border-radius:6px; }
+.tv2-recommend-row img[hidden] {display:none;}
+.tv2-recommend-copy {display:grid; gap:4px; min-width:0; overflow-wrap:anywhere; }
+.tv2-recommend-copy > span {font-size:13px; line-height:1.45; }
+.tv2-recommend-copy small {font-size:12px; line-height:1.5; color:var(--muted); }
+.tv2-recommend-copy .tv2-recommend-tag {color:var(--rust); font-weight:700; }
+.tv2-recommend-route {display:grid; gap:8px; border-left:3px solid #c39144; padding:10px 12px; background:#f3ece0; }
+.tv2-recommend-route small {color:var(--muted); line-height:1.5; }
+.tv2-recommend-route a {display:flex; align-items:center; gap:6px; color:var(--green); font-weight:600; }
+.tv2-recommend-worth { display:grid; gap:7px; }
+.tv2 .tv2-recommend-worth button {display:flex; align-items:center; justify-content:space-between; text-align:left; padding:10px; border:1px solid var(--line); border-radius:6px; background:#f8f3e9; color:var(--ink); }
+.tv2-recommend-worth button span {display:grid; gap:4px; min-width:0; }
+.tv2-recommend-worth small {color:var(--muted); line-height:1.45; }
