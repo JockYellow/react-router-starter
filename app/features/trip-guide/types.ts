@@ -15,7 +15,7 @@ export type Slot={id:string;day:number;start_time:string;end_time:string;title:s
 };
 export type Option={slot_id:string;place_id:string;position:number};
 export type Reaction={role:Role;place_id:string;favorite:number;vote:number};
-export type Check={id:string;title:string;notes:string;done:number;position:number};
+export type Check={id:string;title:string;notes:string;done:number;position:number;category?:string;timing?:string};
 export type Visit={slot_id:string;place_id:string;position:number;completed_at:string|null};
 export type GuideData={role:Role;meta:Record<string,string>;places:Place[];slots:Slot[];options:Option[];reactions:Reaction[];checklist:Check[];visits?:Visit[];duo:DuoState};
 export function safeUrl(value:string):string {

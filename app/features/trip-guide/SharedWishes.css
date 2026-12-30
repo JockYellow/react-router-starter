@@ -168,3 +168,8 @@
 .prep-editor {display:grid;gap:8px;padding:12px;border:1px solid #85604766;}
 .prep-editor label {display:grid;gap:4px;font-size:14px;}
 .prep-editor input,.prep-editor textarea {width:100%;padding:8px;color:#292b28;background:#f4efe6;border:1px solid #85604777;font:inherit;font-size:16px;}
+.prep-editor select {width:100%;min-height:44px;padding:8px;color:#292b28;background:#f4efe6;border:1px solid #85604777;font:inherit;font-size:16px;}
+.prep-group-tabs {display:flex;gap:8px;}
+.tv2 .prep-group-tabs button {flex:1;border:1px solid #85604777;border-radius:3px;}
+.tv2 .prep-group-tabs button[aria-pressed="true"] {background:#856047;color:#eae5da;}
+.wish-list h3 small {display:inline;font:400 12px system-ui;color:#856047;margin-left:8px;}
