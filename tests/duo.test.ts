@@ -395,7 +395,7 @@ test("owner text edits preserve card identity, stage and progress, and reject st
   sqlite.close();
 });
 
-import { chapters, openChapters, chapterOf, drawFromPool, moonGroup, talkInfo } from "../app/features/trip-guide/duo-pools";
+import { chapters, openChapters, chapterOf, drawFromPool, talkInfo } from "../app/features/trip-guide/duo-pools";
 
 test("Taipei chapter boundaries and daily mode cover 30 distinct questions", () => {
   const ids = chapters.flatMap(c => c.ids.map(n => "talk-"+String(n).padStart(2,"0")));
@@ -425,20 +425,23 @@ test("old shuffled decks gain new cards, held cards wait for return and complete
   assert.equal(s.resolved.length,21);
 });
 
-test("moon categories consume shared progress and repeat only after the selected pool ends",()=>{
+test("moon ignores old category settings and cycles only after all available cards",()=>{
   const ids=Array.from({length:30},(_,i)=>"intimacy-"+String(i+1).padStart(2,"0"));
-  const draw=(s:ReturnType<typeof initialDeck>,op:string)=>drawFromPool(s,ids,false,op,op==="duoComplete"?s.active!:"",()=>0);
-  let s=draw(initialDeck(),"duoDraw");
-  const seen=new Set();
-  for(let i=0;i<22;i++){
-    assert.equal(moonGroup(Number(s.active!.slice(-2))),"pose");
-    seen.add(s.active);s=draw(s,"duoComplete");
+  for (const moon of ["pose","hand","oral","all"]) {
+    const legacy={...initialDeck(),moon,removed:[ids[0]],resolved:[ids[1]],active:ids[2]};
+    let state=drawFromPool(legacy,ids,false,"duoDraw","");
+    assert.equal(state.active,ids[2]);
+    const seen=new Set<string>();
+    for(let i=0;i<28;i++){
+      assert.equal(state.cycle,1);
+      seen.add(state.active!);
+      state=drawFromPool(state,ids,false,"duoComplete",state.active!);
+    }
+    assert.deepEqual(seen,new Set(ids.slice(2)));
+    assert.equal(state.cycle,2);
+    assert.notEqual(state.active,ids[0]);
+    assert.notEqual(state.active,state.last);
   }
-  assert.equal(seen.size,22);assert.equal(s.cycle,2);
-  s=draw(s,"duoComplete");const previous=s.last;
-  s.moon="hand";s=draw(s,"duoPool");assert.equal(s.active,"intimacy-13");
-  s=draw(s,"duoComplete");s.moon="all";s=draw(s,"duoPool");
-  assert(s.resolved.includes(previous!) && s.resolved.includes("intimacy-13"));
 });
 
 test("repeatable inserts, guest chapter restrictions, shared selections and revision checks", async t=>{
@@ -455,7 +458,7 @@ test("repeatable inserts, guest chapter restrictions, shared selections and revi
     assert.equal((await updateDuo(db,"duoPool",payload)).status,200);
     assert.equal((await updateDuo(db,"duoPool",payload)).status,409);
     const guest=await loadDuo(db,"guest",journeyGuest);
-    assert.equal(chapterOf(guest.current.talk!.id),5);assert.equal(guest.moonMode,undefined);
+    assert.equal(chapterOf(guest.current.talk!.id),5);assert(!("moonMode" in guest));
     assert.equal(guest.allCards.talk.length,0);
   } finally {sqlite.close();}
 });

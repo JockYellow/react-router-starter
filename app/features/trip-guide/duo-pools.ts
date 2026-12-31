@@ -8,8 +8,6 @@ export const chapters = [
   { name: "未完待續", when: "第三天", ids: [18,19,20,24,25] },
   { name: "往後的日子", when: "旅後", ids: [26,27,28,29,30] },
 ];
-export const moonModes = { pose: "雙人體位", hand: "手部", oral: "口部", all: "混抽" };
-export type MoonMode = keyof typeof moonModes;
 export function moonGroup(n: number) {
   return n >= 13 && n <= 15 ? "hand" : n >= 16 && n <= 20 ? "oral" : "pose";
 }
@@ -42,10 +40,10 @@ export function inPool(s: DeckState, id: string, talk: boolean) {
     const chapter = selectedChapter(s,opened);
     return (!chapter || chapterOf(id) === chapter) && !s.held.includes(id) && chapterOf(id) <= Math.max(opened,s.unlocked);
   }
-  return s.moon === "all" || moonGroup(Number(id.split("-")[1])) === s.moon;
+  return true;
 }
 
-// Completed IDs are shared between filters. Old shuffled queues may predate the new cards.
+// Moon cards share one cycle regardless of any previously saved filter. Old shuffled queues may predate the new cards.
 export function drawFromPool(state: DeckState, ids: string[], talk: boolean, op: string, id: string, random = Math.random) {
   const s = { ...state };
   if (op === "duoRestore") return { ...s, removed: s.removed.filter(x => x !== id) };

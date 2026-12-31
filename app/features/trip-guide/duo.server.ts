@@ -1,4 +1,4 @@
-import { chapterOf, drawFromPool, inPool, moonModes, openChapters, talkInfo, type MoonMode } from "./duo-pools";
+import { chapterOf, drawFromPool, inPool, openChapters, talkInfo } from "./duo-pools";
 import type { DuoCard, DuoDeck, DuoState, DuoTodo } from "./duo-types";
 import { deckFinished, duoDecks, emptyDuo, initialDeck, transitionDeck, type DuoCardAction, type DeckState } from "./duo-progress";
 import { deckVisible, guestSettings, type GuestSettings } from "./guest-policy";
@@ -50,7 +50,6 @@ function parseState(json: string | undefined): DeckState {
       held: strings(s.held),
       chapter: Number.isInteger(s.chapter) && s.chapter! >= 0 && s.chapter! <= 6 ? s.chapter : null,
       unlocked: Number.isInteger(s.unlocked) && s.unlocked! <= 6 && s.unlocked! >= 0 ? s.unlocked : 0,
-      moon: s.moon && Object.hasOwn(moonModes,s.moon) ? s.moon : s.active?.startsWith("intimacy-") ? "all" : "pose",
       mode: s.mode === "activity" || s.mode === "disclosure" ? s.mode : "mixed",
       stage: [1, 2, 3].includes(s.stage ?? 0) ? s.stage! : 1,
       nextKind: s.nextKind === "activity" ? "activity" : "disclosure",
@@ -86,7 +85,6 @@ export async function loadDuo(db: D1Database, role: "owner" | "guest" = "owner",
     const state = parseState(row?.state_json);
     if (role === "owner") result.allCards[deck] = items.map(cardFromRow);
     if (deck === "talk") result.talkInfo = talkInfo(state,items.map(c => c.id));
-    if (deck === "intimacy") result.moonMode = state.moon;
     const visible = (id: string) => role === "owner" || deck !== "talk" || chapterOf(id) <= result.talkInfo!.limit;
     const current = items.find(c => c.id === state.active && ((deck !== "talk" && deck !== "intimacy") || inPool(state,c.id,deck === "talk")));
     result.current[deck] = current ? playableCard(current) : null;
@@ -187,22 +185,17 @@ export async function updateDuo(db: D1Database, op: string, form: FormData, role
   const pooled = deck === "talk" || deck === "intimacy";
   if ((op === "duoHold" || op === "duoReturn") && deck !== "talk") return fail("僅適用於心語。");
   if (op === "duoPool") {
-    if (!pooled) return fail("牌組無效。");
-    if (deck === "talk") {
-      const opened = openChapters();
-      const chapter = Number(mode);
-      if (!/^[0-6]$/.test(mode)) return fail("章節無效。");
-      if (chapter > Math.max(state.unlocked,opened)) {
-        if (role !== "owner" || field(form,"unlock") !== "1") return fail("章節尚未開放。",403);
-        state.unlocked = chapter;
-      }
-      state.chapter = chapter;
-      state.singleChapter = chapter !== 0;
-      state.dailyChoice = opened === 6;
-    } else {
-      if (!Object.hasOwn(moonModes,mode)) return fail("月夜分類無效。");
-      state.moon = mode as MoonMode;
+    if (deck !== "talk") return fail("僅心語可選章節。");
+    const opened = openChapters();
+    const chapter = Number(mode);
+    if (!/^[0-6]$/.test(mode)) return fail("章節無效。");
+    if (chapter > Math.max(state.unlocked,opened)) {
+      if (role !== "owner" || field(form,"unlock") !== "1") return fail("章節尚未開放。",403);
+      state.unlocked = chapter;
     }
+    state.chapter = chapter;
+    state.singleChapter = chapter !== 0;
+    state.dailyChoice = opened === 6;
   }
   if (deck === "talk" && id && role !== "owner" && chapterOf(id) > Math.max(openChapters(),state.unlocked)) return fail("章節尚未開放。",403);
   if (op === "duoReset") {

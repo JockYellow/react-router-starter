@@ -1,4 +1,4 @@
-import { chapters, moonModes } from "./duo-pools";
+import { chapters } from "./duo-pools";
 import { useEffect, useId, useRef, useState, type PointerEvent } from "react";
 import { ArrowLeft, Bookmark, Camera, Check, ChevronRight, Heart, ListChecks, MessageCircle, Moon, RotateCcw, Trash2, X } from "lucide-react";
 import DuoMoonDiagram from "./DuoMoonDiagram";
@@ -332,10 +332,6 @@ export default function DuoCompass({ duo: initial, role, preview = false, guestS
         {current && <button disabled={busy} onClick={() => cardAction("duoHold")}>留到以後</button>}
         {info.held > 0 && <button disabled={busy} onClick={() => void send({op:"duoReturn",deck,revision:String(duo.revisions.talk)})}>放回 {info.held} 張</button>}
       </div>}
-      {duo?.available && panel === "card" && deck === "intimacy" && <nav className="duo-mode-tabs duo-moon-pools" aria-label="月夜分類">
-        {Object.entries(moonModes).map(([mode,name]) => <button key={mode} disabled={busy} aria-pressed={mode === duo.moonMode}
-          onClick={() => choosePool(mode)}>{name}</button>)}
-      </nav>}
         {deck === "flirt" && <div className="duo-stages">
           <nav className="duo-mode-tabs" aria-label="悸動抽選模式">
             {modes.map(([mode, label]) => <button key={mode} disabled={busy} aria-pressed={duo.flirtMode === mode}
@@ -424,7 +420,7 @@ export default function DuoCompass({ duo: initial, role, preview = false, guestS
 
           </div>
         </div> : <div className="duo-empty">
-          <p>{duo.finished[deck] ? (deck === "talk" && info ? (info.held ? "暫留的心語可以隨時放回。" : info.selected ? "這章聊完了，想聊時再選下一章。" : info.limit < 6 ? "目前開放的都聊完了，下一章再繼續。" : "心語都聊完了，收藏裡還能回味。") : deck === "intimacy" ? "這一類沒有可抽的牌，試試其他分類。" : deck !== "flirt" ? "這組卡片已完成。" : duo.flirtMode === "disclosure" ? "這個階段的問題都聊完了，可以切換到只互動。" : "這個階段沒有可抽的卡片，試試其他階段。") : busy ? "翻牌中…" : "準備好就翻牌。"}</p>
+          <p>{duo.finished[deck] ? (deck === "talk" && info ? (info.held ? "暫留的心語可以隨時放回。" : info.selected ? "這章聊完了，想聊時再選下一章。" : info.limit < 6 ? "目前開放的都聊完了，下一章再繼續。" : "心語都聊完了，收藏裡還能回味。") : deck === "intimacy" ? "月夜已沒有可抽的牌，可以從「已除去」放回。" : deck !== "flirt" ? "這組卡片已完成。" : duo.flirtMode === "disclosure" ? "這個階段的問題都聊完了，可以切換到只互動。" : "這個階段沒有可抽的卡片，試試其他階段。") : busy ? "翻牌中…" : "準備好就翻牌。"}</p>
           {deck === "talk" && info && info.selected > 0 && info.selected < info.limit && duo.finished.talk &&
             <button className="duo-primary" disabled={busy} onClick={() => choosePool(String(info.selected+1))}>下一章 · {chapters[info.selected].name}</button>}
           {!duo.finished[deck] && <button className="duo-primary" disabled={busy} onClick={() => void send({ op: "duoDraw", deck, revision: String(duo.revisions[deck]) })}>翻開卡片</button>}

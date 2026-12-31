@@ -2,7 +2,7 @@ import type { DuoCard, DuoDeck, DuoState, FlirtMode } from "./duo-types";
 
 export const duoDecks: DuoDeck[] = ["photo", "talk", "flirt", "intimacy"];
 export type DeckState = {
-  chapter: number | null; dailyChoice?: boolean; singleChapter?: boolean; unlocked: number; held: string[]; moon: import("./duo-pools").MoonMode;
+  chapter: number | null; dailyChoice?: boolean; singleChapter?: boolean; unlocked: number; held: string[];
   cursor: number; active: string | null; deferred: string[]; cycle: number; order: string[];
   resolved: string[]; stage: number; nextKind: "disclosure" | "activity"; last: string | null;
   mode: FlirtMode;
@@ -13,7 +13,7 @@ export type DeckState = {
 export type DeckAction = "duoDraw" | "duoComplete" | "duoSkip" | "duoDefer" | "duoNextStage";
 export type OrderedCard = Pick<DuoCard, "id" | "kind" | "subtitle">;
 export const initialDeck = (): DeckState => ({
-  chapter: null, unlocked: 0, held: [], moon: "pose", cursor: 0, active: null, deferred: [], cycle: 1, order: [], resolved: [],
+  chapter: null, unlocked: 0, held: [], cursor: 0, active: null, deferred: [], cycle: 1, order: [], resolved: [],
   stage: 1, mode: "mixed", nextKind: "disclosure", last: null, removed: [], favorites: [], levels: {},
 });
 export function emptyDuo(): DuoState {
