@@ -1,13 +1,17 @@
 import { chapters, moonModes } from "./duo-pools";
 import { useEffect, useId, useRef, useState, type PointerEvent } from "react";
 import { ArrowLeft, Bookmark, Camera, Check, ChevronRight, Heart, ListChecks, MessageCircle, Moon, RotateCcw, Trash2, X } from "lucide-react";
+import DuoMoonDiagram from "./DuoMoonDiagram";
 import DuoPhotoArt from "./DuoPhotoArt";
 import DuoCardFace, { CardBack } from "./DuoCardFace";
 import type { DuoDeck, DuoState } from "./duo-types";
 import "../../styles/duo-compass.css";
 
 type Props = { duo?: DuoState; role: "owner" | "guest"; preview?: boolean; guestSectorCount?: number };
+const holdMs = 400;
+type Pull = "up" | "left" | "right";
 type CardSwipe = {
+  hold?: { direction: Pull; x: number; y: number; timer: number; ready: boolean };
   pointerId: number;
   x: number;
   y: number;
@@ -15,6 +19,15 @@ type CardSwipe = {
   forceCard: boolean;
   axis?: "x" | "y" | "scroll";
 };
+
+function pullDirection(axis: CardSwipe["axis"], dx: number, dy: number): Pull | null {
+  if (axis === "y" && dy <= -72 && Math.abs(dx) < -dy * .75) return "up";
+  if (axis === "x" && Math.abs(dx) >= 72 && Math.abs(dy) < Math.abs(dx) * .75) return dx < 0 ? "left" : "right";
+  return null;
+}
+function stillHolding(hold: CardSwipe["hold"], direction: Pull | null, x: number, y: number) {
+  return !!hold && hold.direction === direction && Math.hypot(hold.x-x, hold.y-y) <= 14;
+}
 
 const decks = [
   { id: "photo", label: "拾光", roast: "初焙", icon: Camera, color: "#EAE5DA" },
@@ -131,6 +144,28 @@ export default function DuoCompass({ duo: initial, role, preview = false, guestS
   const [error, setError] = useState("");
   const [undo, setUndo] = useState<{ deck: DuoDeck; id: string; title: string } | null>(null);
   const swipe = useRef<CardSwipe | null>(null);
+  const [back, setBack] = useState(false);
+  const [cue, setCue] = useState<{direction: Pull; ready: boolean; token: number} | null>(null);
+  function resetPull() {
+    window.clearTimeout(swipe.current?.hold?.timer);
+    swipe.current = null;
+    setOffset({x:0,y:0});
+    setCue(null);
+  }
+  function trackPull(start: CardSwipe, dx: number, dy: number) {
+    const direction = pullDirection(start.axis,dx,dy);
+    if (stillHolding(start.hold,direction,dx,dy)) return;
+    window.clearTimeout(start.hold?.timer);
+    start.hold = undefined;
+    if (!direction) { setCue(null); return; }
+    const timer = window.setTimeout(() => {
+      if (swipe.current !== start || start.hold?.timer !== timer) return;
+      start.hold.ready = true;
+      setCue({direction,ready:true,token:timer});
+    },holdMs);
+    start.hold = {direction,x:dx,y:dy,timer,ready:false};
+    setCue({direction,ready:false,token:timer});
+  }
   const suppressCardClick = useRef(false);
   const [offset, setOffset] = useState({ x: 0, y: 0 });
   const [zoom, setZoom] = useState<import("./duo-types").DuoCard | null>(null);
@@ -150,7 +185,16 @@ export default function DuoCompass({ duo: initial, role, preview = false, guestS
     if (!el.open) el.showModal();
     return () => { if (el.open) el.close(); };
   }, [!!panel]);
-  useEffect(() => { setStep(0); setOffset({ x: 0, y: 0 }); swipe.current = null; }, [deck, current?.id]);
+  useEffect(() => {
+    setStep(0); setBack(false); resetPull();
+    window.addEventListener("blur",resetPull);
+    document.addEventListener("visibilitychange",resetPull);
+    return () => {
+      window.clearTimeout(swipe.current?.hold?.timer);
+      window.removeEventListener("blur",resetPull);
+      document.removeEventListener("visibilitychange",resetPull);
+    };
+  }, [deck, current?.id, panel]);
   useEffect(() => {
     const el = zoomDialog.current;
     if (!zoom || !el) return;
@@ -250,6 +294,8 @@ export default function DuoCompass({ duo: initial, role, preview = false, guestS
         {(panel === "removed" || panel === "favorites") && <button aria-label="返回卡片" onClick={() => { setPanel("card"); setError(""); }}><ArrowLeft size={20}/></button>}
         <h2 id="duo-title">{panel === "removed" ? "已除去 · " + selected.label : panel === "favorites" ? "收藏 · " + selected.label : selected.label}</h2>
         {panel === "card" && (deck === "photo" || deck === "talk") && <button aria-label="查看收藏" onClick={() => { setPanel("favorites"); setSavedId(null); setStep(0); setError(""); }}><Bookmark size={20}/></button>}
+        {panel === "card" && current && deck === "intimacy" && <button type="button" className="duo-turn" aria-pressed={back} disabled={busy}
+              onClick={() => { setBack(!back); dialog.current?.scrollTo({top:0}); }}><RotateCcw size={16}/>{back ? "翻回正面" : "翻看背面示意圖"}</button>}
         {panel === "card" && <button aria-label="查看已除去卡片" onClick={() => setPanel("removed")}><ListChecks size={20}/></button>}
         <button onClick={() => { setPanel(null); setError(""); }} aria-label="關閉"><X size={22}/></button>
       </header>
@@ -278,7 +324,7 @@ export default function DuoCompass({ duo: initial, role, preview = false, guestS
       {duo?.available && panel === "card" && deck === "talk" && info && <div className="duo-pools">
         <select aria-label="心語章節" disabled={busy} value={info.selected}
           onChange={e => choosePool(e.target.value, Number(e.target.value) > info.limit)}>
-          {info.daily && <option value="0">今天聊什麼 · 剩 {info.counts.reduce((a,b) => a+b,0)} 張</option>}
+          <option value="0">{info.daily ? "今天聊什麼" : "混抽前" + ({4:"四",5:"五",6:"六"} as Record<number,string>)[info.limit] + "章"} · 剩 {info.counts.reduce((a,b) => a+b,0)} 張</option>
           {chapters.map((c,i) => <option key={c.name} value={i+1} disabled={i >= info.limit && role !== "owner"}>
             {i+1} · {c.name}（{i >= info.limit ? c.when + (role === "owner" ? "／提早開啟" : "開放") : "剩 " + info.counts[i] + " 張"}）
           </option>)}
@@ -304,11 +350,17 @@ export default function DuoCompass({ duo: initial, role, preview = false, guestS
           {duo.stage < 3 && <button disabled={busy} onClick={() => stage(duo.stage + 1)}>下一階段 <ChevronRight size={16}/></button>}
           </div>}
         </div>}
+        {cue && <div className="duo-pull-cue" role="status" data-ready={cue.ready} key={cue.token}>
+          {cue.direction === "up" ? "↑ " : cue.direction === "left" ? "← " : "→ "}
+          {cue.ready ? "放開" : "停住片刻，放開"}{cue.direction === "up" ? "完成" : "換一張"} · 拉回取消
+          {!cue.ready && <i style={{animationDuration:holdMs+"ms"}}/>}
+        </div>}
         {current ? <div className="duo-card-motion" key={current.id}
           style={{ transform: `translate(${offset.x}px, ${offset.y}px) rotate(${offset.x/22}deg)`, transition: offset.x || offset.y ? "none" : undefined }}
           onPointerDown={e => {
             suppressCardClick.current = false;
-            if (busy || pending.current || !e.isPrimary || e.button !== 0) return;
+            if (!e.isPrimary) { resetPull(); return; }
+            if (busy || pending.current || e.button !== 0) return;
             const target = e.target as Element;
             // Photo artwork accepts both a tap to enlarge and a drag to change cards.
             if (target.closest("button,a,input") && !target.closest(".duo-polaroid")) return;
@@ -333,25 +385,22 @@ export default function DuoCompass({ duo: initial, role, preview = false, guestS
               e.currentTarget.setPointerCapture(e.pointerId);
             }
             if (start.axis === "scroll" && dialog.current) dialog.current.scrollTop = start.scrollTop - dy;
-            if (start.axis === "x") setOffset({ x: dx, y: 0 });
-            if (start.axis === "y") setOffset({ x: 0, y: Math.min(0, dy) });
+            if (start.axis === "x" || start.axis === "y") trackPull(start,dx,dy);
+            if (start.axis === "x") setOffset({ x: Math.max(-96,Math.min(96,dx)), y: 0 });
+            if (start.axis === "y") setOffset({ x: 0, y: Math.max(-96,Math.min(0, dy)) });
           }}
           onPointerUp={e => {
             const start = swipe.current;
             if (!start || start.pointerId !== e.pointerId) return;
-            swipe.current = null;
-            setOffset({ x: 0, y: 0 });
-            if (busy || pending.current) return;
             const dx = e.clientX - start.x, dy = e.clientY - start.y;
-            if (start.axis === "y" && dy < -55) cardAction("duoComplete");
-            else if (start.axis === "x" && Math.abs(dx) > 55) cardAction("duoDefer");
+            const direction = pullDirection(start.axis, dx, dy);
+            const commit = start.hold?.ready && stillHolding(start.hold,direction,dx,dy);
+            resetPull();
+            if (commit && !busy && !pending.current) cardAction(direction === "up" ? "duoComplete" : "duoDefer");
           }}
-          onPointerCancel={() => { swipe.current = null; setOffset({ x: 0, y: 0 }); }}
+          onPointerCancel={resetPull}
           onLostPointerCapture={e => {
-            if (e.target === e.currentTarget && swipe.current?.pointerId === e.pointerId) {
-              swipe.current = null;
-              setOffset({ x: 0, y: 0 });
-            }
+            if (e.target === e.currentTarget && swipe.current?.pointerId === e.pointerId) resetPull();
           }}
           onClickCapture={e => {
             if (suppressCardClick.current) {
@@ -360,14 +409,22 @@ export default function DuoCompass({ duo: initial, role, preview = false, guestS
               e.stopPropagation();
             }
           }}>
-          <div className="duo-swipe-handle">向上滑完成 · 左右滑換一張</div>
-          <div className="duo-flip">
+          <div className="duo-swipe-handle">↑ 完成　↔ 換牌　拉住等提示再放開</div>
+          <div className={"duo-flip" + (back ? " is-diagram" : "")}>
+            {deck === "intimacy" && back ? <article className="duo-card duo-card-intimacy duo-diagram" aria-label="月夜背面">
+              <div className="duo-card-top"><span>月夜 · 示意圖</span><span>{String(current.order).padStart(2,"0")}</span></div>
+              <h3>{current.subtitle || current.title}</h3>
+              <DuoMoonDiagram order={current.order}/>
+              <p>{current.text}</p>
+            </article> : <>
             <div className="duo-flip-back"><CardBack deck={deck} kind={current.kind}/></div>
             <DuoCardFace card={current} step={step} setStep={setStep} stage={duo.stage}
               progress={duo.progress[deck]} total={duo.totals[deck]} onZoom={() => setZoom(current)}/>
+            </>}
+
           </div>
         </div> : <div className="duo-empty">
-          <p>{duo.finished[deck] ? (deck === "talk" && info ? (info.held ? "暫留的心語可以隨時放回。" : info.selected ? "這章聊完了，想聊時再選下一章。" : "心語都聊完了，收藏裡還能回味。") : deck === "intimacy" ? "這一類沒有可抽的牌，試試其他分類。" : deck !== "flirt" ? "這組卡片已完成。" : duo.flirtMode === "disclosure" ? "這個階段的問題都聊完了，可以切換到只互動。" : "這個階段沒有可抽的卡片，試試其他階段。") : busy ? "翻牌中…" : "準備好就翻牌。"}</p>
+          <p>{duo.finished[deck] ? (deck === "talk" && info ? (info.held ? "暫留的心語可以隨時放回。" : info.selected ? "這章聊完了，想聊時再選下一章。" : info.limit < 6 ? "目前開放的都聊完了，下一章再繼續。" : "心語都聊完了，收藏裡還能回味。") : deck === "intimacy" ? "這一類沒有可抽的牌，試試其他分類。" : deck !== "flirt" ? "這組卡片已完成。" : duo.flirtMode === "disclosure" ? "這個階段的問題都聊完了，可以切換到只互動。" : "這個階段沒有可抽的卡片，試試其他階段。") : busy ? "翻牌中…" : "準備好就翻牌。"}</p>
           {deck === "talk" && info && info.selected > 0 && info.selected < info.limit && duo.finished.talk &&
             <button className="duo-primary" disabled={busy} onClick={() => choosePool(String(info.selected+1))}>下一章 · {chapters[info.selected].name}</button>}
           {!duo.finished[deck] && <button className="duo-primary" disabled={busy} onClick={() => void send({ op: "duoDraw", deck, revision: String(duo.revisions[deck]) })}>翻開卡片</button>}

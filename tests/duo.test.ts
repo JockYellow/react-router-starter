@@ -400,20 +400,22 @@ import { chapters, openChapters, chapterOf, drawFromPool, moonGroup, talkInfo } 
 test("Taipei chapter boundaries and daily mode cover 30 distinct questions", () => {
   const ids = chapters.flatMap(c => c.ids.map(n => "talk-"+String(n).padStart(2,"0")));
   assert.equal(new Set(ids).size,30);
-  for (let day=1;day<=4;day++) {
+  for (let day=3;day<=4;day++) {
     const midnight=Date.parse("2027-01-0"+day+"T00:00:00+08:00");
     assert.equal(openChapters(midnight-1),day+1);
     assert.equal(openChapters(midnight),day+2);
   }
   const s={...initialDeck(),resolved:["talk-02"],removed:["talk-12"],held:["talk-24"]};
   assert.equal(talkInfo(s,ids,6).ready,27);
-  assert.equal(talkInfo(s,ids,2).ready,4);
+  assert.equal(openChapters(Date.parse("2026-12-31T12:00:00+08:00")),4);
+  assert.equal(talkInfo({...s,chapter:2},ids,4).ready,18);
+  assert.equal(talkInfo(s,ids,5).ready,22);
 });
 
 test("old shuffled decks gain new cards, held cards wait for return and completed chapters stop", () => {
   const ids=Array.from({length:30},(_,i)=>"talk-"+String(i+1).padStart(2,"0"));
   let s=initialDeck();
-  s.chapter=1; s.order=ids.slice(0,20); s.cursor=20; s.resolved=ids.slice(0,20);
+  s.singleChapter=true; s.chapter=1; s.order=ids.slice(0,20); s.cursor=20; s.resolved=ids.slice(0,20);
   s=drawFromPool(s,ids,true,"duoDraw","");assert.equal(s.active,"talk-21");
   s=drawFromPool(s,ids,true,"duoHold","talk-21");assert.equal(s.active,null);
   s=drawFromPool(s,ids,true,"duoReturn","");assert.equal(s.active,"talk-21");
@@ -448,12 +450,12 @@ test("repeatable inserts, guest chapter restrictions, shared selections and revi
     const before=await loadDuo(db);
     assert.equal(before.allCards.talk.length,10);assert.equal(before.allCards.intimacy.length,10);
     assert(before.allCards.talk.every(c=>c.depths?.length===3&&c.depths[0]===c.text));
-    const payload=form({deck:"talk",mode:"3",unlock:"1",revision:"0"});
+    const payload=form({deck:"talk",mode:"5",unlock:"1",revision:"0"});
     assert.equal((await updateDuo(db,"duoPool",payload,"guest",journeyGuest)).status,403);
     assert.equal((await updateDuo(db,"duoPool",payload)).status,200);
     assert.equal((await updateDuo(db,"duoPool",payload)).status,409);
     const guest=await loadDuo(db,"guest",journeyGuest);
-    assert.equal(guest.current.talk?.id,"talk-22");assert.equal(guest.moonMode,undefined);
+    assert.equal(chapterOf(guest.current.talk!.id),5);assert.equal(guest.moonMode,undefined);
     assert.equal(guest.allCards.talk.length,0);
   } finally {sqlite.close();}
 });
@@ -474,4 +476,27 @@ test("after the trip, unfinished chapters mix by default until a chapter is chos
     assert.equal((await pick("6","1")).status,200);
     assert.equal((await loadDuo(db)).talkInfo?.selected,6);
   } finally {sqlite.close();}
+});
+
+test("mixed conversation draws include chapters 1–4, with 5 and 6 added on their own dates", t => {
+  let now=Date.parse("2026-12-31T12:00:00+08:00");
+  t.mock.method(Date,"now",()=>now);
+  const ids=Array.from({length:30},(_,i)=>"talk-"+String(i+1).padStart(2,"0"));
+  let state=initialDeck();
+  state.chapter=2; // legacy single chapter
+  for (const [day,limit,count] of [[0,4,20],[3,5,5],[4,6,5]]) {
+    if(day) now=Date.parse("2027-01-0"+day+"T00:00:00+08:00");
+    assert.equal(talkInfo(state,ids).selected,0);
+    assert.equal(talkInfo(state,ids).ready,count);
+    state=drawFromPool(state,ids,true,"duoDraw","");
+    const seen=new Set<string>();
+    while(state.active){
+      assert(chapterOf(state.active)<=limit);
+      assert(!seen.has(state.active));
+      seen.add(state.active);
+      state=drawFromPool(state,ids,true,"duoComplete",state.active);
+    }
+    assert.equal(seen.size,count);
+  }
+  assert.equal(state.resolved.length,30);
 });

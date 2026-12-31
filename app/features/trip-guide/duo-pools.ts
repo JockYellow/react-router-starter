@@ -15,15 +15,16 @@ export function moonGroup(n: number) {
 }
 export function openChapters(now = Date.now()) {
   const day = new Date(now + 8 * 3600000).toISOString().slice(0,10);
-  return 2 + ["2027-01-01","2027-01-02","2027-01-03","2027-01-04"].filter(d => day >= d).length;
+  return 4 + ["2027-01-03","2027-01-04"].filter(d => day >= d).length;
 }
 export function chapterOf(id: string) {
   const i = chapters.findIndex(c => c.ids.includes(Number(id.split("-")[1])));
   return i < 0 ? 1 : i + 1;
 }
 function selectedChapter(state: DeckState, opened: number) {
-  if (opened === 6 && !state.dailyChoice) return 0;
-  return state.chapter ?? 1;
+  // Chapter choices saved before mixed draws became the default should not pin a deck.
+  if (!state.singleChapter || (opened === 6 && !state.dailyChoice)) return 0;
+  return state.chapter ?? 0;
 }
 export function talkInfo(state: DeckState, ids: string[], opened = openChapters()) {
   const limit = Math.max(opened, state.unlocked);

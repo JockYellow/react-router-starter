@@ -191,12 +191,13 @@ export async function updateDuo(db: D1Database, op: string, form: FormData, role
     if (deck === "talk") {
       const opened = openChapters();
       const chapter = Number(mode);
-      if (!/^[0-6]$/.test(mode) || (!chapter && opened < 6)) return fail("章節無效。");
+      if (!/^[0-6]$/.test(mode)) return fail("章節無效。");
       if (chapter > Math.max(state.unlocked,opened)) {
         if (role !== "owner" || field(form,"unlock") !== "1") return fail("章節尚未開放。",403);
         state.unlocked = chapter;
       }
       state.chapter = chapter;
+      state.singleChapter = chapter !== 0;
       state.dailyChoice = opened === 6;
     } else {
       if (!Object.hasOwn(moonModes,mode)) return fail("月夜分類無效。");
