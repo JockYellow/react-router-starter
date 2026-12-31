@@ -83,7 +83,7 @@ export async function loadDuo(db: D1Database, role: "owner" | "guest" = "owner",
   return visibleDuo(result, role, settings);
 }
 type OperationResult = { error?: string; status: number };
-export const duoOperations = ["duoDraw", "duoComplete", "duoSkip", "duoDefer", "duoRemove", "duoRestore", "duoSetStage", "duoSetMode", "duoFavorite", "duoReset", "duoTodoAdd", "duoTodoToggle", "duoTodoDelete", "duoTodoRename"] as const;
+export const duoOperations = ["duoDraw", "duoComplete", "duoSkip", "duoDefer", "duoRemove", "duoRestore", "duoSetStage", "duoSetMode", "duoFavorite", "duoReset", "duoEditText", "duoTodoAdd", "duoTodoToggle", "duoTodoDelete", "duoTodoRename"] as const;
 const field = (form: FormData, key: string): string => typeof form.get(key) === "string" ? String(form.get(key)).trim() : "";
 const fail = (error: string, status = 400): OperationResult => ({ error, status });
 /** D1 compare-and-swap prevents simultaneous visitors from losing deck updates. */
@@ -93,10 +93,29 @@ export async function updateDuo(db: D1Database, op: string, form: FormData, role
   if (role === "guest" && !op.startsWith("duoTodo") &&
     (!duoDecks.includes(field(form, "deck") as DuoDeck) || !deckVisible(role, settings, field(form, "deck") as DuoDeck)))
     return fail("目前未開放此卡組。", 403);
-  if (role !== "owner" && op === "duoReset")
+  if (role !== "owner" && ["duoReset","duoEditText"].includes(op))
     return fail("此卡組僅供管理旅人操作。", 403);
   if (!await hasSchema(db)) return fail("雙人卡牌資料尚未啟用。", 503);
   const id = field(form, "id");
+  if (op === "duoEditText") {
+    const row = await db.prepare("SELECT * FROM trip_guide_duo_cards WHERE id=? AND deck=?").bind(id,field(form,"deck")).first<CardRow>();
+    if (!row) return fail("找不到卡片。",404);
+    let original: DuoCard, draft: DuoCard;
+    try { original = JSON.parse(field(form,"original")); draft = JSON.parse(field(form,"draft")); }
+    catch { return fail("文字格式無效。"); }
+    const current = cardFromRow(row);
+    if (!original || !draft || JSON.stringify(original)!==JSON.stringify(current)) return fail("卡片文字已更新，請重新整理後再修改。",409);
+    const valid = (value:unknown,max:number,required=false):value is string => typeof value==="string" && value.length<=max && (!required || !!value.trim());
+    if (!valid(draft.title,200,true) || !valid(draft.text,1500,!current.depths?.length)) return fail("請確認名稱及主要文字長度。");
+    if (current.depths && (!Array.isArray(draft.depths) || draft.depths.length!==current.depths.length || !draft.depths.every(q=>valid(q,1500,true)))) return fail("請保留每層問題並填入文字。");
+    const subtitle = row.deck!=="flirt" && current.subtitle!==undefined ? draft.subtitle : row.subtitle;
+    const quote = current.quote!==undefined ? draft.quote : row.quote;
+    if ((subtitle!==null && !valid(subtitle,200)) || (quote!==null && !valid(quote,500))) return fail("副標題或短句格式無效。");
+    const depths = current.depths ? JSON.stringify(draft.depths) : row.depths;
+    const result = await db.prepare("UPDATE trip_guide_duo_cards SET title=?,text=?,depths=?,subtitle=?,quote=? WHERE id=? AND title=? AND text=? AND depths IS ? AND subtitle IS ? AND quote IS ?")
+      .bind(draft.title.trim(),draft.text.trim(),depths,subtitle,quote,id,row.title,row.text,row.depths,row.subtitle,row.quote).run();
+    return result.meta.changes ? {status:200} : fail("卡片文字已更新，請重新整理後再修改。",409);
+  }
   if (op.startsWith("duoTodo")) {
     if (op === "duoTodoAdd" || op === "duoTodoRename") {
       const text = field(form, "text");

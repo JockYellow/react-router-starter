@@ -14,3 +14,12 @@
 .duo-management .dm-detail, .duo-management .dm-confirm { border:1px solid #cabead; border-radius:14px; padding:14px; margin:12px 0; background:#f4f0e9; }
 .duo-management .dm-detail svg { max-width:100%; }
 @media(max-width:480px) { .duo-management .dm-grid { grid-template-columns:repeat(2,minmax(0,1fr)); } }
+.dm-text-overview {display:grid; gap:10px; margin:12px 0;}
+.dm-text-overview input,.dm-text-overview textarea {width:100%;box-sizing:border-box; padding:9px;border:1px solid #cabead;border-radius:7px;background:#fffdf8;color:#292b28;font:inherit;}
+.dm-text-card {border:1px solid #cabead;border-radius:10px;padding:12px;margin:8px 0;background:#f4f0e9;overflow-wrap:anywhere;}
+.dm-text-card p {white-space:pre-wrap;margin:8px 0;line-height:1.65;}
+.dm-text-heading,.dm-text-actions {display:flex;align-items:center;gap:8px;flex-wrap:wrap;}
+.dm-text-heading strong {flex:1;}
+.dm-text-card button {padding:8px 12px;border:1px solid #cabead;border-radius:7px;color:#873f36;background:#fffdf8;}
+.dm-text-card form,.dm-text-card label {display:grid;gap:6px;}
+.dm-text-card form {margin-top:10px;}

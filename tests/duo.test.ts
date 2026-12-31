@@ -377,3 +377,20 @@ test("shared favorites survive completing and resetting a deck, and removal clea
     assert.equal((await act("duoFavorite", { deck: "flirt", id: "p1", value: "1" }, "guest")).status, 403);
   } finally { sqlite.close(); }
 });
+
+test("owner text edits preserve card identity, stage and progress, and reject stale edits", async () => {
+  const {db,sqlite}=database();
+  sqlite.prepare("INSERT INTO trip_guide_duo_cards(id,deck,kind,sort_order,title,text,depths) VALUES (?,?,?,?,?,?,?)").run("test-talk","talk","talk",1,"原名稱","原內容",JSON.stringify(["一","二","三"]));
+  const before=await loadDuo(db,"owner");
+  const card=before.allCards.talk[0];
+  const draft={...card,title:"測試文字",depths:card.depths?.map((_,i)=>`問題 ${i+1}`)};
+  const payload=form({op:"duoEditText",deck:card.deck,id:card.id,original:JSON.stringify(card),draft:JSON.stringify(draft)});
+  assert.equal((await updateDuo(db,"duoEditText",payload,"guest",journeyGuest)).status,403);
+  assert.equal((await updateDuo(db,"duoEditText",payload,"owner")).status,200);
+  const after=await loadDuo(db,"owner");
+  assert.equal(after.allCards.talk[0].title,draft.title);
+  assert.deepEqual(after.allCards.talk[0].depths,draft.depths);
+  assert.deepEqual(after.revisions,before.revisions);
+  assert.equal((await updateDuo(db,"duoEditText",payload,"owner")).status,409);
+  sqlite.close();
+});

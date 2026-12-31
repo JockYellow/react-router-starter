@@ -4,6 +4,7 @@ import DuoPhotoArt from "./DuoPhotoArt";
 import { DuoMoonArt } from "./DuoMoonArt";
 import type { DuoCard, DuoDeck, DuoState } from "./duo-types";
 import "./DuoManagement.css";
+import DuoTextOverview from "./DuoTextOverview";
 
 const decks: { id: DuoDeck; label: string; icon: typeof Camera }[] = [
   { id: "photo", label: "拾光", icon: Camera },
@@ -27,6 +28,7 @@ export default function DuoManagement({ owner }: { owner: boolean }) {
   const [pending, setPending] = useState(false);
   const [error, setError] = useState("");
   const [confirm, setConfirm] = useState(false);
+  const [view, setView] = useState<"gallery"|"text"|"allText">("text");
 
   useEffect(() => {
     if (!owner) return;
@@ -62,6 +64,8 @@ export default function DuoManagement({ owner }: { owner: boolean }) {
   const cards = (duo?.allCards[deck] ?? []).filter(card => filter === "all" || removed.has(card.id));
   return <section className="duo-management">
     <h2>卡片管理</h2>
+    <div className="dm-tabs" aria-label="檢視方式">{([["text","文字總覽"],["allText","全部牌組文字"],["gallery","卡面總覽"]] as const).map(([id,label])=><button key={id} aria-pressed={view===id} onClick={()=>{setView(id);setSelected(null);}}>{label}</button>)}</div>
+    {view==="allText" && duo ? <DuoTextOverview key="all" cards={decks.flatMap(d=>duo.allCards[d.id])} removed={new Set(decks.flatMap(d=>duo.removed[d.id].map(c=>c.id)))} onUpdate={setDuo} pending={pending}/> : <>
     <div className="dm-tabs" aria-label="卡牌類別">{decks.map(({ id, label, icon: Icon }) =>
       <button key={id} aria-pressed={deck === id} onClick={() => { setDeck(id); setSelected(null); setConfirm(false); }}>
         <Icon size={16} aria-hidden="true" /> {label}
@@ -77,6 +81,7 @@ export default function DuoManagement({ owner }: { owner: boolean }) {
         <button disabled={pending} onClick={() => void reset()}>確認重置</button>{" "}
         <button disabled={pending} onClick={() => setConfirm(false)}>取消</button></div> :
         <button className="dm-reset" onClick={() => setConfirm(true)}>重置此組進度</button>}
+      {view==="text" ? <DuoTextOverview key={deck+filter} cards={cards} removed={removed} onUpdate={setDuo} pending={pending}/> : <>
       {selected && <div className="dm-detail" role="region" aria-label="卡片詳情">
         <button onClick={() => setSelected(null)}>收合詳情</button>
         {selected.deck === "photo" && <DuoPhotoArt id={selected.id} video={selected.kind === "video"} />}
@@ -93,6 +98,8 @@ export default function DuoManagement({ owner }: { owner: boolean }) {
         <span>{card.title}</span>{removed.has(card.id) && <small>已除去</small>}
       </button>)}</div>
       {!cards.length && <p>目前沒有符合的卡片。</p>}
+      </>}
+    </>}
     </>}
   </section>;
 }
