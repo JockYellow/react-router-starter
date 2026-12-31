@@ -1,3 +1,4 @@
+import { chapterOf, drawFromPool, inPool, moonModes, openChapters, talkInfo, type MoonMode } from "./duo-pools";
 import type { DuoCard, DuoDeck, DuoState, DuoTodo } from "./duo-types";
 import { deckFinished, duoDecks, emptyDuo, initialDeck, transitionDeck, type DuoCardAction, type DeckState } from "./duo-progress";
 import { deckVisible, guestSettings, type GuestSettings } from "./guest-policy";
@@ -6,6 +7,17 @@ type CardRow = {
   id: string; deck: DuoDeck; kind: DuoCard["kind"]; sort_order: number;
   title: string; text: string; depths: string | null; subtitle: string | null; quote: string | null;
 };
+function playableCard(row: CardRow): DuoCard {
+  const card = cardFromRow(row);
+  if (row.deck === "talk" && openChapters() === 6 && ["talk-14","talk-15","talk-20"].includes(row.id)) {
+    const recall = (q: string) => q.replace("這幾天相處下來", "回想旅行的那幾天")
+      .replace("到現在可以真的待在彼此身邊", "到那次真的待在彼此身邊")
+      .replace("這幾天有沒有哪個瞬間", "那幾天有沒有哪個瞬間")
+      .replace("到目前為止，這趟旅行", "回想那趟旅行，");
+    return { ...card, text: recall(card.text), depths: card.depths?.map(recall) };
+  }
+  return card;
+}
 function cardFromRow(row: CardRow): DuoCard {
   let depths: string[] | undefined;
   try {
@@ -35,6 +47,10 @@ function parseState(json: string | undefined): DeckState {
         levels[level] = { order: strings(saved.order), cursor: saved.cursor, cycle: saved.cycle };
     }
     return { ...initialDeck(), ...s, order: strings(s.order), resolved: strings(s.resolved), removed: strings(s.removed), favorites: strings(s.favorites), levels,
+      held: strings(s.held),
+      chapter: Number.isInteger(s.chapter) && s.chapter! >= 0 && s.chapter! <= 6 ? s.chapter : null,
+      unlocked: Number.isInteger(s.unlocked) && s.unlocked! <= 6 && s.unlocked! >= 0 ? s.unlocked : 0,
+      moon: s.moon && Object.hasOwn(moonModes,s.moon) ? s.moon : s.active?.startsWith("intimacy-") ? "all" : "pose",
       mode: s.mode === "activity" || s.mode === "disclosure" ? s.mode : "mixed",
       stage: [1, 2, 3].includes(s.stage ?? 0) ? s.stage! : 1,
       nextKind: s.nextKind === "activity" ? "activity" : "disclosure",
@@ -69,21 +85,26 @@ export async function loadDuo(db: D1Database, role: "owner" | "guest" = "owner",
     const row = states.results?.find(s => s.deck === deck);
     const state = parseState(row?.state_json);
     if (role === "owner") result.allCards[deck] = items.map(cardFromRow);
-    const current = items.find(c => c.id === state.active);
-    result.current[deck] = current ? cardFromRow(current) : null;
+    if (deck === "talk") result.talkInfo = talkInfo(state,items.map(c => c.id));
+    if (deck === "intimacy") result.moonMode = state.moon;
+    const visible = (id: string) => role === "owner" || deck !== "talk" || chapterOf(id) <= result.talkInfo!.limit;
+    const current = items.find(c => c.id === state.active && ((deck !== "talk" && deck !== "intimacy") || inPool(state,c.id,deck === "talk")));
+    result.current[deck] = current ? playableCard(current) : null;
     result.revisions[deck] = row?.revision ?? 0;
-    result.removed[deck] = items.filter(c => state.removed.includes(c.id)).map(cardFromRow);
-    if (deck === "photo" || deck === "talk") result.favorites[deck] = items.filter(c => state.favorites.includes(c.id) && !state.removed.includes(c.id)).map(cardFromRow);
-    result.totals[deck] = items.length - result.removed[deck].length;
+    result.removed[deck] = items.filter(c => visible(c.id) && state.removed.includes(c.id)).map(cardFromRow);
+    if (deck === "photo" || deck === "talk") result.favorites[deck] = items.filter(c => visible(c.id) && state.favorites.includes(c.id) && !state.removed.includes(c.id)).map(playableCard);
+    result.totals[deck] = items.filter(c => !state.removed.includes(c.id)).length;
     result.progress[deck] = items.filter(c => state.resolved.includes(c.id) && !state.removed.includes(c.id)).length;
     result.finished[deck] = deckFinished(state, items.map(c => ({ ...c, subtitle: c.subtitle ?? undefined })), deck);
+    if (deck === "talk") result.finished.talk = !result.talkInfo!.ready;
+    if (deck === "intimacy") result.finished.intimacy = !items.some(c => !state.removed.includes(c.id) && inPool(state,c.id,false));
     if (deck === "flirt") { result.stage = state.stage; result.flirtMode = state.mode; }
     result.cycles[deck] = state.cycle;
   }
   return visibleDuo(result, role, settings);
 }
 type OperationResult = { error?: string; status: number };
-export const duoOperations = ["duoDraw", "duoComplete", "duoSkip", "duoDefer", "duoRemove", "duoRestore", "duoSetStage", "duoSetMode", "duoFavorite", "duoReset", "duoEditText", "duoTodoAdd", "duoTodoToggle", "duoTodoDelete", "duoTodoRename"] as const;
+export const duoOperations = ["duoPool", "duoHold", "duoReturn", "duoDraw", "duoComplete", "duoSkip", "duoDefer", "duoRemove", "duoRestore", "duoSetStage", "duoSetMode", "duoFavorite", "duoReset", "duoEditText", "duoTodoAdd", "duoTodoToggle", "duoTodoDelete", "duoTodoRename"] as const;
 const field = (form: FormData, key: string): string => typeof form.get(key) === "string" ? String(form.get(key)).trim() : "";
 const fail = (error: string, status = 400): OperationResult => ({ error, status });
 /** D1 compare-and-swap prevents simultaneous visitors from losing deck updates. */
@@ -143,7 +164,7 @@ export async function updateDuo(db: D1Database, op: string, form: FormData, role
     return fail("不支援此操作。");
   }
   const deck = field(form, "deck") as DuoDeck;
-  const actions = ["duoDraw", "duoComplete", "duoSkip", "duoDefer", "duoRemove", "duoRestore", "duoSetStage", "duoSetMode", "duoFavorite", "duoReset"];
+  const actions = ["duoPool", "duoHold", "duoReturn", "duoDraw", "duoComplete", "duoSkip", "duoDefer", "duoRemove", "duoRestore", "duoSetStage", "duoSetMode", "duoFavorite", "duoReset"];
   if (!duoDecks.includes(deck) || !actions.includes(op)) return fail("卡牌操作無效。");
   const revisionText = field(form, "revision");
   const revision = Number(revisionText);
@@ -163,6 +184,26 @@ export async function updateDuo(db: D1Database, op: string, form: FormData, role
     .bind(deck).first<{ state_json: string; revision: number }>();
   if (!row || row.revision !== revision) return fail("卡牌已由另一位旅人更新，請重新整理。", 409);
   const state = parseState(row.state_json);
+  const pooled = deck === "talk" || deck === "intimacy";
+  if ((op === "duoHold" || op === "duoReturn") && deck !== "talk") return fail("僅適用於心語。");
+  if (op === "duoPool") {
+    if (!pooled) return fail("牌組無效。");
+    if (deck === "talk") {
+      const opened = openChapters();
+      const chapter = Number(mode);
+      if (!/^[0-6]$/.test(mode) || (!chapter && opened < 6)) return fail("章節無效。");
+      if (chapter > Math.max(state.unlocked,opened)) {
+        if (role !== "owner" || field(form,"unlock") !== "1") return fail("章節尚未開放。",403);
+        state.unlocked = chapter;
+      }
+      state.chapter = chapter;
+      state.dailyChoice = opened === 6;
+    } else {
+      if (!Object.hasOwn(moonModes,mode)) return fail("月夜分類無效。");
+      state.moon = mode as MoonMode;
+    }
+  }
+  if (deck === "talk" && id && role !== "owner" && chapterOf(id) > Math.max(openChapters(),state.unlocked)) return fail("章節尚未開放。",403);
   if (op === "duoReset") {
     const reset = { ...initialDeck(), removed: [...state.removed], favorites: [...state.favorites] };
     const updated = await db.prepare("UPDATE trip_guide_duo_decks SET state_json=?,revision=revision+1 WHERE deck=? AND revision=?")
@@ -181,10 +222,13 @@ export async function updateDuo(db: D1Database, op: string, form: FormData, role
     return updated.meta.changes ? { status: 200 } : fail("卡牌狀態剛被更新，請重新整理。", 409);
   }
   if (op === "duoRestore" && !state.removed.includes(id)) return fail("找不到已移除的卡牌。", 404);
-  if (!["duoDraw", "duoRestore", "duoSetStage", "duoSetMode"].includes(op) && (!id || state.active !== id))
+  if (!["duoPool", "duoReturn", "duoDraw", "duoRestore", "duoSetStage", "duoSetMode"].includes(op) && (!id || state.active !== id))
     return fail("卡牌已由另一位旅人更新，請重新整理。", 409);
-  if (op === "duoDraw" && state.active) return { status: 200 };
-  const next = transitionDeck(state, cards.map(c => ({ ...c, subtitle: c.subtitle ?? undefined })),
+  if (pooled && op === "duoDraw" && state.active && inPool(state,state.active,deck === "talk") &&
+    !state.removed.includes(state.active) && cards.some(c => c.id === state.active)) return { status: 200 };
+  if (!pooled && op === "duoDraw" && state.active) return { status: 200 };
+  const next = pooled ? drawFromPool(state, cards.map(c => c.id), deck === "talk", op,
+    ["duoPool","duoReturn","duoDraw"].includes(op) ? "" : id) : transitionDeck(state, cards.map(c => ({ ...c, subtitle: c.subtitle ?? undefined })),
     deck, op as DuoCardAction, id, stage, Math.random, mode === "activity" || mode === "disclosure" ? mode : "mixed");
   if (op === "duoDraw" && !next.active) return fail("這副卡牌已完成。", 409);
   const updated = await db.prepare("UPDATE trip_guide_duo_decks SET state_json=?,revision=revision+1 WHERE deck=? AND revision=?")

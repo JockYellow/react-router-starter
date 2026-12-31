@@ -200,6 +200,81 @@ const emblems: [string, ReactNode][] = [
       <g transform="translate(-18 33) scale(.32)"><Blossom/></g>
     </Pair><Star y={-7} r={11}/><Pearl y={38} r={6}/>
   </>],
+  ["並肩的雙月", <>
+    <g transform="translate(-23 0) scale(.72)"><Crescent/></g>
+    <g transform="translate(25 0) scale(-.72 .72)"><Crescent/></g>
+    <Star y={-29} r={7}/><path d="M-23 34 Q0 43 23 34" stroke={gold}/>
+  </>],
+  ["星軌相映", <>
+    <path d="M-61 24 C-36 -34 16 -40 58 -18 M-57 33 C-28 -18 13 -30 61 -10 M-45 37 Q-4 -15 50 -5" stroke={gold}/>
+    <path d="M-63 12 Q-39 -29 -2 -38 M7 37 Q36 14 63 17" strokeDasharray="2 4"/>
+    <Star x={-19} y={-13} r={15}/><Star x={32} y={-18} r={12}/><Star x={46} y={20} r={6}/>
+  </>],
+  ["並飛的雙燕", <>
+    <Pair>
+      <g transform="translate(-28 -4) rotate(-9)">
+        <path fill={blush} d="M-29 24 L-15 5 Q-24 -5 -33 -29 Q-12 -17 -5 -7 Q2 -19 14 -15 Q23 -13 24 -6 L33 -2 L22 1 Q14 13 2 13 L-8 15 L-26 33 L-20 17Z"/>
+        <path fill={ivory} d="M-5 2 Q-17 -10 -33 -29 Q-15 -22 -5 -7 Q-1 -20 4 -29 Q10 -9 -5 2Z"/>
+        <path d="M-25 -21 L-8 -4 M-21 -15 L-9 -3 M-15 5 L-21 16"/>
+        <circle cx="16" cy="-8" r="2" fill={ink}/>
+      </g>
+    </Pair>
+    <Star y={-32} r={7}/>
+  </>],
+  ["潮汐相迎", <>
+    <path fill={blush} d="M-64 12 Q-45 -16 -23 -4 Q-8 3 0 12 Q13 -13 33 -12 Q51 -11 64 9 L64 29 Q30 18 0 29 Q-34 37 -64 23Z"/>
+    <path fill={ivory} d="M-64 12 Q-45 -16 -23 -4 Q-14 0 -8 7 Q-27 -2 -40 9 Q-51 19 -64 18Z M0 12 Q13 -13 33 -12 Q47 -12 56 0 Q35 -6 24 6 Q12 17 0 18Z"/>
+    <path d="M-58 24 Q-35 15 -18 22 T17 22 T57 19 M-45 34 Q-19 29 1 36 T43 33" stroke={gold}/>
+    <Star x={-29} y={-28} r={8}/>
+  </>],
+  ["飄落的花瓣", <>
+    <g transform="translate(-27 -6) rotate(-26) scale(.82)"><Petal/></g>
+    <g transform="translate(15 -15) rotate(42) scale(.7)"><Petal/></g>
+    <g transform="translate(29 19) rotate(112) scale(.8)"><Petal/></g>
+    <g transform="translate(-12 27) rotate(-82) scale(.5)"><Petal/></g>
+    <path d="M-53 20 Q-39 32 -26 28 M12 28 Q3 39 -12 39" stroke={gold} strokeDasharray="2 4"/>
+  </>],
+  ["窗外細雨", <>
+    <path fill={blush} d="M-43 29 V-5 A43 43 0 0 1 43 -5 V29Z"/>
+    <path fill={ivory} d="M-36 25 V-5 A36 36 0 0 1 36 -5 V25Z"/>
+    {[-26,-13,0,13,26].map((x,i)=><path key={x} d={`M${x+4} ${-14+(i%2)*7} l-5 11 M${x+3} 7 l-5 11`} stroke={gold} strokeWidth="1.5"/>)}
+    <path d="M0 -40 V25 M-36 2 H36"/>
+    <path fill={honey} d="M-52 26 H52 V33 H-52Z M-43 33 H43 V38 H-43Z"/>
+  </>],
+  ["相伴的雙燭", <>
+    <Pair>
+      <g transform="translate(-25 0)">
+        <path fill={blush} d="M-10 -7 Q0 -12 10 -7 V26 Q0 31 -10 26Z"/>
+        <ellipse cy="-7" rx="10" ry="3" fill={ivory}/>
+        <path d="M0 -8 V-16 M-5 -1 V16" />
+        <path fill={honey} d="M0 -40 C-3 -31 -14 -22 -5 -17 Q0 -13 5 -18 C12 -26 2 -30 0 -40Z"/>
+        <path fill={ivory} d="M0 -28 Q-7 -20 0 -17 Q6 -21 0 -28Z"/>
+        <path fill={honey} d="M-17 26 Q0 35 17 26 L14 33 Q0 38 -14 33Z"/>
+      </g>
+    </Pair>
+    <Star y={-26} r={6}/>
+  </>],
+  ["輕碰的酒杯", <>
+    <Pair>
+      <g transform="translate(-23 -3) rotate(19)">
+        <path fill={ivory} d="M-15 -34 H15 L12 -10 Q10 1 0 5 Q-10 1 -12 -10Z"/>
+        <path fill={blush} d="M-13 -19 Q0 -15 13 -19 L11 -9 Q8 0 0 3 Q-8 0 -11 -9Z"/>
+        <path d="M0 5 V32 M-11 34 Q0 30 11 34 Q0 38 -11 34Z M-9 -29 L-8 -23"/>
+      </g>
+    </Pair><Star y={-35} r={7}/><Star x={8} y={-23} r={4}/>
+  </>],
+  ["星與月", <>
+    <g transform="translate(-10 2) scale(.94)"><Crescent/></g>
+    <Star x={32} y={-18} r={16}/><Star x={48} y={10} r={7}/>
+    <path d="M14 31 Q32 37 47 27" stroke={gold} strokeDasharray="2 4"/>
+  </>],
+  ["無限交織", <>
+    <Ribbon path="M0 0 C-22 -35 -58 -34 -58 0 S-22 35 0 0 S58 -35 58 0 S22 35 0 0Z" color={blush}/>
+    <path d="M-9 11 Q-4 5 0 0 Q5 -8 10 -13" strokeWidth="12"/>
+    <path d="M-9 11 Q-4 5 0 0 Q5 -8 10 -13" stroke={honey} strokeWidth="9"/>
+    <path d="M-9 11 Q-4 5 0 0 Q5 -8 10 -13" stroke={ivory} strokeDasharray="2 3" strokeWidth="1"/>
+    <Star y={-30} r={7}/><Star y={32} r={5}/>
+  </>],
 ];
 
 export function DuoMoonArt({ card }: { card: DuoCard }) {

@@ -13,6 +13,8 @@ export type DuoCard = {
 export type DuoTodo = { id: string; text: string; done: number; created_at: string };
 export type FlirtMode = "mixed" | "disclosure" | "activity";
 export type DuoState = {
+  talkInfo?: ReturnType<typeof import("./duo-pools").talkInfo>;
+  moonMode?: import("./duo-pools").MoonMode;
   flirtMode: FlirtMode;
   available: boolean;
   allCards: Record<DuoDeck, DuoCard[]>;

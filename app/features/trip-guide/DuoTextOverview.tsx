@@ -1,3 +1,4 @@
+import { moonGroup as groupOf } from "./duo-pools";
 import { useState } from "react";
 import type { DuoCard, DuoState } from "./duo-types";
 
@@ -5,15 +6,15 @@ const labels = {photo:"拾光",talk:"心語",flirt:"悸動",intimacy:"月夜"};
 const kindLabels = {photo:"拍照",video:"影片",talk:"聊天",disclosure:"揭露問題",activity:"互動",intimacy:"月夜"};
 const stageLabels: Record<string,string> = {L1:"L1 怦然心動",L2:"L2 曖昧升溫",L3:"L3 進階", "L3-A":"L3-A 情慾邊界", "L3-B":"L3-B 深夜探索",other:"未分類"};
 function stageOf(card:DuoCard) {return card.subtitle?.match(/^L[123](?:-[AB])?/)?.[0] ?? "other";}
-function moonGroup(card:DuoCard) {return card.order<=12?"姿勢":card.order<=15?"手部": "口部";}
+function moonGroup(card:DuoCard) {return ({pose:"姿勢",hand:"手部",oral:"口部"})[groupOf(card.order)];}
 // Themes reflect the original conversation prompts. A card can belong to more than one theme.
 const talkTopics: Record<string,number[]> = {
- "童年與成長":[1,2,3,4],
- "自我與價值觀":[2,4,5,7,16,17],
- "生活與情緒":[3,5,6,8,10,16],
- "感情與相處":[9,14,15,16,17],
- "相識與共同回憶":[11,12,13,14,15,20],
- "未來與願望":[15,17,18,19,20],
+ "童年與成長":[1,2,3,4,21],
+ "自我與價值觀":[2,4,5,7,16,17,21,27,28],
+ "生活與情緒":[3,5,6,8,10,16,23,24,28,29],
+ "感情與相處":[9,14,15,16,17,22,23,26,27,29],
+ "相識與共同回憶":[11,12,13,14,15,20,22,24,25],
+ "未來與願望":[15,17,18,19,20,28,30],
 };
 function topicsOf(card:DuoCard) {
  if(card.deck!=="talk")return [];

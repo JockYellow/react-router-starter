@@ -1,3 +1,4 @@
+import { chapters, moonModes } from "./duo-pools";
 import { useEffect, useId, useRef, useState, type PointerEvent } from "react";
 import { ArrowLeft, Bookmark, Camera, Check, ChevronRight, Heart, ListChecks, MessageCircle, Moon, RotateCcw, Trash2, X } from "lucide-react";
 import DuoPhotoArt from "./DuoPhotoArt";
@@ -195,12 +196,16 @@ export default function DuoCompass({ duo: initial, role, preview = false, guestS
     } catch { setError("連線失敗，請再試一次。"); return false; }
     finally { pending.current = false; setBusy(false); }
   }
+  const info = duo?.talkInfo;
+  function choosePool(mode: string, unlock = false) {
+    if (duo) void send({ op: "duoPool", deck, mode, unlock: unlock ? "1" : "0", revision: String(duo.revisions[deck]) });
+  }
   function selectDeck(next: DuoDeck) {
     if (!duo || busy) return;
     setDeck(next); setStep(0); setError(""); setPanel("card");
     if (!duo.current[next] && !duo.finished[next]) void send({ op: "duoDraw", deck: next, revision: String(duo.revisions[next]) });
   }
-  function cardAction(op: "duoComplete" | "duoDefer" | "duoRemove") {
+  function cardAction(op: "duoHold" | "duoComplete" | "duoDefer" | "duoRemove") {
     if (!duo || !current) return;
     const snapshot = { deck, id: current.id, title: current.title };
     void send({ op, deck, id: current.id, revision: String(duo.revisions[deck]) }).then(ok => {
@@ -270,6 +275,21 @@ export default function DuoCompass({ duo: initial, role, preview = false, guestS
           {!favorites.length && <p>這組還沒有收藏的卡片。</p>}
         </>}
       </> : <>
+      {duo?.available && panel === "card" && deck === "talk" && info && <div className="duo-pools">
+        <select aria-label="心語章節" disabled={busy} value={info.selected}
+          onChange={e => choosePool(e.target.value, Number(e.target.value) > info.limit)}>
+          {info.daily && <option value="0">今天聊什麼 · 剩 {info.counts.reduce((a,b) => a+b,0)} 張</option>}
+          {chapters.map((c,i) => <option key={c.name} value={i+1} disabled={i >= info.limit && role !== "owner"}>
+            {i+1} · {c.name}（{i >= info.limit ? c.when + (role === "owner" ? "／提早開啟" : "開放") : "剩 " + info.counts[i] + " 張"}）
+          </option>)}
+        </select>
+        {current && <button disabled={busy} onClick={() => cardAction("duoHold")}>留到以後</button>}
+        {info.held > 0 && <button disabled={busy} onClick={() => void send({op:"duoReturn",deck,revision:String(duo.revisions.talk)})}>放回 {info.held} 張</button>}
+      </div>}
+      {duo?.available && panel === "card" && deck === "intimacy" && <nav className="duo-mode-tabs duo-moon-pools" aria-label="月夜分類">
+        {Object.entries(moonModes).map(([mode,name]) => <button key={mode} disabled={busy} aria-pressed={mode === duo.moonMode}
+          onClick={() => choosePool(mode)}>{name}</button>)}
+      </nav>}
         {deck === "flirt" && <div className="duo-stages">
           <nav className="duo-mode-tabs" aria-label="悸動抽選模式">
             {modes.map(([mode, label]) => <button key={mode} disabled={busy} aria-pressed={duo.flirtMode === mode}
@@ -347,7 +367,9 @@ export default function DuoCompass({ duo: initial, role, preview = false, guestS
               progress={duo.progress[deck]} total={duo.totals[deck]} onZoom={() => setZoom(current)}/>
           </div>
         </div> : <div className="duo-empty">
-          <p>{duo.finished[deck] ? (deck !== "flirt" ? "這組卡片已完成。" : duo.flirtMode === "disclosure" ? "問題都聊完了，可以切換到只互動。" : "這個階段沒有可抽的卡片，試試其他階段。") : busy ? "翻牌中…" : "準備好就翻牌。"}</p>
+          <p>{duo.finished[deck] ? (deck === "talk" && info ? (info.held ? "暫留的心語可以隨時放回。" : info.selected ? "這章聊完了，想聊時再選下一章。" : "心語都聊完了，收藏裡還能回味。") : deck === "intimacy" ? "這一類沒有可抽的牌，試試其他分類。" : deck !== "flirt" ? "這組卡片已完成。" : duo.flirtMode === "disclosure" ? "這個階段的問題都聊完了，可以切換到只互動。" : "這個階段沒有可抽的卡片，試試其他階段。") : busy ? "翻牌中…" : "準備好就翻牌。"}</p>
+          {deck === "talk" && info && info.selected > 0 && info.selected < info.limit && duo.finished.talk &&
+            <button className="duo-primary" disabled={busy} onClick={() => choosePool(String(info.selected+1))}>下一章 · {chapters[info.selected].name}</button>}
           {!duo.finished[deck] && <button className="duo-primary" disabled={busy} onClick={() => void send({ op: "duoDraw", deck, revision: String(duo.revisions[deck]) })}>翻開卡片</button>}
         </div>}
         <footer className="duo-card-footer">

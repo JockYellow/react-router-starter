@@ -196,3 +196,17 @@
   background-position: left 11px top 11px,left 11px top 11px,right 11px top 11px,right 11px top 11px,
     left 11px bottom 11px,left 11px bottom 11px,right 11px bottom 11px,right 11px bottom 11px;
 }
+
+.duo-pools, .duo-mode-tabs.duo-moon-pools {
+  flex: none;
+  margin: 4px 12px 10px;
+  grid-template-columns: 1.4fr 1fr 1fr 1fr;
+}
+.duo-pools { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.duo-pools select {
+  flex: 1 1 170px; min-width: 0; max-width: 100%; padding: 8px 4px;
+  font: inherit; font-size: 16px; color: #493525; background: #fcf7ea;
+  border: 1px solid #bca787; border-radius: 9px; min-height: 42px;
+}
+.duo-page .duo-pools button { min-height: 42px; padding: 4px 8px; font-size: 14px; }
+.duo-page .duo-moon-pools button { font-size: 14px; min-width: 0; padding-inline: 0; }

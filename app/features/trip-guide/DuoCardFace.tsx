@@ -5,7 +5,7 @@ import type { DuoCard } from "./duo-types";
 
 const kindLabel = { photo: "照片", video: "影片", talk: "對話", disclosure: "心情分享", activity: "一起做", intimacy: "親密探索" };
 const depths = ["初聞", "細品", "回甘"];
-const roman = ["I", "II", "III", "IV", "V", "VI", "VII", "VIII", "IX", "X", "XI", "XII", "XIII", "XIV", "XV", "XVI", "XVII", "XVIII", "XIX", "XX"];
+const roman = ["I", "II", "III", "IV", "V", "VI", "VII", "VIII", "IX", "X", "XI", "XII", "XIII", "XIV", "XV", "XVI", "XVII", "XVIII", "XIX", "XX", "XXI", "XXII", "XXIII", "XXIV", "XXV", "XXVI", "XXVII", "XXVIII", "XXIX", "XXX"];
 
 export function CardBack({ deck, kind }: { deck: DuoCard["deck"]; kind?: DuoCard["kind"] }) {
   return <div className={"duo-back duo-back-" + deck + (kind ? " duo-back-" + kind : "")} aria-hidden="true">
@@ -41,7 +41,7 @@ export default function DuoCardFace({ card, step, setStep, onZoom, stage = 1, pr
       <DuoPhotoArt id={card.id} video={card.kind === "video"}/><span><Maximize2 size={16}/> 放大</span>
     </button>}
     {card.deck === "intimacy" && <div className="duo-moon-window">
-      <span className="duo-moon-number">{roman[(card.order - 1) % 20]}</span>
+      <span className="duo-moon-number">{roman[card.order - 1]}</span>
       <DuoMoonArt card={card}/>
       <span className="duo-moon-phase" aria-hidden="true">{["◐","◑","●","◔"][Math.max(0, card.order - 1) % 4]}</span>
     </div>}
