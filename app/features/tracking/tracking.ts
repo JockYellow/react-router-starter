@@ -160,7 +160,7 @@ export function raceSearch(items: PublicItem[], criteria: RaceSearch, now: numbe
   const usesGroup = Boolean(groupTerms.length || criteria.minFee || criteria.maxFee || criteria.startFrom || criteria.startTo || criteria.distance);
   const statusMap = { active:"window", upcoming:"upcoming", closed:"closed", check:"check" };
   const desiredStatus = statusMap[criteria.status as keyof typeof statusMap];
-  const results = [];
+  const results: { item: PublicItem; groups: RaceGroup[]; status: ReturnType<typeof registrationState> }[] = [];
   for (const item of orderItems(items,now)) {
     const status = registrationState(item, now);
     if (desiredStatus && status !== desiredStatus) continue;
