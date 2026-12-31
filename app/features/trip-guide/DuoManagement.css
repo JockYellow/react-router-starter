@@ -23,3 +23,11 @@
 .dm-text-card button {padding:8px 12px;border:1px solid #cabead;border-radius:7px;color:#873f36;background:#fffdf8;}
 .dm-text-card form,.dm-text-card label {display:grid;gap:6px;}
 .dm-text-card form {margin-top:10px;}
+.dm-filter-panel {display:grid;gap:10px;background:#f4f0e9;border:1px solid #cabead;border-radius:12px;padding:12px;}
+.dm-filter-row {min-width:0;}
+.duo-management .dm-filter-row .dm-tabs {margin:6px 0 0;gap:6px;}
+.duo-management .dm-filter-row button {min-height:38px;padding:6px 9px;font-size:13px;}
+.dm-filter-row button small {font-size:11px;opacity:.85;}
+.dm-filter-tools {display:flex;gap:8px;flex-wrap:wrap;}
+.dm-filter-tools button {padding:8px 12px;background:#fffdf8;color:#873f36;border:1px solid #cabead;border-radius:7px;}
+.dm-filter-tools button[aria-pressed=true] {background:#873f36;color:white;}
