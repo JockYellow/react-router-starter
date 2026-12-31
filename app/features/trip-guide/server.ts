@@ -4,6 +4,7 @@ import {reservationTransitMeta} from "./transit-plan";
 import { redirect, type ActionFunctionArgs, type LoaderFunctionArgs } from "react-router";
 import { requireBlogDb } from "../../lib/d1.server";
 import { seedBreakfastCandidates } from "./breakfast-seed.server";
+import { seedWantToGoFood } from "./food-seed.server";
 import { breakfastPreview } from "./breakfast-previews.server";
 import { handlePlanOperation, planOperations } from "./itinerary.server";
 import { duoOperations, loadDuo, updateDuo } from "./duo.server";
@@ -51,7 +52,7 @@ export async function loadGuide({request,context}:LoaderFunctionArgs):Promise<Re
  const preview=authenticatedRole==="owner" && url.searchParams.get("preview")==="guest";
  const role=preview?"guest":authenticatedRole;
  const db=requireBlogDb(context);
- if(!preview)await seedBreakfastCandidates(db);
+ if(!preview){await seedBreakfastCandidates(db);await seedWantToGoFood(db);}
  const [meta,places,slots,options,reactions,checklist]=await Promise.all([
   all<{key:string;value:string}>(db,"SELECT key,value FROM trip_guide_meta"),
   all<Place>(db,"SELECT * FROM trip_guide_places ORDER BY day,area,name"),
