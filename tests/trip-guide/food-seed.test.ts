@@ -26,6 +26,7 @@ function makeDb(sql: DatabaseSync) {
 test("want-to-go food seed inserts a capped curated set once", async () => {
   const sql = new DatabaseSync(":memory:");
   sql.exec(readFileSync("sql/trip-guide/schema.sql", "utf8"));
+  sql.exec("INSERT INTO trip_guide_slots(id,day,start_time,end_time,title,kind) VALUES ('v4-d1-city',1,'13:00','18:00','新竹市區探索','flex'),('v4-d3-afternoon',3,'13:00','18:00','午後漫遊','flex'),('v4-d2-zhudong',2,'09:00','12:00','竹東探索','flex'),('v4-d2-beipu',2,'13:00','17:00','北埔探索','flex')");
   const db = makeDb(sql);
   await seedWantToGoFood(db as unknown as D1Database);
   assert.equal(sql.prepare("SELECT count(*) AS n FROM trip_guide_places").get()?.n, 22);
@@ -35,9 +36,16 @@ test("want-to-go food seed inserts a capped curated set once", async () => {
   assert.equal(bebu?.rank, "S");
   assert.equal(JSON.parse(String(bebu?.opening_hours))["6"][0].opens, "11:00");
   assert.equal(JSON.parse(String(bebu?.opening_hours)).verified, false);
+  // Seeded places are linked into regional exploration slots so they appear
+  // in the checklist directly, not only via search.
+  assert.equal(sql.prepare("SELECT count(*) AS n FROM trip_guide_options WHERE slot_id='v4-d1-city'").get()?.n, 8);
+  assert.equal(sql.prepare("SELECT count(*) AS n FROM trip_guide_options WHERE slot_id='v4-d3-afternoon'").get()?.n, 8);
+  assert.equal(sql.prepare("SELECT count(*) AS n FROM trip_guide_options WHERE slot_id='v4-d2-zhudong'").get()?.n, 7);
+  assert.equal(sql.prepare("SELECT count(*) AS n FROM trip_guide_options WHERE slot_id='v4-d2-beipu'").get()?.n, 7);
   // Rerunning is a no-op once the marker is set.
   await seedWantToGoFood(db as unknown as D1Database);
   assert.equal(sql.prepare("SELECT count(*) AS n FROM trip_guide_places").get()?.n, 22);
+  assert.equal(sql.prepare("SELECT count(*) AS n FROM trip_guide_options").get()?.n, 30);
   sql.close();
 });
 
