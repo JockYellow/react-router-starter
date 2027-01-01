@@ -1,3 +1,4 @@
+import { isCityTea } from "./place-topics";
 import type { Place, Slot, Visit } from "./types";
 import { placeGroup } from "./place-group";
 import { clockMinutes, clockLabel, stayRange } from "./TimeImpact";
@@ -14,6 +15,7 @@ const labels = [
   "動物園",
   "散步拍照",
   "茶館甜點",
+  "下午茶",
   "咖啡甜點",
   "商圈逛街",
   "其他",
@@ -26,6 +28,7 @@ export function activityGroup(p: Place, id: string) {
   const section = placeGroup(p);
   if (section === "essentials") return "交通住宿";
   if (section === "sightseeing" && requiresTravelCheck(p)) return "較遠景點";
+  if (section === "dining" && isCityTea(p)) return "下午茶";
   const name = p.name + " " + p.category;
   if (section === "sightseeing" && /市場/.test(name)) return "市場巡覽";
   if (section === "sightseeing" && /公共藝術|公眾藝術|藝術裝置/.test(name)) return "公共藝術";
@@ -33,7 +36,7 @@ export function activityGroup(p: Place, id: string) {
   try {
     tags = JSON.parse(p.tags || "[]");
   } catch {}
-  const diningLabels = ["市場小吃", "客家午餐", "茶館甜點", "咖啡甜點"];
+  const diningLabels = ["下午茶", "市場小吃", "客家午餐", "茶館甜點", "咖啡甜點"];
   const group = labels.find(
     (label) => label !== "交通住宿" && (section === "dining") === diningLabels.includes(label) &&
       Array.isArray(tags) && tags.includes(label)

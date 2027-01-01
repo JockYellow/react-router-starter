@@ -1,10 +1,18 @@
 import type { Place } from "./types";
 import { placeGroup } from "./place-group";
 
+const cityTeaIds = new Set([
+  "want-100tastes", "want-yamada", "want-river-cat", "want-xidafa", "v4-jiumu", "d2-breakfast-basement",
+]);
+export function isCityTea(p: Place) {
+  return cityTeaIds.has(p.id);
+}
+
 export function placeTopic(p: Place): string {
   const kind = placeGroup(p), name = p.name + " " + p.category;
   if (kind === "essentials") return "交通與重要地點";
   if (kind === "dining") {
+    if (isCityTea(p)) return "下午茶";
     const text = name + " " + p.description;
     if (/早餐|早午餐|breakfast|brunch/i.test(name + (p.meal_types ?? ""))) {
       if (/蛋餅|豆漿|米粉|水餃|麵|饅頭|包子|飯糰|燒餅|中式/.test(text)) return "台式早點";

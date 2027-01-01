@@ -31,3 +31,14 @@ test("distant sightseeing is segregated and travel time is not assumed", () => {
   assert.equal(activityGroup(distant, "v4-d2-beipu"), "較遠景點");
   assert.equal(activityFit(distant, 120).rank, 2);
 });
+
+import { placeTopic, topicGroups } from "../../app/features/trip-guide/place-topics";
+
+test("the six city tea stops share one topic while preserving the brunch meal type", () => {
+  const places = ["want-100tastes","want-yamada","want-river-cat","want-xidafa","v4-jiumu","d2-breakfast-basement"]
+    .map(id => ({id, name:id, category:"餐廳", meal_types:id==="d2-breakfast-basement"?'["brunch"]':'[]'} as Place));
+  assert.deepEqual(topicGroups(places),[{label:"下午茶",members:places}]);
+  assert(places.every(p => activityGroup(p,"v4-d3-afternoon")==="下午茶"));
+  assert.equal(places[5].meal_types,'["brunch"]');
+  assert.notEqual(placeTopic({...places[0],id:"other",description:"餐後甜點"}),"下午茶");
+});

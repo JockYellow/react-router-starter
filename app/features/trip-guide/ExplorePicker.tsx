@@ -49,7 +49,7 @@ export function CityVisitChecklist({ slotId, places, visits, busy, readOnly=fals
     <PlaceTypeTabs counts={counts} active={active} choose={setFilter}/>
     <input className="tv2-place-search" type="search" placeholder="找景點、餐廳或關鍵字" aria-label="搜尋候選地點" value={query} onChange={e=>setQuery(e.target.value)}/>
     {placeGroupOrder.filter(group => active === group).map(group => {
-      const members = scoped.filter(p => placeGroup(p) === group && (!query.trim() || (p.name + p.category + p.description).toLowerCase().includes(query.trim().toLowerCase())));
+      const members = scoped.filter(p => placeGroup(p) === group && (!query.trim() || (p.name + p.category + p.description + placeTopic(p)).toLowerCase().includes(query.trim().toLowerCase())));
       if (!members.length) return null;
       return <div key={group} className="tv2-place-section">
       {topicGroups(members).map(topic => <details className="tv2-topic" key={topic.label} open={query.trim() ? true : undefined}>
@@ -81,7 +81,7 @@ const scenarios = [
   { label: "歷史與建築", topics: ["古蹟・歷史建築", "藝文・文化場館"] },
   { label: "逛街逛市場", topics: ["老街・市場・商圈", "公共藝術・地景", "特色地標"] },
   { label: "找地方吃飯", topics: ["客家料理・米食", "異國料理", "市場小吃・麵食", "特色餐廳・合菜"] },
-  { label: "喝茶吃甜點", topics: ["茶飲・甜點・伴手禮"] },
+  { label: "下午茶", topics: ["下午茶", "茶飲・甜點・伴手禮"] },
   { label: "吃早餐", topics: ["台式早點", "早午餐・西式早餐", "早餐・早午餐"] },
 ];
 
@@ -124,6 +124,8 @@ function RecommendationPanel({context, ranked, open, locate}: {
 }
 
 function matchesScenario(p: Place, label: string, context: DiscoveryContext) {
+  if (label === "下午茶" && placeRegion(p) === "新竹市區") return placeTopic(p) === "下午茶";
+  if (label === "吃早餐" && p.id === "d2-breakfast-basement") return true;
   const topic = scenarios.find(s=>s.label===label);
   return !label || (topic ? topic.topics.includes(placeTopic(p)) : scenarioMatches(p,label,context));
 }
@@ -137,7 +139,7 @@ export function RegionExplorer({region, places, context, open, close, locate}: {
   const [query, setQuery] = useState("");
   const regional = places.filter(p => p.status !== "排除" && placeRegion(p) === region && placeGroup(p) !== "essentials");
   const visible = regional.filter(p => matchesScenario(p,scenario,context) &&
-    (!query.trim() || (p.name + p.category + p.description).toLowerCase().includes(query.trim().toLowerCase())));
+    (!query.trim() || (p.name + p.category + p.description + placeTopic(p)).toLowerCase().includes(query.trim().toLowerCase())));
   const ranked=rankPlaces(visible,context);
   const highlights = scenario || query.trim() || context.active ? ranked : ranked.filter(r=>placeGroup(r.place)==="sightseeing");
   return <section className="tv2-area-places tv2-discovery" id="tea-area-places" aria-label={region + "地區探索"}>
@@ -151,7 +153,7 @@ export function RegionExplorer({region, places, context, open, close, locate}: {
     <h4>地點清單 · {visible.length} 個</h4>
     <input className="tv2-place-search" type="search" placeholder="搜尋此地區地點" aria-label="搜尋此地區地點"
       value={query} onChange={e => setQuery(e.target.value)}/>
-    {topicGroups(ranked.map(r=>r.place)).map(topic => <details className="tv2-topic" key={topic.label} open={query.trim() ? true : undefined}>
+    {topicGroups(ranked.map(r=>r.place)).map(topic => <details className="tv2-topic" key={topic.label} open={query.trim() || scenario === "下午茶" ? true : undefined}>
       <summary>{topic.label}<small>{topic.members.length} 個</small></summary>
       {topic.members.map(p => <div className="tv2-city-row" key={p.id}>
         <button type="button" onClick={() => open(p)}>{p.name} <ChevronRight size={16}/></button>
