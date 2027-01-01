@@ -44,7 +44,10 @@ const candidates: Candidate[] = [
 
 /** Apply once, after authentication. Existing records, choices and progress are preserved. */
 export async function seedWantToGoFood(db: D1Database): Promise<void> {
-  if (await db.prepare("SELECT 1 FROM trip_guide_meta WHERE key=?").bind(marker).first()) return;
+  if (await db.prepare("SELECT 1 FROM trip_guide_meta WHERE key=?").bind(marker).first()) {
+    await integrateWantToGoFood(db);
+    return;
+  }
   const statements = candidates.map((c) => {
     const opening = JSON.stringify({
       ...Object.fromEntries(Object.entries(c.hours).map(([day, windows]) => [
@@ -74,4 +77,39 @@ export async function seedWantToGoFood(db: D1Database): Promise<void> {
   await db.batch([...statements,
     db.prepare("INSERT OR IGNORE INTO trip_guide_meta(key,value) SELECT ?, '1' WHERE (SELECT COUNT(*) FROM trip_guide_places WHERE name IN (" + placeholders + "))=? AND (SELECT COUNT(DISTINCT name) FROM trip_guide_places WHERE name IN (" + placeholders + "))=?")
       .bind(marker, ...names, names.length, ...names, names.length)]);
+  await integrateWantToGoFood(db);
+}
+
+// Exploration checklists list a slot's options, not every place in the pool,
+// so seeded places must be linked into their regional exploration slots to
+// appear in the list directly instead of only via search.
+const regionSlots: Record<string, string[]> = {
+  "新竹市區": ["v4-d1-city", "v4-d3-afternoon"],
+  "竹東": ["v4-d2-zhudong"],
+  "北埔": ["v4-d2-beipu"],
+};
+
+async function integrateWantToGoFood(db: D1Database): Promise<void> {
+  const attached = "seed_want_to_go_food_options_v2";
+  if (await db.prepare("SELECT 1 FROM trip_guide_meta WHERE key=?").bind(attached).first()) return;
+  const places = (await db.prepare("SELECT id,name,status FROM trip_guide_places").all<{ id: string; name: string; status: string }>()).results ?? [];
+  const matches = candidates.map((c) => places.filter((p) => p.name === c.name));
+  // Do not finalize while a name is missing or duplicated; retry next load.
+  if (matches.some((rows) => rows.length !== 1)) return;
+  const statements: D1PreparedStatement[] = [];
+  candidates.forEach((c, i) => {
+    const place = matches[i][0];
+    if (place.status === "排除") return;
+    const region = Object.keys(regionSlots).find((r) => c.area.startsWith(r));
+    for (const slot of region ? regionSlots[region] : []) {
+      statements.push(db.prepare(
+        "INSERT OR IGNORE INTO trip_guide_options(slot_id,place_id,position) " +
+        "SELECT ?,?,(SELECT COALESCE(MAX(position),-1)+1 FROM trip_guide_options WHERE slot_id=?) " +
+        "WHERE EXISTS (SELECT 1 FROM trip_guide_slots WHERE id=?) " +
+        "AND NOT EXISTS (SELECT 1 FROM trip_guide_meta WHERE key=?)",
+      ).bind(slot, place.id, slot, slot, attached));
+    }
+  });
+  await db.batch([...statements,
+    db.prepare("INSERT OR IGNORE INTO trip_guide_meta(key,value) VALUES (?, '1')").bind(attached)]);
 }
